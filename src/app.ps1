@@ -10,7 +10,9 @@
 #         (src\app.ps1, src\ui.cs, src\lang\*.ini, src\data\). It is UTF-8 (the launcher above reads it as UTF-8).
 
 $AppName    = 'WinBoot Studio'
-$AppVersion = '3.0'
+$AppVersion = '4.0'
+# shown in the window: 4.0 -> v4, 4.1 -> v4.1
+$AppVerText = 'v' + ($AppVersion -replace '\.0$', '')
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 
@@ -194,6 +196,69 @@ $ReadXpManifest = {
     return $m
 }
 ${function:Read-XpManifest} = $ReadXpManifest
+
+# the boot menu of another disk (a Windows To Go drive, a VHD with Windows): its UEFI store (\EFI\Microsoft\Boot\BCD) and
+# BIOS store (\Boot\BCD), looked for on its partitions. The EFI system / active partition has no letter on a Windows To Go
+# drive; it gets one for the time it is used, and Close-PeStores takes it away again.
+$OpenPeStores = {
+    param([int]$Disk)
+    $r = [pscustomobject]@{ Disk = $Disk; Uefi = $null; Bios = $null; Timeout = $null; Opened = ([System.Collections.Generic.List[object]]::new()) }
+    $dp = {
+        param([string[]]$Lines)
+        $f = Join-Path $env:TEMP ('w10sd_dp_{0}.txt' -f [guid]::NewGuid().ToString('N'))
+        [IO.File]::WriteAllLines($f, $Lines)
+        try { [void](& "$env:windir\System32\diskpart.exe" /s $f 2>&1) } finally { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+    }
+    foreach ($p in @(Get-Partition -DiskNumber $Disk -ErrorAction SilentlyContinue | Sort-Object Offset)) {
+        if ($r.Uefi -and $r.Bios) { break }
+        $new = $false
+        if ([int]$p.DriveLetter -eq 0) {
+            $sys = ([string]$p.GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}') -or ([int]$p.MbrType -eq 0xEF) -or [bool]$p.IsActive
+            if (-not $sys) { continue }
+            try { Add-PartitionAccessPath -DiskNumber $Disk -PartitionNumber $p.PartitionNumber -AssignDriveLetter -ErrorAction Stop } catch {
+                # an EFI system partition only takes a letter through diskpart
+                & $dp @("select disk $Disk", "select partition $($p.PartitionNumber)", 'assign', 'exit')
+            }
+            for ($i = 0; $i -lt 40; $i++) {
+                $p = Get-Partition -DiskNumber $Disk -PartitionNumber $p.PartitionNumber
+                if ([int]$p.DriveLetter -ne 0) { break }
+                Start-Sleep -Milliseconds 250
+            }
+            if ([int]$p.DriveLetter -eq 0) { continue }
+            $new = $true
+        }
+        $L = "$($p.DriveLetter):"
+        $used = $false
+        if (-not $r.Uefi -and (Test-Path -LiteralPath "$L\EFI\Microsoft\Boot\BCD" -PathType Leaf)) { $r.Uefi = "$L\EFI\Microsoft\Boot\BCD"; $used = $true }
+        if (-not $r.Bios -and (Test-Path -LiteralPath "$L\Boot\BCD" -PathType Leaf)) { $r.Bios = "$L\Boot\BCD"; $used = $true }
+        if ($new) {
+            $q = [pscustomobject]@{ Part = [int]$p.PartitionNumber; Letter = $L }
+            if ($used) { $r.Opened.Add($q) } else { Close-PeStores ([pscustomobject]@{ Disk = $Disk; Uefi = $null; Bios = $null; Opened = @($q) }) }
+        }
+    }
+    foreach ($s in @($r.Uefi, $r.Bios)) {
+        if (-not $s) { continue }
+        $out = (& "$env:windir\System32\bcdedit.exe" /store $s /enum '{bootmgr}' /v 2>&1 | Out-String)
+        if ($LASTEXITCODE -eq 0 -and $out -match '(?m)^timeout\s+(\d+)') { $r.Timeout = [int]$Matches[1]; break }
+    }
+    return $r
+}
+$ClosePeStores = {
+    param($S)
+    if (-not $S) { return }
+    # bcdedit's log files next to the stores
+    foreach ($sf in @($S.Uefi, $S.Bios)) { if ($sf) { Remove-Item "$sf.*" -Force -ErrorAction SilentlyContinue } }
+    foreach ($q in @($S.Opened)) {
+        try { Remove-PartitionAccessPath -DiskNumber $S.Disk -PartitionNumber $q.Part -AccessPath "$($q.Letter)\" -ErrorAction Stop }
+        catch {
+            $f = Join-Path $env:TEMP ('w10sd_dp_{0}.txt' -f [guid]::NewGuid().ToString('N'))
+            [IO.File]::WriteAllLines($f, [string[]]@("select disk $($S.Disk)", "select partition $($q.Part)", "remove letter=$($q.Letter[0])", 'exit'))
+            try { [void](& "$env:windir\System32\diskpart.exe" /s $f 2>&1) } finally { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+        }
+    }
+}
+${function:Open-PeStores} = $OpenPeStores
+${function:Close-PeStores} = $ClosePeStores
 
 $WorkerCommon = {
     $ErrorActionPreference = 'Stop'
@@ -965,8 +1030,11 @@ $WorkerProcess = {
     # kept next to it (bios.img, uefi.img), as many WinPE ISOs have no etfsboot.com / efisys.bin among their files.
     function Write-WbsId([string]$Main, $BootPart, $MainPart, [string]$Layout, [string]$Kind) {
         try {
+            # only these files go: the WinPE entries of the boot menu are kept in the same folder
             $dir = Join-Path $Main 'WinBoot'
-            if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+            foreach ($n in 'WinBoot.id', 'bios.img', 'uefi.img', 'extras') {
+                if (Test-Path -LiteralPath "$dir\$n") { Remove-Item -LiteralPath "$dir\$n" -Recurse -Force }
+            }
             $di = [IO.Directory]::CreateDirectory($dir)
             $dk = Get-Disk -Number ([int]$Prm.Disk)
             $did = '{0:X8}' -f [uint32]$dk.Signature
@@ -1223,6 +1291,16 @@ $WorkerProcess = {
             if (!(Test-Path -LiteralPath "$boot\bootmgr") -and (Test-Path -LiteralPath "$root\bootmgr")) {
                 Copy-Item -LiteralPath "$root\bootmgr" -Destination "$boot\bootmgr" -Force
             }
+            # Windows Memory Diagnostic of a menu whose memory test program the image does not have (Windows 11 26H2 comes
+            # without \Windows\Boot\PCAT\memtest.exe): bcdboot puts it on the menu anyway, where it does not start
+            foreach ($mt in @(@("$boot\Boot\BCD", "$boot\Boot\memtest.exe", 'BIOS'), @("$boot\EFI\Microsoft\Boot\BCD", "$boot\EFI\Microsoft\Boot\memtest.efi", 'UEFI'))) {
+                if (-not (Test-Path -LiteralPath $mt[0]) -or (Test-Path -LiteralPath $mt[1])) { continue }
+                $st = "/store `"$($mt[0])`" "
+                [void](Invoke-Native "$env:windir\System32\bcdedit.exe" ($st + '/toolsdisplayorder {memdiag} /remove'))
+                $r = Invoke-Native "$env:windir\System32\bcdedit.exe" ($st + '/delete {memdiag} /f')
+                if ($r.Code -eq 0) { Log (T 'logNoMemtest' $mt[2]) } else { Log ([string]$r.Out).Trim() }
+                Remove-Item "$($mt[0]).*" -Force -ErrorAction SilentlyContinue
+            }
 
             Set-Step (T 'stUnattend') 100
             if ($Prm.OfflineXml) {
@@ -1268,7 +1346,7 @@ $WorkerProcess = {
                                            'set id=c12a7328-f81f-11d2-ba4b-00a0c93ec93b override', 'exit')
             }
         }
-        # an empty drive gets no \WinBoot\WinBoot.id: its content is the user's, USB -> ISO does not take it
+        # an empty drive gets no WinBoot.id: its content is the user's, USB -> ISO does not take it
         if ($kind -ne 'empty') { Write-WbsId $main $bp $mp $layout $kind }
         # what every extra ISO brought, so "Add / remove ISOs" can take it off again
         if ($kind -ne 'empty' -and $layout -ne 'wtg' -and $Prm.Extras -and @($Prm.Extras).Count) { $null = Write-XpManifests $main $Prm.Extras $xc $xIds }
@@ -1322,12 +1400,13 @@ $WorkerIso = {
         foreach ($r in $roots) {
             $len = $r.Length + 1
             foreach ($top in @(Get-ChildItem -LiteralPath "$r\" -Force)) {
-                if ($top.Name -in 'System Volume Information', '$RECYCLE.BIN', 'WinBoot') { continue }
+                if ($top.Name -in 'System Volume Information', '$RECYCLE.BIN') { continue }
                 $fl = @($top)
                 if ($top.PSIsContainer) { $fl = @(Get-ChildItem -LiteralPath $top.FullName -Recurse -File -Force) }
                 foreach ($f in $fl) {
                     Check-Cancel
                     $rel = $f.FullName.Substring($len)
+                    if ($rel -match '^WinBoot\\(WinBoot\.id|bios\.img|uefi\.img|extras\\)') { continue }
                     if ($map.ContainsKey($rel)) { $dup++; continue }
                     $map[$rel] = $f; $total += $f.Length
                     if ($f.Length -ge 4GB) { $big = $true }
@@ -1668,7 +1747,7 @@ $WorkerManage = {
         if ($biosRel) { Remove-Item "$menuRoot\$biosRel.*" -Force -ErrorAction SilentlyContinue }
         Remove-Item "$uefiBcd.*" -Force -ErrorAction SilentlyContinue
 
-        # --- the list of extra ISOs in \WinBoot\WinBoot.id (USB -> ISO shows it): ISOs put on with v2 (no record), then the others
+        # --- the list of extra ISOs in WinBoot.id (USB -> ISO shows it): ISOs put on with v2 (no record), then the others
         $idf = Join-Path $main 'WinBoot\WinBoot.id'
         if (Test-Path -LiteralPath $idf) {
             $now = @(foreach ($f in @(Get-ChildItem -LiteralPath $mdir -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue)) { Read-XpManifest $f.FullName }) | Sort-Object Order, Added
@@ -1701,12 +1780,29 @@ $WorkerRestore = {
         $D = [int]$Prm.Disk
         Set-Step (T 'stRestore')
         try { Stop-Service ShellHWDetection -Force -ErrorAction Stop; $hwStopped = $true } catch {}
-        Invoke-Diskpart @("select disk $D", 'attributes disk clear readonly noerr', 'online disk noerr', 'clean', 'convert mbr',
-                          'create partition primary', "format fs=$($Prm.FS.ToLowerInvariant()) label=`"$($Prm.Label)`" quick", 'assign', 'rescan', 'exit')
-        $letter = ''
+        # FAT32 over 32 GB: Windows does not format it, so the partition is made empty (type 0C, FAT32 LBA) and
+        # WinBoot Studio writes the file system itself
+        $big = $Prm.FS -eq 'FAT32' -and [double](Get-Disk -Number $D).Size -gt 32GB
+        $lines = @("select disk $D", 'attributes disk clear readonly noerr', 'online disk noerr', 'clean', 'convert mbr')
+        if ($big) { $lines += @('create partition primary id=0c', 'assign') }
+        else { $lines += @('create partition primary', "format fs=$($Prm.FS.ToLowerInvariant()) label=`"$($Prm.Label)`" quick", 'assign') }
+        Invoke-Diskpart ($lines + @('rescan', 'exit'))
+        $letter = ''; $p = @()
         for ($i = 0; $i -lt 20 -and -not $letter; $i++) {
             $p = @(Get-Partition -DiskNumber $D -ErrorAction SilentlyContinue | Sort-Object Offset | Select-Object -Last 1)
             if ($p.Count -and [int]$p[0].DriveLetter -ne 0) { $letter = "$($p[0].DriveLetter):" } else { Start-Sleep -Milliseconds 250 }
+        }
+        if ($big) {
+            if (-not $letter) { throw (T 'errNoLetter') }
+            $bps = [int](Get-Disk -Number $D).LogicalSectorSize; if ($bps -le 0) { $bps = 512 }
+            $r = [W10SD.Fat32]::Format("\\.\$letter", [int64]$p[0].Size, [int64]($p[0].Offset / $bps), $bps, $Prm.Label)
+            Log (T 'logRsFat32' $r)
+            # the volume is mounted again with the new file system on its next use
+            for ($i = 0; $i -lt 20; $i++) {
+                $v = Get-Volume -DriveLetter $letter[0] -ErrorAction SilentlyContinue
+                if ($v -and [string]$v.FileSystemType -eq 'FAT32') { break }
+                [void](Test-Path -LiteralPath "$letter\"); Start-Sleep -Milliseconds 250
+            }
         }
         Log (T 'stRsDone' $letter)
         $sync.DoneText = T 'stRsDone' $letter
@@ -1719,12 +1815,369 @@ $WorkerRestore = {
     }
 }
 
+# capacity and write test of a USB drive: the drive is erased, written (all of it or 512-1023 samples of 1 MB spread
+# over it) and read back. A drive that shows more space than it has either fails past its real end or writes there over
+# its beginning; the sectors tell where they were written, so the real size can be worked out. At the end the drive
+# gets one partition again: the whole drive, or only the part that worked.
+$WorkerTest = {
+    $Prm = $sync.Params
+    $hwStopped = $false; $h = $null
+
+    function Format-Bytes([double]$B) {
+        if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }
+        return ('{0:N0} MB' -f ($B / 1MB))
+    }
+
+    try {
+        $D = [int]$Prm.Disk
+        Set-Step (T 'stTsClean')
+        try { Stop-Service ShellHWDetection -Force -ErrorAction Stop; $hwStopped = $true } catch {}
+        Invoke-Diskpart @("select disk $D", 'attributes disk clear readonly noerr', 'online disk noerr', 'clean', 'rescan', 'exit')
+        $size = [double](Get-Disk -Number $D).Size
+        $chunk = 4MB; if (-not $Prm.Full) { $chunk = 1MB }
+        $last = [math]::Floor($size / $chunk) * $chunk - $chunk
+        if ($Prm.Full) { $n = [int64]($last / $chunk) + 1; $offs = { param($i) [int64]$i * $chunk } }
+        else {
+            # 512 to 1023 samples on a power-of-two grid: a drive that writes past its real end over its beginning
+            # (its real size a multiple of a large power of two, as flash chips are) lands on another sample
+            $grid = [int64]1MB; while ($size / ($grid * 2) -ge 512) { $grid *= 2 }
+            $n = [int64][math]::Floor($size / $grid); $offs = { param($i) [int64]$i * $grid }
+        }
+        $seed = [int64](Get-Random -Minimum 1 -Maximum ([int64]::MaxValue))
+        $bad = New-Object System.Collections.Generic.List[object]
+        $h = [W10SD.RawDisk]::OpenTest($D)
+        Log (T 'logTsInfo' (Format-Bytes $size) $n (Format-Bytes ($n * $chunk)))
+
+        # write, then read: a drive that writes past its real end over its beginning only shows it when all is written
+        foreach ($pass in 'write', 'read') {
+            $t0 = Get-Date; $mb = 0.0
+            $step = T 'stTsWrite'; if ($pass -eq 'read') { $step = T 'stTsRead' }
+            Set-Step $step ([double]@{ write = 0; read = 50 }[$pass])
+            for ($i = 0; $i -lt $n; $i++) {
+                Check-Cancel
+                $o = & $offs $i
+                try {
+                    if ($pass -eq 'write') { [W10SD.RawDisk]::TestWrite($h, $o, $chunk, $seed) }
+                    else {
+                        $r = [W10SD.RawDisk]::TestRead($h, $o, $chunk, $seed)
+                        if ($r -ne -1) { $bad.Add([pscustomobject]@{ Off = $o; From = $r }) }
+                    }
+                } catch {
+                    # a write or read that fails: that place does not work
+                    $bad.Add([pscustomobject]@{ Off = $o; From = -2 })
+                    if ($pass -eq 'write') { Log (T 'logTsIoErr' (Format-Bytes $o) $_.Exception.InnerException.Message) }
+                }
+                $mb += $chunk / 1MB
+                if ($i % 8 -eq 0 -or $i -eq $n - 1) {
+                    $pct = ($i + 1) / $n * 50; if ($pass -eq 'read') { $pct += 50 }
+                    $sec = [math]::Max(0.1, ((Get-Date) - $t0).TotalSeconds)
+                    $sync.Status = '{0}  {1} / {2}' -f $step, (Format-Bytes (($i + 1) * $chunk)), (Format-Bytes ($n * $chunk)); $sync.Percent = $pct
+                    $sync.Detail = '{0:N1} MB/s' -f ($mb / $sec)
+                }
+            }
+            Log ('{0}: {1:N1} MB/s' -f $step, ($mb / [math]::Max(0.1, ((Get-Date) - $t0).TotalSeconds)))
+        }
+        $h.Dispose(); $h = $null
+        [W10SD.RawDisk]::TestEnd()
+
+        # the part that works: up to the first place that failed, or (data written further on came back here) the
+        # distance between the two places, the real size of the drive
+        $good = $size
+        foreach ($b in $bad) {
+            $g = $b.Off
+            if ($b.From -gt $b.Off) { $g = $b.From - $b.Off }
+            if ($g -lt $good) { $good = $g }
+        }
+        $label = 'USB'
+        if ($bad.Count) {
+            Log (T 'logTsBad' $bad.Count (Format-Bytes $good))
+            $mbUse = [int64][math]::Floor($good / 1MB) - 1
+            $lines = @("select disk $D", 'clean', 'convert mbr')
+            if ($mbUse -ge 64) {
+                $fs = 'exfat'; if ($good -le 32GB) { $fs = 'fat32' }
+                $lines += @("create partition primary size=$mbUse", "format fs=$fs label=`"$label`" quick", 'assign')
+            }
+            Invoke-Diskpart ($lines + @('rescan', 'exit'))
+            $msg = T 'stTsBad' (Format-Bytes $size) (Format-Bytes $good)
+            if ($mbUse -lt 64) { $msg = T 'stTsDead' (Format-Bytes $size) }
+            $sync.DoneText = $msg; $sync.DoneWarn = $true; $sync.DoneMsg = $msg
+        } else {
+            $fs = 'exfat'; if ($size -le 32GB) { $fs = 'fat32' }
+            Invoke-Diskpart @("select disk $D", 'clean', 'convert mbr', 'create partition primary', "format fs=$fs label=`"$label`" quick", 'assign', 'rescan', 'exit')
+            $k = 'stTsOk'; if (-not $Prm.Full) { $k = 'stTsOkQuick' }
+            $sync.DoneText = T $k (Format-Bytes $size); $sync.DoneMsg = $sync.DoneText
+        }
+        Log $sync.DoneText
+        $sync.Result = 'ok'
+    } catch {
+        if ($sync.Cancel -or $_.Exception.Message -eq 'WTG_CANCELLED') {
+            $sync.Result = 'cancel'; Log (T 'stCancelled'); Log (T 'logTsCancel')
+        } else {
+            $sync.Result = 'error'; $sync.Error = $_.Exception.Message; Log ('ERROR: ' + $_.Exception.Message)
+        }
+    } finally {
+        if ($h) { $h.Dispose() }
+        [W10SD.RawDisk]::TestEnd()
+        if ($hwStopped) { Start-Service ShellHWDetection -ErrorAction SilentlyContinue }
+        $sync.Done = $true
+    }
+}
+
+# WinPE in the boot menu of this PC: a WIM, or the WIM entries of a WinPE ISO / extracted ISO folder, are started from a
+# partition the boot manager can read. A WIM alone goes to \WinBoot; the files of an ISO go to the root of the partition
+# at the same paths as in the ISO (without its own boot files), so a WinPE that looks for its folders on the drives (e.g.
+# \SSTR of Sergei Strelec) finds them. \WinBoot (hidden) holds boot.sdi and one record per source (<id>.lst: its boot
+# entries, the files it brought, and files it needs that were already there from another source), so it can be removed
+# again without touching anything else. The system BCD store is backed up before it is changed.
+$WorkerPeBoot = {
+    $Prm = $sync.Params
+    $exe = "$env:windir\System32\bcdedit.exe"
+    $made = New-Object System.Collections.Generic.List[string]
+    $copied = New-Object System.Collections.Generic.List[string]
+    $src = $null; $man = $null; $ps = $null
+    # '' : the store of this PC; '/store "<path>" ' : the store of another disk
+    $pre = ''
+    function Get-Guid([string]$s) { if ($s -match '\{[0-9a-fA-F-]{36}\}') { return $Matches[0] }; throw (T 'errPbBcd' $s.Trim()) }
+    function Invoke-Bcd([string]$a) {
+        $r = Invoke-Native $exe ($pre + $a)
+        if ($r.Code -ne 0) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
+        return [string]$r.Out
+    }
+    function Format-Bytes([double]$B) { if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }; return ('{0:N0} MB' -f ($B / 1MB)) }
+    try {
+        $L = $Prm.Letter; $dir = "$L\WinBoot"
+        Set-Step (T 'stPbCopy')
+        # the boot menus written: this PC's, or the UEFI and BIOS ones of the chosen disk (found before anything is copied)
+        $stores = @([pscustomobject]@{ Fw = $Prm.Fw; Path = ''; Kind = '' })
+        if ($Prm.Target -eq 'disk') {
+            $ps = Open-PeStores ([int]$Prm.Disk)
+            $stores = @(foreach ($fw in 'uefi', 'bios') {
+                $sp = $ps.Uefi; if ($fw -eq 'bios') { $sp = $ps.Bios }
+                if ($sp -and @($Prm.Entries | Where-Object { $_.Fw -eq $fw }).Count) { [pscustomobject]@{ Fw = $fw; Path = $sp; Kind = "$fw." } }
+            })
+            if (-not $stores.Count) { throw (T 'errPbStore') }
+        }
+        if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        try { (Get-Item -LiteralPath $dir -Force).Attributes = 'Directory, Hidden, System' } catch {}
+
+        # what the other sources on this partition brought or use (records in \WinBootPE: added with an earlier version)
+        $owned = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+        foreach ($f in @(foreach ($q in $dir, "$L\WinBootPE") { Get-ChildItem -LiteralPath $q -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue })) {
+            $m = Read-XpManifest $f.FullName
+            foreach ($x in @($m.Files) + @($m.Shared)) { [void]$owned.Add($x.Rel) }
+        }
+
+        # --- the files: rel path -> source file
+        $jobs = New-Object System.Collections.Generic.List[object]
+        $shared = New-Object System.Collections.Generic.List[string]
+        $ents = @($Prm.Entries)
+        if ($Prm.Mode -eq 'wim') {
+            $jobs.Add([pscustomobject]@{ File = (Get-Item -LiteralPath $Prm.Wim -Force); Dest = "$dir\$($Prm.File)"; Rel = "WinBoot\$($Prm.File)" })
+        } else {
+            $src = Mount-Source $Prm.Src (-not [bool]$Prm.IsDir)
+            $root = $src.Root.TrimEnd('\')
+            $skipTop = 'bootmgr', 'bootmgr.efi', 'autorun.inf', 'boot', 'efi', '[BOOT]', 'System Volume Information', '$RECYCLE.BIN', 'WinBoot', 'WinBootPE'
+            $skip = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+            foreach ($w in @($Prm.Skip)) { [void]$skip.Add(([string]$w).TrimStart('\')) }
+            # the WIMs of the chosen entries are copied even when they are in a folder left out (\boot\boot.wim)
+            $want = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+            foreach ($e in @($Prm.Entries)) { [void]$want.Add(([string]$e.Wim).TrimStart('\')) }
+            $cand = New-Object System.Collections.Generic.List[object]
+            foreach ($top in @(Get-ChildItem -LiteralPath "$root\" -Force)) {
+                $out = $skipTop -contains $top.Name
+                $fl = @($top); if ($top.PSIsContainer) { $fl = @(Get-ChildItem -LiteralPath $top.FullName -Recurse -File -Force) }
+                foreach ($f in $fl) {
+                    Check-Cancel
+                    $rel = $f.FullName.Substring($root.Length + 1)
+                    if ($skip.Contains($rel) -or ($out -and -not $want.Contains($rel))) { continue }
+                    $cand.Add([pscustomobject]@{ File = $f; Rel = $rel })
+                }
+            }
+            # nothing but the chosen WIMs (and loose root files like autorun.ico or readme.txt): there are no folders for
+            # the WinPE to look for, so the WIMs go to \WinBoot like a single WIM and nothing is put at the root
+            $extra = @($cand | Where-Object { -not $want.Contains($_.Rel) -and ($_.Rel.Contains('\') -or $_.Rel -notmatch '\.(ico|txt|htm|html|url|nfo|md|pdf)$') })
+            if (-not $extra.Count) {
+                $base = ($Prm.Name -creplace '[^A-Za-z0-9_.-]', '_').Trim('_.'); if (-not $base) { $base = 'winpe' }
+                $map = @{}
+                foreach ($w in $want) {
+                    $fi = @($cand | Where-Object { $_.Rel -ieq $w })[0]
+                    if (-not $fi) { continue }
+                    $b = $base
+                    if ($want.Count -gt 1) { $b = $base + '_' + ([IO.Path]::GetFileNameWithoutExtension($w) -creplace '[^A-Za-z0-9_.-]', '_') }
+                    $fn = "$b.wim"; $k = 2
+                    while ((Test-Path -LiteralPath "$dir\$fn") -or @($map.Values) -contains $fn) { $fn = $b + '_' + $k + '.wim'; $k++ }
+                    $map[$w.ToLowerInvariant()] = $fn
+                    $jobs.Add([pscustomobject]@{ File = $fi.File; Dest = "$dir\$fn"; Rel = "WinBoot\$fn" })
+                }
+                $ents = @(foreach ($e in $ents) {
+                    $n = $map[([string]$e.Wim).TrimStart('\').ToLowerInvariant()]
+                    if ($n) { $e = $e.PSObject.Copy(); $e.Wim = "WinBoot\$n" }
+                    $e
+                })
+                $cand.Clear()
+            }
+            $conflict = New-Object System.Collections.Generic.List[string]
+            foreach ($c in $cand) {
+                $f = $c.File; $rel = $c.Rel
+                $dest = "$L\$rel"
+                if (Test-Path -LiteralPath $dest) {
+                    # already there from another source of ours, the same file: used, not copied again
+                    if ($owned.Contains($rel) -and (Get-Item -LiteralPath $dest -Force).Length -eq $f.Length) { $shared.Add($rel); continue }
+                    $conflict.Add($rel); continue
+                }
+                $jobs.Add([pscustomobject]@{ File = $f; Dest = $dest; Rel = $rel })
+            }
+            if ($conflict.Count) {
+                $shown = @($conflict | Select-Object -First 8 | ForEach-Object { "$L\$_" }) -join "`n"
+                if ($conflict.Count -gt 8) { $shown += "`n..." }
+                throw (T 'errPbConflict' $shown)
+            }
+        }
+        $need = [double](@($jobs | ForEach-Object { $_.File.Length }) | Measure-Object -Sum).Sum
+        $free = [double](Get-Volume -DriveLetter $L[0]).SizeRemaining
+        if ($free -lt $need + 64MB) { throw (T 'errPbSpace' $L (Format-Bytes $need)) }
+        Log (T 'logPbFiles' $jobs.Count (Format-Bytes $need) $shared.Count)
+
+        foreach ($j in $jobs) { $copied.Add($j.Dest) }
+        Copy-WithProgress $jobs.ToArray()
+        if (-not (Test-Path -LiteralPath "$dir\boot.sdi")) { Copy-Item -LiteralPath $Prm.Sdi -Destination "$dir\boot.sdi" -Force }
+        Check-Cancel
+
+        # DOS tools of Sergei Strelec (\SSTR\DOS\<name>.mbr: GRUB4DOS that starts <name>.iso / .img / .ima of the same
+        # folder): on the Tools list of a BIOS menu, which starts them like a boot sector. Names and order from its menu.lst.
+        $tools = @()
+        if ($Prm.Mode -ne 'wim') {
+            $have = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+            foreach ($x in @($jobs | ForEach-Object { $_.Rel }) + @($shared)) { [void]$have.Add($x) }
+            $names = @{}; $order = @{}; $i = 0
+            # culture-invariant in themselves (I <-> i also when the casing fix at the top of the file is not in effect)
+            $ro = [Text.RegularExpressions.RegexOptions]'IgnoreCase, CultureInvariant'
+            $rx = @{ title = [regex]::new('^\s*i?f?title\s+\[if exist /SSTR/DOS/([^/\]]+)\.\w+\]\s*(.+?)\s*$', $ro)
+                     mbr = [regex]::new('^SSTR\\DOS\\([^\\]+)\.mbr$', $ro) }
+            if (Test-Path -LiteralPath "$root\SSTR\menu.lst") {
+                foreach ($ml in [IO.File]::ReadAllLines("$root\SSTR\menu.lst", [Text.Encoding]::Default)) {
+                    $mm = $rx.title.Match($ml)
+                    if ($mm.Success) {
+                        $k = $mm.Groups[1].Value.ToLowerInvariant()
+                        if (-not $names.ContainsKey($k)) { $names[$k] = $mm.Groups[2].Value; $order[$k] = $i++ }
+                    }
+                }
+            }
+            $tools = @(foreach ($x in $have) {
+                $mm = $rx.mbr.Match($x); if (-not $mm.Success) { continue }
+                $b = $mm.Groups[1].Value; $k = $b.ToLowerInvariant()
+                # only with the image it starts
+                $img = [regex]::new('^SSTR\\DOS\\' + [regex]::Escape($b) + '\.(iso|img|ima)$', $ro)
+                if (-not @($have | Where-Object { $img.IsMatch($_) }).Count) { continue }
+                $n = $b; $o = 999
+                if ($names.ContainsKey($k)) { $n = $names[$k]; $o = $order[$k] }
+                [pscustomobject]@{ Name = $n.Replace('"', "'"); Path = '\' + $x; Order = $o }
+            }) | Sort-Object Order, Name
+        }
+
+        # --- the boot menu
+        Set-Step (T 'stPbBcd') 96
+        $bdir = Join-Path $env:ProgramData 'WinBoot Studio'
+        if (-not (Test-Path -LiteralPath $bdir)) { New-Item -ItemType Directory -Path $bdir -Force | Out-Null }
+        $ids = New-Object System.Collections.Generic.List[string]
+        foreach ($st in $stores) {
+            $pre = ''
+            if ($st.Path) {
+                # another disk's store is not in use: a copy of the file is its backup
+                $bak = Join-Path $bdir ('BCD_disk{0}_{1}_{2:yyyyMMdd_HHmmss}.bak' -f $Prm.Disk, $st.Fw, (Get-Date))
+                Copy-Item -LiteralPath $st.Path -Destination $bak -Force
+                $pre = "/store `"$($st.Path)`" "
+            } else {
+                $bak = Join-Path $bdir ('BCD_{0:yyyyMMdd_HHmmss}.bak' -f (Get-Date))
+                [void](Invoke-Bcd "/export `"$bak`"")
+            }
+            Log (T 'logPbBackup' $bak)
+            foreach ($e in @($ents | Where-Object { $_.Fw -eq $st.Fw })) {
+                $nm =([string]$e.Name).Replace('"', "'")
+                $dev = Get-Guid (Invoke-Bcd "/create /d `"$nm`" /device"); $made.Add("$pre|$dev")
+                # another disk: its partition as a partition of that disk (hd_partition). With partition= a disk attached
+                # from a VHD file is stored as "inside the file C:\...\x.vhdx of this PC", which the PC starting it does not
+                # have. The RAM disk of the entry can only be given by drive letter: it gets this partition afterwards (BcdFix).
+                $sdiDev = "partition=$L"; if ($st.Path) { $sdiDev = "hd_partition=$L" }
+                [void](Invoke-Bcd "/set $dev ramdisksdidevice $sdiDev")
+                [void](Invoke-Bcd "/set $dev ramdisksdipath \WinBoot\boot.sdi")
+                $os = Get-Guid (Invoke-Bcd "/create /d `"$nm`" /application osloader"); $made.Add("$pre|$os")
+                $rd = "ramdisk=[$L]\$(([string]$e.Wim).TrimStart('\')),$dev"
+                [void](Invoke-Bcd "/set $os device $rd")
+                [void](Invoke-Bcd "/set $os osdevice $rd")
+                [void](Invoke-Bcd "/set $os path $($e.Path)")
+                [void](Invoke-Bcd "/set $os systemroot $($e.SysRoot)")
+                [void](Invoke-Bcd "/set $os winpe yes")
+                [void](Invoke-Bcd "/set $os detecthal yes")
+                # the entry's own start settings from the ISO (e.g. the "Native (Old PC)" entries of Sergei Strelec)
+                foreach ($o in @($e.Opts)) { if ($o.Name -notin 'winpe', 'detecthal') { [void](Invoke-Native $exe "$pre/set $os $($o.Name) $($o.Value)") } }
+                [void](Invoke-Bcd "/displayorder $os /addlast")
+                $ids.Add("$($st.Kind)os|$os"); $ids.Add("$($st.Kind)dev|$dev")
+                Log (T 'logPbAdded' $nm $os ("$L\" + ([string]$e.Wim).TrimStart('\')))
+            }
+            if ($st.Fw -eq 'bios' -and @($tools).Count) {
+                $tdev = "partition=$L"; if ($st.Path) { $tdev = "hd_partition=$L" }
+                foreach ($t in $tools) {
+                    $tid = Get-Guid (Invoke-Bcd "/create /d `"$($t.Name)`" /application bootsector"); $made.Add("$pre|$tid")
+                    [void](Invoke-Bcd "/set $tid device $tdev")
+                    [void](Invoke-Bcd "/set $tid path `"$($t.Path)`"")
+                    [void](Invoke-Bcd "/toolsdisplayorder $tid /addlast")
+                    $ids.Add("$($st.Kind)tool|$tid")
+                }
+                Log (T 'logPbTools' @($tools).Count (@($tools | ForEach-Object { $_.Name }) -join ', '))
+            }
+            # a disk attached from a VHD file: bcdedit wrote the WIM's partition as "inside the VHD file of this PC"
+            if ($st.Path) {
+                $n = [W10SD.BcdFix]::PlainRamdisks($st.Path)
+                if ($n) { Log (T 'logPbPlain' $st.Fw.ToUpperInvariant() $n) }
+            }
+            if ($null -ne $Prm.Timeout) { [void](Invoke-Bcd "/timeout $([int]$Prm.Timeout)") }
+            # another disk's menu as text (Legacy): the boot manager shows it itself, before Windows starts, so it is
+            # there on the first start of a Windows To Go too (the graphical one is drawn by the Windows being started)
+            if ($st.Path) {
+                $r = Invoke-Native $exe "$pre/set {default} bootmenupolicy Legacy"
+                if ($r.Code -eq 0) { Log (T 'logPbLegacy' $st.Fw.ToUpperInvariant()) } else { Log ([string]$r.Out).Trim() }
+            }
+        }
+        $pre = ''
+
+        # --- the record
+        $man = "$dir\$($Prm.Id).lst"
+        $lines = New-Object System.Collections.Generic.List[string]
+        $lines.Add("Name=$($Prm.Name)"); $lines.Add("Source=$($Prm.Src)$($Prm.Wim)"); $lines.Add(('Added={0:yyyy-MM-dd HH:mm:ss}' -f (Get-Date)))
+        foreach ($i in $ids) { $lines.Add("Bcd=$i") }
+        foreach ($j in $jobs) { $lines.Add("File=main|$($j.Rel)") }
+        foreach ($s in $shared) { $lines.Add("Shared=main|$s") }
+        [IO.File]::WriteAllLines($man, [string[]]$lines, (New-Object System.Text.UTF8Encoding $false))
+        $made.Clear(); $copied.Clear()
+        $sync.DoneText = T 'stPbDone' $Prm.Name; $sync.DoneMsg = $sync.DoneText
+        $sync.Result = 'ok'
+    } catch {
+        # what was made is taken back: the boot entries and the copied files
+        foreach ($g in @($made)) { $a = $g.Split([char[]]'|', 2); [void](Invoke-Native $exe "$($a[0])/delete $($a[1]) /f") }
+        foreach ($f in @($copied)) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue } }
+        # and the folders that were made for them and are empty now
+        $dirs = @($copied | ForEach-Object { $p = [IO.Path]::GetDirectoryName($_); while ($p -and $p.Length -gt 3) { $p; $p = [IO.Path]::GetDirectoryName($p) } } | Sort-Object -Unique | Sort-Object Length -Descending)
+        foreach ($p in $dirs) { if ((Test-Path -LiteralPath $p) -and -not @(Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue).Count) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue } }
+        if ($sync.Cancel -or $_.Exception.Message -eq 'WTG_CANCELLED') {
+            $sync.Result = 'cancel'; Log (T 'stCancelled')
+        } else {
+            $sync.Result = 'error'; $sync.Error = $_.Exception.Message; Log ('ERROR: ' + $_.Exception.Message)
+        }
+    } finally {
+        if ($src) { Dismount-Source $src }
+        if ($ps) { Close-PeStores $ps }
+        $sync.Done = $true
+    }
+}
+
+
 function Start-Worker([scriptblock]$Script, [hashtable]$Params, [scriptblock]$OnDone) {
     $str = $Lang.en.Clone()
     foreach ($k in $Lang[$App.Lang].Keys) { $str[$k] = $Lang[$App.Lang][$k] }
     $sync.Str = $str; $sync.Params = $Params; $sync.Culture = [Threading.Thread]::CurrentThread.CurrentCulture
     $sync.Done = $false; $sync.Cancel = $false; $sync.Result = $null; $sync.Error = $null
-    $sync.Percent = -1; $sync.Status = ''; $sync.Detail = ''; $sync.Proc = $null; $sync.Scan = $null; $sync.DoneText = $null; $sync.DoneWarn = $false
+    $sync.Percent = -1; $sync.Status = ''; $sync.Detail = ''; $sync.Proc = $null; $sync.Scan = $null; $sync.DoneText = $null; $sync.DoneWarn = $false; $sync.DoneMsg = $null
 
     $rs = [runspacefactory]::CreateRunspace()
     $rs.ApartmentState = 'STA'; $rs.ThreadOptions = 'ReuseThread'
@@ -1733,7 +2186,9 @@ function Start-Worker([scriptblock]$Script, [hashtable]$Params, [scriptblock]$On
     $ps = [powershell]::Create()
     $ps.Runspace = $rs
     [void]$ps.AddScript($WorkerCommon.ToString() + "`r`nfunction Find-BiosBcd {" + $FindBiosBcd.ToString() + "}`r`n" +
-                        "function Read-XpManifest {" + $ReadXpManifest.ToString() + "}`r`n" + $WorkerLib.ToString() + "`r`n" + $Script.ToString())
+                        "function Read-XpManifest {" + $ReadXpManifest.ToString() + "}`r`n" +
+                        "function Open-PeStores {" + $OpenPeStores.ToString() + "}`r`nfunction Close-PeStores {" + $ClosePeStores.ToString() + "}`r`n" +
+                        $WorkerLib.ToString() + "`r`n" + $Script.ToString())
     $App.Worker   = @{ PS = $ps; RS = $rs; Handle = $ps.BeginInvoke() }
     $App.OnDone   = $OnDone
     $App.JobStart = Get-Date
@@ -1835,7 +2290,7 @@ function Get-TargetDisks {
 
 #region ---------------------------------------------------------------- Main window
 $Form = New-Object W10SD.AppForm
-$Form.Title = 'WinBoot Studio'
+$Form.Title = "$AppName  $AppVerText"
 $Form.MinimizeBox = $true
 $Form.SubtitleRight = 516
 $Form.SetDesignSize(800, 682)
@@ -1928,7 +2383,8 @@ foreach ($code in @($Lang.Keys | Sort-Object { $Lang[$_].langName })) {
 
 # --- tools menu (texts: Apply-Language, from the Tag)
 $ToolsMenu = [W10SD.DarkColors]::NewMenu()
-foreach ($it in @(@('mnuManage', { Start-Manage }), @('mnuRestore', { Start-Restore }), @('mnuUnattend', { [void](Show-UnattendBuilder $Form) }))) {
+foreach ($it in @(@('mnuManage', { Start-Manage }), @('mnuRestore', { Start-Restore }), @('mnuUnattend', { [void](Show-UnattendBuilder $Form) }),
+                  @('mnuHash', { Show-HashDialog }), @('mnuTest', { Start-Test }), @('mnuPeBoot', { Start-PeBoot }))) {
     $mi = New-Object System.Windows.Forms.ToolStripMenuItem
     $mi.Tag = $it[0]
     $mi.ForeColor = [W10SD.Theme]::Text
@@ -2129,7 +2585,7 @@ function Request-Cancel {
 }
 
 function Apply-Language {
-    $Form.Text = "$AppName  v$AppVersion"
+    $Form.Text = "$AppName  $AppVerText"
     $Form.Subtitle = T 'subtitle'
     $btnLang.Text = $Lang[$App.Lang].langName + '  ' + [char]0x25BE
     $btnAbout.Text = T 'btnAbout'
@@ -3544,8 +4000,46 @@ function Show-XpDialog {
 }
 #endregion
 
+# the help text is written with line breaks inside sentences; the box wraps it itself (its width and font differ by
+# language), so a sentence broken over lines is joined again. A line that ends a sentence (. : ! ? ...), a blank line
+# and a line starting with "- " or "12. " start a new paragraph; each paragraph keeps its indent, and its wrapped
+# lines start under its text, not under the "- " or "12. ".
+function Set-HelpText($Box, [string]$Text) {
+    $paras = [System.Collections.Generic.List[object]]::new()
+    $cur = $null
+    foreach ($ln in ($Text -replace "`r", '') -split "`n") {
+        $t = $ln.TrimEnd()
+        if (-not $t) { $cur = $null; $paras.Add([pscustomobject]@{ Ind = 0; Mark = 0; Text = '' }); continue }
+        $body = $t.TrimStart(); $ind = $t.Length - $body.Length
+        $mk = [regex]::Match($body, '^(-|\d+\.)\s+')
+        if ($cur -and -not $mk.Success -and $cur.Text -notmatch '[.:!?)。：！？]$') {
+            # Chinese and the like are not written with spaces between words
+            $sp = ' '; if ($cur.Text -match '[　-鿿＀-￯]$' -or $body -match '^[　-鿿＀-￯]') { $sp = '' }
+            $cur.Text += $sp + $body
+            continue
+        }
+        $cur = [pscustomobject]@{ Ind = $ind; Mark = $mk.Length; Text = $body }
+        $paras.Add($cur)
+    }
+    $Box.Text = ($paras | ForEach-Object { $_.Text }) -join "`n"
+    # pixels of n characters of the box's font (spaces for the indent, the marker itself for the hanging part)
+    $px = { param([string]$s) if (-not $s) { return 0 }
+        [System.Windows.Forms.TextRenderer]::MeasureText("|$s|", $Box.Font, [System.Drawing.Size]::Empty, 'NoPadding').Width -
+        [System.Windows.Forms.TextRenderer]::MeasureText('||', $Box.Font, [System.Drawing.Size]::Empty, 'NoPadding').Width }
+    $pos = 0
+    foreach ($p in $paras) {
+        if ($p.Text) {
+            $Box.Select($pos, $p.Text.Length)
+            $Box.SelectionIndent = & $px (' ' * $p.Ind)
+            $Box.SelectionHangingIndent = & $px $p.Text.Substring(0, $p.Mark)
+        }
+        $pos += $p.Text.Length + 1
+    }
+    $Box.Select(0, 0)
+}
+
 function Show-About {
-    $d = New-Dialog $AppName ("v$AppVersion") 640 600
+    $d = New-Dialog $AppName $AppVerText 640 600
     $card = New-Ctl 'Card' $d 20 80 600 444
     $links = @(
         @('erturk-dev.netlify.app', 'https://erturk-dev.netlify.app/'),
@@ -3599,9 +4093,9 @@ function Show-About {
     $help = New-Object System.Windows.Forms.RichTextBox
     $help.ReadOnly = $true; $help.BorderStyle = 'None'; $help.DetectUrls = $false
     $help.BackColor = [W10SD.Theme]::Field; $help.ForeColor = [W10SD.Theme]::Text; $help.Font = [W10SD.Theme]::Small
-    $help.Text = T 'helpText'
     [W10SD.Glass]::DarkScroll($help)
     Place $help 18 ($y + 52) 564 (444 - $y - 52 - 16)
+    Set-HelpText $help (T 'helpText')
     $card.Controls.Add($help)
     $ok = New-Ctl 'FlatButton' $d 500 540 120 38; $ok.Text = T 'btnCloseDlg'; $ok.Primary = $true
     $ctx = @{ d = $d }
@@ -3699,7 +4193,7 @@ $OnScanDone = {
 # \WinBoot\WinBoot.id of a disk (written by WinBoot Studio as the last step of preparing it), checked against the disk:
 # Ok = $true and Id, or Ok = $false and Err (the reason)
 function Read-WbsId([int]$Disk, [string]$WtgKey = 'errIsoWtg') {
-    $r = [pscustomobject]@{ Ok = $false; Err = (T 'errIsoNotWbs'); Id = $null; Root = $null }
+    $r = [pscustomobject]@{ Ok = $false; Err = (T 'errIsoNotWbs'); Id = $null; Root = $null; Dir = $null }
     $parts = @(Get-Partition -DiskNumber $Disk -ErrorAction SilentlyContinue)
     $id = $null; $host_ = $null
     foreach ($p in $parts) {
@@ -3712,7 +4206,7 @@ function Read-WbsId([int]$Disk, [string]$WtgKey = 'errIsoWtg') {
                 $k = $l.IndexOf('='); if ($k -gt 0) { $id[$l.Substring(0, $k).Trim()] = $l.Substring($k + 1).Trim() }
             }
         } catch { $id = $null; continue }
-        $host_ = $p; break
+        $host_ = $p; $r.Dir = "$($p.DriveLetter):\WinBoot"; break
     }
     if (-not $id -or -not $id.Mode -or -not $id.MainOffset) { return $r }
     if ($id.Mode -eq 'wtg') { $r.Err = T $WtgKey; return $r }
@@ -3960,7 +4454,7 @@ function Show-ManageDialog {
         if ($i -ge 0 -and $i -lt @($ctx.defKeys).Count) { $ctx.defSel = $ctx.defKeys[$i] }
     }.GetNewClosure())
 
-    # the drive: made by WinBoot Studio, not Windows To Go; its extra ISOs from the records (\WinBoot\extras) and, for
+    # the drive: made by WinBoot Studio, not Windows To Go; its extra ISOs from the records (extras) and, for
     # ISOs put on with v2 (no record, can not be taken off), from WinBoot.id
     $ctx.check = {
         # the new ISOs stay when another drive is chosen
@@ -3975,7 +4469,7 @@ function Show-ManageDialog {
             if (-not $c.Ok) { $ctx.info.ForeColor = [W10SD.Theme]::Danger; $ctx.info.Text = $c.Err }
             else {
                 $id = $c.Id
-                $mans = @(foreach ($f in @(Get-ChildItem -LiteralPath "$($c.Root)\WinBoot\extras" -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue)) {
+                $mans = @(foreach ($f in @(Get-ChildItem -LiteralPath "$($c.Dir)\extras" -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue)) {
                     try { Read-XpManifest $f.FullName } catch {}
                 }) | Sort-Object Order, Added
                 $old = New-Object System.Collections.Generic.List[string]
@@ -4165,11 +4659,11 @@ function Show-RestoreDialog {
         if ($i -lt 0 -or $i -ge $App.Devices.Count) { $ctx.info.Text = ''; return }
         $dv = $App.Devices[$i]
         $t = T 'rsOther'
-        # any \WinBoot\WinBoot.id (also of a Windows To Go drive or one changed afterwards)
+        # any WinBoot.id (also of a Windows To Go drive or one changed afterwards)
         try { $c = Read-WbsId $dv.Number; if ($c.Ok -or $c.Err -ne (T 'errIsoNotWbs')) { $t = T 'rsWbs' } } catch {}
         $p = T 'noParts'; if ($dv.Parts.Count) { $p = $dv.Parts -join '  ·  ' }
         $ctx.info.Text = $t + "`n" + (T 'lblParts') + ' ' + $p
-        # FAT32 only up to 32 GB (the format tools of Windows)
+        # FAT32 is offered first up to 32 GB; over that it is written by WinBoot Studio (files up to 4 GB)
         if ($dv.Size -le 32GB) { $ctx.seg.SelectedIndex = 0 } else { $ctx.seg.SelectedIndex = 1 }
     }.GetNewClosure()
     $dd.add_Changed({ & $ctx.check }.GetNewClosure())
@@ -4178,7 +4672,11 @@ function Show-RestoreDialog {
         if ($i -lt 0 -or $i -ge $App.Devices.Count) { return }
         $dv = $App.Devices[$i]
         $fs = @('FAT32', 'exFAT', 'NTFS')[$ctx.seg.SelectedIndex]
-        if ($fs -eq 'FAT32' -and $dv.Size -gt 32GB) { [void][W10SD.Dialogs]::Msg($ctx.d, (T 'errTitle'), (T 'errRsFat32'), [string[]]@((T 'btnOK')), 0, 2, 0); return }
+        # FAT32 up to 2 TB (2^32 sectors of 512 bytes); over 32 GB one more word on the 4 GB file limit
+        if ($fs -eq 'FAT32' -and $dv.Size -ge 2TB) { [void][W10SD.Dialogs]::Msg($ctx.d, (T 'errTitle'), (T 'errRsFat32'), [string[]]@((T 'btnOK')), 0, 2, 0); return }
+        if ($fs -eq 'FAT32' -and $dv.Size -gt 32GB) {
+            if ([W10SD.Dialogs]::Msg($ctx.d, (T 'warnTitle'), (T 'askRsFat32'), [string[]]@((T 'btnYes'), (T 'btnNo')), 0, 1, 1) -ne 0) { return }
+        }
         # characters a volume label can not have; FAT32: 11 characters, exFAT: 15
         $lb = $ctx.fl.Text.Trim() -replace '["*?/\\|<>:]', ''
         if ($fs -eq 'FAT32') { $lb = $lb -replace '[.,;+=\[\]]', '' }
@@ -4209,6 +4707,574 @@ function Start-Restore {
     Set-Busy $true
     Set-Status (T 'stRestore')
     Start-Worker $WorkerRestore $r $OnProcessDone
+}
+#endregion
+
+#region ---------------------------------------------------------------- Checksums of a file
+# MD5, SHA-1 and SHA-256 in one read of the file (in a runspace of its own, so the window stays usable), and a field
+# for a published value that is compared with all three
+function Show-HashDialog {
+    $d = New-Dialog (T 'hsTitle') (T 'hsSub') 640 548
+    $c = New-Caption $d 24 80 592; $c.Text = T 'hsFile'
+    $ff = New-Ctl 'Field' $d 24 100 460 34; $ff.ReadOnly = $true
+    $br = New-Ctl 'FlatButton' $d 492 100 124 34; $br.Text = T 'btnBrowse'
+    $gb = New-Ctl 'GlowBar' $d 24 146 592 8
+    $st = New-Text $d 24 160 592 20 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim)
+    $ctx = @{ d = $d; ff = $ff; gb = $gb; st = $st; f = @(); hs = $null; ps = $null; rs = $null; h = $null; path = '' }
+    $y = 192
+    foreach ($a in 'MD5', 'SHA-1', 'SHA-256') {
+        $cp = New-Caption $d 24 $y 592; $cp.Text = $a
+        $fl = New-Ctl 'Field' $d 24 ($y + 20) 592 34; $fl.ReadOnly = $true; $fl.Box.Font = [W10SD.Theme]::Mono
+        $ctx.f += $fl; $y += 62
+    }
+    $cc = New-Caption $d 24 $y 592; $cc.Text = T 'hsCompare'
+    $ctx.cmp = New-Ctl 'Field' $d 24 ($y + 20) 592 34; $ctx.cmp.Box.Font = [W10SD.Theme]::Mono; $ctx.cmp.MaxLength = 200
+    $ctx.res = New-Text $d 24 ($y + 60) 592 20 ([W10SD.Theme]::Body) ([W10SD.Theme]::Dim)
+    $ctx.calc = New-Ctl 'FlatButton' $d 368 490 120 38; $ctx.calc.Text = T 'hsCalc'; $ctx.calc.Primary = $true
+    $cl = New-Ctl 'FlatButton' $d 496 490 120 38; $cl.Text = T 'btnCloseDlg'
+
+    $ctx.compare = {
+        $v = ($ctx.cmp.Text -replace '[\s:-]', '').ToLowerInvariant()
+        $ctx.res.Text = ''
+        if (-not $v -or -not $ctx.f[0].Text) { return }
+        $i = [array]::IndexOf([string[]]@($ctx.f | ForEach-Object { $_.Text }), $v)
+        if ($i -ge 0) { $ctx.res.ForeColor = [W10SD.Theme]::Ok; $an = @('MD5', 'SHA-1', 'SHA-256')[$i]; $ctx.res.Text = T 'hsMatch' $an }
+        else { $ctx.res.ForeColor = [W10SD.Theme]::Danger; $ctx.res.Text = T 'hsNoMatch' }
+    }.GetNewClosure()
+    $ctx.stop = {
+        if ($ctx.hs) { $ctx.hs.Cancel = $true }
+        $ctx.timer.Stop()
+        if ($ctx.ps) { try { [void]$ctx.ps.EndInvoke($ctx.h) } catch {}; $ctx.ps.Dispose(); $ctx.rs.Close(); $ctx.rs.Dispose() }
+        $ctx.ps = $null; $ctx.hs = $null
+        $ctx.gb.Marquee = $false
+        $ctx.calc.Enabled = [bool]$ctx.path; $ctx.calc.Text = T 'hsCalc'
+    }.GetNewClosure()
+    $ctx.timer = New-Object System.Windows.Forms.Timer -Property @{ Interval = 150 }
+    $ctx.timer.Add_Tick({
+        $hs = $ctx.hs; if (-not $hs) { return }
+        $ctx.gb.Marquee = $false; $ctx.gb.Value = $hs.Pct
+        $ctx.st.Text = '{0:N0}%   {1:N0} MB/s' -f $hs.Pct, $hs.Speed
+        if (-not $hs.Done) { return }
+        $err = $hs.Err; $res = $hs.Res
+        & $ctx.stop
+        if ($err) { $ctx.st.ForeColor = [W10SD.Theme]::Danger; $ctx.st.Text = $err; return }
+        for ($i = 0; $i -lt 3; $i++) { $ctx.f[$i].Text = $res[$i] }
+        $ctx.st.ForeColor = [W10SD.Theme]::Dim; $ctx.st.Text = T 'hsDone' $hs.Secs
+        & $ctx.compare
+    }.GetNewClosure())
+    $ctx.start = {
+        if ($ctx.ps) { & $ctx.stop; $ctx.st.Text = ''; $ctx.gb.Value = 0; return }
+        foreach ($x in $ctx.f) { $x.Text = '' }
+        $ctx.res.Text = ''; $ctx.st.ForeColor = [W10SD.Theme]::Dim; $ctx.st.Text = ''
+        $ctx.hs = [hashtable]::Synchronized(@{ Pct = 0.0; Speed = 0.0; Done = $false; Cancel = $false; Res = $null; Err = $null; Secs = 0 })
+        $ctx.rs = [runspacefactory]::CreateRunspace(); $ctx.rs.Open()
+        $ctx.ps = [powershell]::Create(); $ctx.ps.Runspace = $ctx.rs
+        [void]$ctx.ps.AddScript({
+            param($hs, $path)
+            $fs = $null; $al = @()
+            try {
+                $al = @([Security.Cryptography.MD5]::Create(), [Security.Cryptography.SHA1]::Create(), [Security.Cryptography.SHA256]::Create())
+                $fs = New-Object IO.FileStream($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read, 1MB, [IO.FileOptions]::SequentialScan)
+                $buf = New-Object byte[] (4MB); $tot = [double][math]::Max(1, $fs.Length); $done = 0.0; $t0 = Get-Date
+                while (($n = $fs.Read($buf, 0, $buf.Length)) -gt 0) {
+                    if ($hs.Cancel) { return }
+                    foreach ($a in $al) { [void]$a.TransformBlock($buf, 0, $n, $null, 0) }
+                    $done += $n; $hs.Pct = $done / $tot * 100
+                    $hs.Speed = $done / 1MB / [math]::Max(0.1, ((Get-Date) - $t0).TotalSeconds)
+                }
+                foreach ($a in $al) { [void]$a.TransformFinalBlock((New-Object byte[] 0), 0, 0) }
+                $hs.Res = @($al | ForEach-Object { [BitConverter]::ToString($_.Hash).Replace('-', '').ToLowerInvariant() })
+                $hs.Secs = [int]((Get-Date) - $t0).TotalSeconds
+            } catch { $hs.Err = $_.Exception.Message }
+            finally { if ($fs) { $fs.Dispose() }; foreach ($a in $al) { $a.Dispose() }; $hs.Done = $true }
+        }).AddArgument($ctx.hs).AddArgument($ctx.path)
+        $ctx.h = $ctx.ps.BeginInvoke()
+        $ctx.gb.Marquee = $true; $ctx.calc.Text = T 'btnCancelDlg'
+        $ctx.timer.Start()
+    }.GetNewClosure()
+    $ctx.pick = {
+        param([string]$p)
+        if ($ctx.ps) { & $ctx.stop }
+        $ctx.path = $p; $ctx.ff.Text = $p
+        foreach ($x in $ctx.f) { $x.Text = '' }
+        $ctx.res.Text = ''; $ctx.gb.Value = 0
+        $ctx.st.ForeColor = [W10SD.Theme]::Dim; $ctx.st.Text = Format-Size (Get-Item -LiteralPath $p -Force).Length
+        $ctx.calc.Enabled = $true
+    }.GetNewClosure()
+    $br.Add_Click({
+        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Filter = ((T 'fltHash') + ' (*.iso;*.wim;*.esd;*.img;*.vhd;*.vhdx)|*.iso;*.wim;*.esd;*.img;*.vhd;*.vhdx|* (*.*)|*.*') }
+        if ($ctx.path) { $f.InitialDirectory = [IO.Path]::GetDirectoryName($ctx.path) }
+        if ($f.ShowDialog($ctx.d) -eq 'OK') { & $ctx.pick $f.FileName; & $ctx.start }
+    }.GetNewClosure())
+    $ctx.calc.Add_Click({ & $ctx.start }.GetNewClosure())
+    $ctx.cmp.Box.add_TextChanged({ & $ctx.compare }.GetNewClosure())
+    $cl.Add_Click({ $ctx.d.Close() }.GetNewClosure())
+    $d.Add_FormClosing({ & $ctx.stop }.GetNewClosure())
+    $d.Add_KeyDown({ param($o, $e) if ($e.KeyCode -eq 'Escape') { $ctx.d.Close() } }.GetNewClosure())
+    $ctx.calc.Enabled = $false
+    # the image of the main window, when it is a file
+    if ($App.ImagePath -and (Test-Path -LiteralPath $App.ImagePath -PathType Leaf)) { & $ctx.pick $App.ImagePath }
+    [void]$d.ShowDialog($Form)
+    $ctx.timer.Dispose()
+    $d.Dispose()
+}
+#endregion
+
+#region ---------------------------------------------------------------- Capacity and write test of a USB drive
+function Show-TestDialog {
+    $d = New-Dialog (T 'tsTitle') (T 'tsSub') 600 382
+    $capDev = New-Caption $d 24 80 552; $capDev.Text = T 'lblDevice'
+    $dd = New-Ctl 'DropField' $d 24 100 552 34
+    $info = New-Text $d 24 140 552 40 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim)
+    $capM = New-Caption $d 24 192 552; $capM.Text = T 'tsMode'
+    $seg = New-Ctl 'Segmented' $d 24 212 552 34; $seg.SetOptions([string[]]@((T 'tsQuick'), (T 'tsFull')))
+    $note = New-Text $d 24 256 552 60 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim)
+    $ok = New-Ctl 'FlatButton' $d 456 324 120 38; $ok.Text = T 'btnTsStart'; $ok.Primary = $true
+    $cn = New-Ctl 'FlatButton' $d 328 324 120 38; $cn.Text = T 'btnCancelDlg'
+    $ctx = @{ d = $d; dd = $dd; info = $info; seg = $seg; note = $note; r = $null }
+    $ctx.check = {
+        $i = $ctx.dd.SelectedIndex
+        $nk = @('tsNoteQuick', 'tsNoteFull')[$ctx.seg.SelectedIndex]; $ctx.note.Text = T $nk
+        if ($i -lt 0 -or $i -ge $App.Devices.Count) { $ctx.info.Text = ''; return }
+        $dv = $App.Devices[$i]
+        $p = T 'noParts'; if ($dv.Parts.Count) { $p = $dv.Parts -join '  ·  ' }
+        $ctx.info.Text = (T 'lblParts') + ' ' + $p
+    }.GetNewClosure()
+    $dd.add_Changed({ & $ctx.check }.GetNewClosure())
+    $seg.add_Changed({ & $ctx.check }.GetNewClosure())
+    $ok.Add_Click({
+        $i = $ctx.dd.SelectedIndex
+        if ($i -lt 0 -or $i -ge $App.Devices.Count) { return }
+        $dv = $App.Devices[$i]
+        $ctx.r = @{ Disk = $dv.Number; Display = $dv.Display; Full = ($ctx.seg.SelectedIndex -eq 1); Dev = $dv }
+        $ctx.d.Close()
+    }.GetNewClosure())
+    $cn.Add_Click({ $ctx.d.Close() }.GetNewClosure())
+    $d.Add_KeyDown({ param($o, $e) if ($e.KeyCode -eq 'Escape') { $ctx.d.Close() } }.GetNewClosure())
+    $dd.Placeholder = T 'devNoneItem'
+    $dd.SetItems([string[]]@($App.Devices | ForEach-Object { $_.Display }), [math]::Max(0, $dropDevice.SelectedIndex))
+    & $ctx.check
+    [void]$d.ShowDialog($Form)
+    $d.Dispose()
+    return $ctx.r
+}
+
+function Start-Test {
+    if ($App.Busy) { return }
+    $r = Show-TestDialog
+    if (-not $r) { return }
+    if ((Show-Msg (T 'warnErase' (Get-EraseText $r.Dev)) 'warn' 'OKCancel' (T 'btnContinue')) -ne 'OK') { return }
+    $r.Remove('Dev')
+    $m = T 'tsQuick'; if ($r.Full) { $m = T 'tsFull' }
+    Write-Log '------------------------------------------------------------'
+    Write-Log (T 'logTsStart' $r.Display $m)
+    Set-Busy $true
+    Set-Status (T 'stTsClean')
+    Start-Worker $WorkerTest $r $OnProcessDone
+}
+#endregion
+
+#region ---------------------------------------------------------------- WinPE in the boot menu of this PC
+function Get-PeBootFw {
+    if ($env:firmware_type -eq 'UEFI') { return 'uefi' }
+    if ($env:firmware_type -eq 'Legacy') { return 'bios' }
+    try { if ((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control' -Name PEFirmwareType -ErrorAction Stop).PEFirmwareType -eq 2) { return 'uefi' } } catch {}
+    return 'bios'
+}
+
+function Get-PeBootHostArch {
+    if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { return 'arm64' }
+    if ($env:PROCESSOR_ARCHITECTURE -eq 'x86' -and -not $env:PROCESSOR_ARCHITEW6432) { return 'x86' }
+    return 'amd64'
+}
+
+# UEFI starts only its own architecture; BIOS on a 64-bit PC starts 32-bit WinPE too
+function Test-PeBootArch([string]$Arch, [string]$Fw, [string]$HostArch = '') {
+    $h = $HostArch; if (-not $h) { $h = Get-PeBootHostArch }
+    return ($Arch -eq $h -or ($Fw -eq 'bios' -and $h -eq 'amd64' -and $Arch -eq 'x86'))
+}
+
+# the architecture of a Windows on another disk (its kernel's PE header): its boot manager is the same one
+function Get-PeBootWinArch([string]$Root) {
+    try {
+        $fs = [IO.File]::OpenRead("$Root\Windows\System32\ntoskrnl.exe")
+        try { $h = New-Object byte[] 1024; [void]$fs.Read($h, 0, 1024) } finally { $fs.Dispose() }
+        $pe = [BitConverter]::ToInt32($h, 0x3C)
+        if ($pe -gt 0 -and $pe -lt 1018) {
+            switch ([int][BitConverter]::ToUInt16($h, $pe + 4)) { 0x8664 { return 'amd64' } 0x14C { return 'x86' } 0xAA64 { return 'arm64' } }
+        }
+    } catch {}
+    return 'amd64'
+}
+
+# where WinPE can be added: the boot menu of this PC, or of another disk with Windows on it (a Windows To Go drive,
+# an attached VHD); the stores of a disk are looked at when it is chosen
+function Get-PeBootTargets {
+    $fw = Get-PeBootFw
+    $t = @([pscustomobject]@{ Kind = 'pc'; Disk = -1; Fws = @($fw); Arch = (Get-PeBootHostArch); Win = ''; Display = (T 'pbThisPc' $fw.ToUpperInvariant()) })
+    foreach ($d in @(Get-Disk -ErrorAction SilentlyContinue | Sort-Object Number)) {
+        if ($d.IsBoot -or $d.IsSystem -or -not $d.Size) { continue }
+        $win = $null
+        foreach ($p in @(Get-Partition -DiskNumber $d.Number -ErrorAction SilentlyContinue | Sort-Object Offset)) {
+            if ([int]$p.DriveLetter -eq 0) { continue }
+            $L = "$($p.DriveLetter):"
+            if ((Test-Path -LiteralPath "$L\Windows\System32\winload.efi") -or (Test-Path -LiteralPath "$L\Windows\System32\winload.exe")) { $win = $L; break }
+        }
+        if (-not $win) { continue }
+        $model = ([string]$d.FriendlyName).Trim()
+        $t += [pscustomobject]@{ Kind = 'disk'; Disk = [int]$d.Number; Fws = @(); Arch = (Get-PeBootWinArch $win); Win = $win
+                                 Display = ('{0} {1}  ·  {2}  ·  {3}  ·  Windows {4}' -f (T 'disk'), $d.Number, $model, (Format-Size $d.Size), $win) }
+    }
+    return $t
+}
+
+function Get-PeBootTimeout {
+    $bm = @(Get-BcdBlocks (& "$env:windir\System32\bcdedit.exe" /enum '{bootmgr}' /v 2>$null))
+    if ($bm.Count -and $bm[0].ContainsKey('timeout')) { return [int]@($bm[0]['timeout'])[0] }
+    return $null
+}
+
+# partitions the boot manager can read: NTFS or FAT32, not encrypted with BitLocker; on an internal disk for this PC's
+# menu, on the disk itself for another disk's menu
+function Get-PeBootParts([int]$Disk = -1) {
+    $enc = @{}
+    try {
+        foreach ($v in @(Get-CimInstance -Namespace 'root\cimv2\Security\MicrosoftVolumeEncryption' -ClassName Win32_EncryptableVolume -ErrorAction Stop)) {
+            if ($v.DriveLetter -and [int]$v.ConversionStatus -ne 0) { $enc[([string]$v.DriveLetter).ToUpperInvariant()] = $true }
+        }
+    } catch {}
+    $ok = @(); $locked = @()
+    foreach ($p in @(Get-Partition -ErrorAction SilentlyContinue | Where-Object { [int]$_.DriveLetter -ne 0 } | Sort-Object DriveLetter)) {
+        $L = "$($p.DriveLetter):"
+        if ($Disk -ge 0) {
+            if ([int]$p.DiskNumber -ne $Disk) { continue }
+        } else {
+            $dk = Get-Disk -Number $p.DiskNumber -ErrorAction SilentlyContinue
+            if (-not $dk -or [string]$dk.BusType -in 'USB', 'SD', 'MMC' -or [string]$dk.BusType -match 'Virtual|File Backed') { continue }
+        }
+        $v = $null; try { $v = $p | Get-Volume -ErrorAction Stop } catch {}
+        if (-not $v -or [string]$v.FileSystemType -notin 'NTFS', 'FAT32') { continue }
+        if ($enc[$L]) { $locked += $L; continue }
+        $lb = ([string]$v.FileSystemLabel).Trim(); if ($lb) { $lb = "  $lb" }
+        $ok += [pscustomobject]@{ Letter = $L; Free = [double]$v.SizeRemaining
+                                  Display = '{0}{1}  ·  {2}  ·  {3}' -f $L, $lb, $v.FileSystemType, (T 'pbFree' (Format-Size $v.SizeRemaining)) }
+    }
+    return @{ Ok = $ok; Locked = $locked }
+}
+
+# the sources added with WinBoot Studio: one record (\WinBoot\<id>.lst; \WinBootPE\ with an earlier version) per source on the partitions. Bcd kinds
+# os / dev: this PC's menu; uefi.os, bios.dev ...: the menus of the disk the record is on.
+function Get-PeBootGroups {
+    foreach ($v in @(Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter -and $_.DriveType -in 'Fixed', 'Removable' } | Sort-Object DriveLetter)) {
+        $dirs = @("$($v.DriveLetter):\WinBoot", "$($v.DriveLetter):\WinBootPE" | Where-Object { Test-Path -LiteralPath $_ })
+        if (-not $dirs.Count) { continue }
+        $dn = -1; try { $dn = [int](Get-Partition -DriveLetter $v.DriveLetter -ErrorAction Stop).DiskNumber } catch {}
+        foreach ($f in @(foreach ($dir in $dirs) { Get-ChildItem -LiteralPath $dir -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue })) {
+            $m = Read-XpManifest $f.FullName
+            $m | Add-Member -NotePropertyName Letter -NotePropertyValue "$($v.DriveLetter):" -Force
+            $m | Add-Member -NotePropertyName Disk -NotePropertyValue $dn -Force
+            $m | Add-Member -NotePropertyName OnDisk -NotePropertyValue ([bool]@($m.Bcd | Where-Object { $_.Fw.Contains('.') }).Count) -Force
+            $m
+        }
+    }
+}
+
+# what is known of a WIM: the image the boot manager starts (boot index of the header), its architecture and name;
+# Err when it can not be started from the boot menu of this PC
+function Get-PeBootWim([string]$Path, $Tg) {
+    $r = [pscustomobject]@{ Path = $Path; Size = 0.0; Index = 0; Arch = ''; Name = ''; Err = $null; Fws = @() }
+    try {
+        $fs = [IO.File]::OpenRead($Path)
+        try { $hd = New-Object byte[] 124; [void]$fs.Read($hd, 0, 124); $r.Size = [double]$fs.Length } finally { $fs.Dispose() }
+        if ([Text.Encoding]::ASCII.GetString($hd, 0, 5) -ne 'MSWIM') { $r.Err = T 'errPbWim'; return $r }
+        $r.Index = [int][BitConverter]::ToUInt32($hd, 0x78)
+        if ($r.Index -lt 1) { $r.Err = T 'errPbBoot'; return $r }
+        $im = Get-WindowsImage -ImagePath $Path -Index $r.Index -ErrorAction Stop
+        $r.Arch = switch ([int]$im.Architecture) { 0 { 'x86' } 9 { 'amd64' } 12 { 'arm64' } default { '?' } }
+        $r.Name = [string]$im.ImageName
+    } catch { $r.Err = $_.Exception.Message; return $r }
+    # the menus (firmwares) of the target that can start it
+    $r.Fws = @($Tg.Fws | Where-Object { Test-PeBootArch $r.Arch $_ $Tg.Arch })
+    if (-not $r.Fws.Count) {
+        $fs = (@($Tg.Fws) -join ' + ').ToUpperInvariant()
+        if ($Tg.Kind -eq 'pc') { $r.Err = T 'errPbArch' $r.Arch $Tg.Arch $fs } else { $r.Err = T 'errPbArchD' $r.Arch $Tg.Arch $fs }
+    }
+    return $r
+}
+
+# a source taken off: its boot entries, and the files it brought or used that no other source uses (a file it shared
+# with a source removed before it goes with the last one), then the folders left empty
+function Remove-PeBootGroup($m) {
+    $exe = "$env:windir\System32\bcdedit.exe"
+    $bdir = Join-Path $env:ProgramData 'WinBoot Studio'
+    if (-not (Test-Path -LiteralPath $bdir)) { New-Item -ItemType Directory -Path $bdir -Force | Out-Null }
+    if ($m.OnDisk) {
+        # the menus of the disk the record is on
+        $ps = Open-PeStores $m.Disk
+        try {
+            foreach ($fw in 'uefi', 'bios') {
+                $sp = $ps.Uefi; if ($fw -eq 'bios') { $sp = $ps.Bios }
+                $bs = @($m.Bcd | Where-Object { $_.Fw -like "$fw.*" })
+                if (-not $sp -or -not $bs.Count) { continue }
+                $bak = Join-Path $bdir ('BCD_disk{0}_{1}_{2:yyyyMMdd_HHmmss}.bak' -f $m.Disk, $fw, (Get-Date))
+                Copy-Item -LiteralPath $sp -Destination $bak -Force
+                Write-Log (T 'logPbBackup' $bak)
+                foreach ($kind in 'tool', 'os', 'dev') { foreach ($b in @($bs | Where-Object { $_.Fw -eq "$fw.$kind" })) { [void](& $exe /store $sp /delete $b.Id /f 2>&1) } }
+            }
+        } finally { Close-PeStores $ps }
+    } else {
+        $bak = Join-Path $bdir ('BCD_{0:yyyyMMdd_HHmmss}.bak' -f (Get-Date))
+        $o = & $exe /export $bak 2>&1
+        if ($LASTEXITCODE -ne 0) { throw (T 'errPbBcd' ([string]($o -join ' ')).Trim()) }
+        Write-Log (T 'logPbBackup' $bak)
+        # entries first, then their RAM disk devices; one that is gone already (removed by hand) is no error
+        foreach ($kind in 'tool', 'os', 'dev') { foreach ($b in @($m.Bcd | Where-Object { $_.Fw -eq $kind })) { [void](& $exe /delete $b.Id /f 2>&1) } }
+    }
+    # the folder of the record (\WinBoot; \WinBootPE when it was added with an earlier version)
+    $L = $m.Letter; $dir = [IO.Path]::GetDirectoryName($m.Path)
+    $keep = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($f in @(foreach ($q in "$L\WinBoot", "$L\WinBootPE") { Get-ChildItem -LiteralPath $q -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue })) {
+        if ($f.FullName -ieq $m.Path) { continue }
+        $o2 = Read-XpManifest $f.FullName
+        foreach ($x in @($o2.Files) + @($o2.Shared)) { [void]$keep.Add($x.Rel) }
+    }
+    $dirs = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($x in @($m.Files) + @($m.Shared)) {
+        if ($keep.Contains($x.Rel)) { continue }
+        $p = "$L\$($x.Rel)"
+        if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
+        $q = [IO.Path]::GetDirectoryName($p); while ($q -and $q.Length -gt 3) { [void]$dirs.Add($q); $q = [IO.Path]::GetDirectoryName($q) }
+    }
+    foreach ($q in @($dirs | Sort-Object Length -Descending)) {
+        if ($q -ieq $dir) { continue }
+        if ((Test-Path -LiteralPath $q) -and -not @(Get-ChildItem -LiteralPath $q -Force -ErrorAction SilentlyContinue).Count) { Remove-Item -LiteralPath $q -Force -ErrorAction SilentlyContinue }
+    }
+    Remove-Item -LiteralPath $m.Path -Force -ErrorAction SilentlyContinue
+    # the last one: boot.sdi goes too, and the folder when nothing else is in it (WinBoot.id of the drive stays)
+    if (-not @(Get-ChildItem -LiteralPath $dir -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue).Count) {
+        Remove-Item -LiteralPath "$dir\boot.sdi" -Force -ErrorAction SilentlyContinue
+        if (-not @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue).Count) { Remove-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue }
+    }
+    Write-Log (T 'logPbRemoved' $m.Name)
+}
+
+function Show-PeBootDialog {
+    $max = 5
+    $d = New-Dialog (T 'pbTitle') (T 'pbSub') 700 720
+    $cg = New-Caption $d 24 80 652; $cg.Text = T 'pbTarget'
+    $gd = New-Ctl 'DropField' $d 24 100 652 34
+    $card = New-Ctl 'Card' $d 20 146 660 244
+    $cap = New-Caption $card 18 14 624; $cap.Text = T 'pbList'
+    $ctx = @{ d = $d; gd = $gd; tgs = @(Get-PeBootTargets); tg = $null; rows = @(); list = @(); src = $null; parts = $null; r = $null; max = $max }
+    $d.Tag = $ctx
+    for ($i = 0; $i -lt $max; $i++) {
+        $y = 42 + $i * 38
+        $nm = New-Text $card 18 ($y + 7) 380 20 ([W10SD.Theme]::Body) ([W10SD.Theme]::Text); $nm.AutoEllipsis = $true
+        $inf = New-Text $card 404 ($y + 8) 192 20 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim); $inf.AutoEllipsis = $true
+        $rm = New-Ctl 'FlatButton' $card 604 $y 38 32; $rm.Font = [W10SD.Theme]::Icon; $rm.Text = [string][char]0xE74D; $rm.Tag = $i
+        $ctx.rows += , @{ nm = $nm; inf = $inf; rm = $rm }
+    }
+    $ctx.none = New-Text $card 18 48 624 40 ([W10SD.Theme]::Body) ([W10SD.Theme]::Dim); $ctx.none.Text = T 'pbNone'
+    $cw = New-Caption $d 24 406 652; $cw.Text = T 'pbWim'
+    $ctx.wf = New-Ctl 'Field' $d 24 426 470 34; $ctx.wf.ReadOnly = $true
+    $br = New-Ctl 'FlatButton' $d 502 426 124 34; $br.Text = T 'btnBrowse'
+    $bd = New-Ctl 'FlatButton' $d 634 426 42 34; $bd.Font = [W10SD.Theme]::Icon; $bd.Text = [string][char]0xE8B7
+    $ToolTip.SetToolTip($bd, (T 'xpPickDir'))
+    $ctx.wi = New-Text $d 24 466 652 38 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim)
+    $cn1 = New-Caption $d 24 510 220; $cn1.Text = T 'pbName'
+    $cp1 = New-Caption $d 254 510 296; $cp1.Text = T 'pbPart'
+    $ct1 = New-Caption $d 560 510 116; $ct1.Text = T 'pbTimeout'
+    $ctx.nf = New-Ctl 'Field' $d 24 530 220 34; $ctx.nf.MaxLength = 60
+    $ctx.pd = New-Ctl 'DropField' $d 254 530 296 34
+    $ctx.tf = New-Ctl 'Field' $d 560 530 116 34; $ctx.tf.MaxLength = 3
+    $ctx.pn = New-Text $d 24 570 652 86 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim)
+    $ctx.add = New-Ctl 'FlatButton' $d 560 662 120 38; $ctx.add.Text = T 'pbAdd'; $ctx.add.Primary = $true
+    $cl = New-Ctl 'FlatButton' $d 432 662 120 38; $cl.Text = T 'btnCloseDlg'
+
+    $ctx.ready = { [bool]($ctx.tg -and -not $ctx.tg.Err -and $ctx.src -and -not $ctx.src.Err -and $ctx.parts.Ok.Count -and $ctx.list.Count -lt $ctx.max) }.GetNewClosure()
+    # the records of the chosen menu: this PC's, or those on the chosen disk
+    $ctx.load = {
+        $tg = $ctx.tg
+        $ctx.list = @(Get-PeBootGroups | Where-Object { if ($tg.Kind -eq 'pc') { -not $_.OnDisk } else { $_.OnDisk -and $_.Disk -eq $tg.Disk } })
+        for ($i = 0; $i -lt $ctx.max; $i++) {
+            $r = $ctx.rows[$i]; $on = $i -lt $ctx.list.Count
+            $r.nm.Visible = $on; $r.inf.Visible = $on; $r.rm.Visible = $on
+            if ($on) {
+                $m = $ctx.list[$i]
+                # entries in the menu that has the most of them (a disk's UEFI and BIOS menus get the same ones)
+                $n = [int](@($m.Bcd | Where-Object { $_.Fw -match '(^|\.)os$' } | Group-Object Fw | ForEach-Object { $_.Count }) | Measure-Object -Maximum).Maximum
+                $r.nm.Text = $m.Name; $r.inf.Text = T 'pbRowInfo' $n $m.Letter
+            }
+        }
+        $ctx.none.Visible = -not $ctx.list.Count
+        $ctx.add.Enabled = & $ctx.ready
+    }.GetNewClosure()
+    $ctx.check = {
+        $s = $ctx.src
+        $ctx.add.Enabled = & $ctx.ready
+        if ($ctx.tg.Err) { $ctx.wi.ForeColor = [W10SD.Theme]::Danger; $ctx.wi.Text = $ctx.tg.Err; return }
+        # nothing chosen yet: what the two buttons are for
+        if (-not $s) { $ctx.wi.ForeColor = [W10SD.Theme]::Dim; $ctx.wi.Text = T 'pbSrcHint'; return }
+        if ($s.Err) { $ctx.wi.ForeColor = [W10SD.Theme]::Danger; $ctx.wi.Text = $s.Err; return }
+        $ctx.wi.ForeColor = [W10SD.Theme]::Dim; $ctx.wi.Text = $s.Info
+    }.GetNewClosure()
+    # a WIM: copied to \WinBoot; an ISO or folder: its WIM entries the chosen menu can start are chosen
+    $ctx.pick = {
+        param([string]$p)
+        $tg = $ctx.tg
+        $ctx.d.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+        try {
+            $s = [pscustomobject]@{ Mode = 'wim'; Path = $p; IsDir = $false; Err = $null; Info = ''; Name = ''; Size = 0.0; Entries = @(); Skip = @(); Wim = $null }
+            if (-not (Test-Path -LiteralPath $p -PathType Container) -and [IO.Path]::GetExtension($p) -ieq '.wim') {
+                $w = Get-PeBootWim $p $tg
+                $s.Err = $w.Err; $s.Wim = $w; $s.Size = $w.Size; $s.Name = [IO.Path]::GetFileNameWithoutExtension($p)
+                if (-not $w.Err) { $s.Info = T 'pbWimInfo' $w.Name $w.Arch (Format-Size $w.Size) $w.Index }
+            } else {
+                $s.Mode = 'iso'; $s.IsDir = Test-Path -LiteralPath $p -PathType Container
+                $x = $null
+                try { $x = Get-XpInfo $p } catch { $s.Err = $_.Exception.Message }
+                if ($x) {
+                    $s.Name = $x.Name
+                    $fit = @($x.Entries | Where-Object { @($tg.Fws) -contains $_.Fw -and (Test-PeBootArch $_.Arch $_.Fw $tg.Arch) })
+                    $fs = (@($tg.Fws) -join ' + ').ToUpperInvariant()
+                    if ($x.IsWin) { $s.Err = T 'errPbWin' }
+                    elseif (-not $fit.Count) { if ($tg.Kind -eq 'pc') { $s.Err = T 'errPbNoEnt' $fs $tg.Arch } else { $s.Err = T 'errPbNoEntD' $fs $tg.Arch } }
+                    else {
+                        $off = Show-XpPickDialog ([pscustomobject]@{ Name = $x.Name; Entries = $fit; Tools = @(); Off = [string[]]@() }) $ctx.d
+                        if ($null -eq $off) { return }
+                        $on = @(for ($i = 0; $i -lt $fit.Count; $i++) { if ($off -notcontains "e$i") { $fit[$i] } })
+                        if (-not $on.Count) { return }
+                        # the WIM files of the entries left out are not copied (unless a chosen entry uses the same file)
+                        $use = @($on | ForEach-Object { $_.Wim.TrimStart('\').ToLowerInvariant() })
+                        $s.Skip = @($x.Entries | ForEach-Object { $_.Wim.TrimStart('\') } | Where-Object { $use -notcontains $_.ToLowerInvariant() } | Sort-Object -Unique)
+                        $s.Entries = $on; $s.Size = $x.Total
+                        $s.Info = T 'pbIsoInfo' $x.Name $on.Count (Format-Size $x.Total)
+                    }
+                }
+            }
+            $ctx.src = $s
+            $ctx.wf.Text = $p
+            $ctx.nf.Text = $s.Name
+        } finally { $ctx.d.Cursor = [System.Windows.Forms.Cursors]::Default }
+        & $ctx.check
+    }.GetNewClosure()
+    # another menu chosen: its partitions, wait and records; a disk's stores are looked for now (its EFI system
+    # partition gets a letter for a moment)
+    $ctx.target = {
+        $i = $gd.SelectedIndex; if ($i -lt 0) { $i = 0 }
+        $tg = $ctx.tgs[$i]
+        $tg | Add-Member -NotePropertyName Err -NotePropertyValue $null -Force
+        $tg | Add-Member -NotePropertyName Timeout -NotePropertyValue $null -Force
+        $ctx.d.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+        try {
+            if ($tg.Kind -eq 'pc') { $tg.Timeout = Get-PeBootTimeout }
+            else {
+                $st = $null
+                try {
+                    $st = Open-PeStores $tg.Disk
+                    $tg.Fws = @(@('uefi', $st.Uefi), @('bios', $st.Bios) | Where-Object { $_[1] } | ForEach-Object { $_[0] })
+                    $tg.Timeout = $st.Timeout
+                } catch { $tg.Err = $_.Exception.Message } finally { Close-PeStores $st }
+                if (-not $tg.Err -and -not $tg.Fws.Count) { $tg.Err = T 'errPbStore' }
+            }
+            $ctx.tg = $tg
+            $ctx.parts = Get-PeBootParts $tg.Disk
+            $ctx.pd.Placeholder = T 'pbNoPart'
+            # a disk's own Windows partition is chosen first (not its small boot partition)
+            $pi = 0; $ok = @($ctx.parts.Ok)
+            for ($k = 0; $k -lt $ok.Count; $k++) { if ($tg.Win -and $ok[$k].Letter -eq $tg.Win) { $pi = $k } }
+            $ctx.pd.SetItems([string[]]@($ok | ForEach-Object { $_.Display }), $pi)
+            $n = T 'pbNote'
+            if ($ctx.parts.Locked.Count) { $n = (T 'pbLocked' ($ctx.parts.Locked -join ', ')) + "`n" + $n }
+            $ctx.pn.Text = $n
+            if ($tg.Timeout -and $tg.Timeout -ge 5) { $ctx.tf.Text = [string]$tg.Timeout } else { $ctx.tf.Text = '10' }
+        } finally { $ctx.d.Cursor = [System.Windows.Forms.Cursors]::Default }
+        & $ctx.load
+        # what the source has for this menu is read again
+        $p = $ctx.wf.Text; $ctx.src = $null
+        if ($p -and -not $tg.Err -and (Test-Path -LiteralPath $p)) { & $ctx.pick $p } else { if (-not $p) { $ctx.nf.Text = '' }; & $ctx.check }
+    }.GetNewClosure()
+    foreach ($r in $ctx.rows) {
+        $r.rm.Add_Click({
+            param($o, $e)
+            $m = $ctx.list[[int]$o.Tag]
+            if ([W10SD.Dialogs]::Msg($ctx.d, (T 'warnTitle'), (T 'askPbRemove' $m.Name), [string[]]@((T 'btnNo'), (T 'btnYes')), 1, 1, 0) -ne 1) { return }
+            $ctx.d.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+            $ok = $false
+            try { Remove-PeBootGroup $m; $ok = $true } catch { [void][W10SD.Dialogs]::Msg($ctx.d, (T 'errTitle'), $_.Exception.Message, [string[]]@((T 'btnOK')), 0, 2, 0) }
+            finally { $ctx.d.Cursor = [System.Windows.Forms.Cursors]::Default }
+            # said in a window too, not only in the log
+            if ($ok) { [void][W10SD.Dialogs]::Msg($ctx.d, $AppName, (T 'msgPbRemoved' $m.Name), [string[]]@((T 'btnOK')), 0, 0, 0) }
+            & $ctx.load
+        }.GetNewClosure())
+    }
+    $gd.add_Changed({ & $ctx.target }.GetNewClosure())
+    $br.Add_Click({
+        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Filter = ((T 'fltPe') + ' (*.wim;*.iso)|*.wim;*.iso') }
+        if ($f.ShowDialog($ctx.d) -eq 'OK') { & $ctx.pick $f.FileName }
+    }.GetNewClosure())
+    $bd.Add_Click({ $p = Select-Folder (T 'xpPickDir') $ctx.d; if ($p) { & $ctx.pick $p } }.GetNewClosure())
+    $ctx.add.Add_Click({
+        $s = $ctx.src; $tg = $ctx.tg; if (-not $s -or $s.Err -or -not $tg -or $tg.Err) { return }
+        $i = $ctx.pd.SelectedIndex; if ($i -lt 0 -or $i -ge $ctx.parts.Ok.Count) { return }
+        $pt = $ctx.parts.Ok[$i]
+        $msg = { param($t) [void][W10SD.Dialogs]::Msg($ctx.d, (T 'errTitle'), $t, [string[]]@((T 'btnOK')), 0, 2, 0) }
+        if ($pt.Free -lt $s.Size + 64MB) { & $msg (T 'errPbSpace' $pt.Letter (Format-Size $s.Size)); return }
+        # boot.sdi of this PC's Windows; for another disk's Windows its own one is taken when it has it
+        $sdis = @("$env:windir\Boot\DVD\EFI\boot.sdi", "$env:windir\Boot\DVD\PCAT\boot.sdi")
+        if ($tg.Win) { $sdis = @("$($tg.Win)\Windows\Boot\DVD\EFI\boot.sdi", "$($tg.Win)\Windows\Boot\DVD\PCAT\boot.sdi") + $sdis }
+        $sdi = $sdis | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if (-not $sdi) { & $msg (T 'errPbSdi'); return }
+        $nm = ($ctx.nf.Text -replace '["\r\n]', '').Trim(); if (-not $nm) { $nm = $s.Name }
+        $to = $null; $t = $ctx.tf.Text.Trim()
+        if ($t) { $v = 0; if (-not [int]::TryParse($t, [ref]$v) -or $v -lt 0 -or $v -gt 999) { & $msg (T 'errXpTimeout'); return }; $to = $v }
+        $id = [guid]::NewGuid().ToString('N').Substring(0, 12)
+        $r = @{ Mode = $s.Mode; Target = $tg.Kind; Disk = $tg.Disk; Letter = $pt.Letter; Name = $nm; Fw = @($tg.Fws)[0]; Timeout = $to; Sdi = $sdi; Id = $id
+                Src = ''; Wim = ''; IsDir = $s.IsDir; Skip = @($s.Skip) }
+        if ($s.Mode -eq 'wim') {
+            # a file name the BCD path can hold, not taken yet
+            $base = ([IO.Path]::GetFileNameWithoutExtension($s.Path) -creplace '[^A-Za-z0-9_.-]', '_').Trim('_.'); if (-not $base) { $base = 'winpe' }
+            $fn = "$base.wim"; $k = 2
+            while (Test-Path -LiteralPath "$($pt.Letter)\WinBoot\$fn") { $fn = "${base}_$k.wim"; $k++ }
+            $r.Wim = $s.Path; $r.File = $fn
+            # one entry for each menu that can start it
+            $r.Entries = @(foreach ($fw in @($s.Wim.Fws)) {
+                $ld = '\windows\system32\boot\winload.exe'; if ($fw -eq 'uefi') { $ld = '\windows\system32\boot\winload.efi' }
+                [pscustomobject]@{ Name = $nm; Fw = $fw; Wim = "WinBoot\$fn"; Path = $ld; SysRoot = '\windows'; Opts = @() }
+            })
+        } else {
+            $r.Src = $s.Path
+            # one chosen entry per menu: the name of the field; more: the names they have in the ISO
+            $many = [int](@($s.Entries | Group-Object Fw | ForEach-Object { $_.Count }) | Measure-Object -Maximum).Maximum -gt 1
+            $r.Entries = @(foreach ($e in $s.Entries) {
+                $en = $nm
+                if ($many) { $en = Get-XpCleanName $e.Desc; if (-not $en) { $en = "$nm ($([IO.Path]::GetFileNameWithoutExtension($e.Wim)))" } }
+                $sr = $e.SysRoot; if (-not $sr) { $sr = '\windows' }
+                [pscustomobject]@{ Name = $en; Fw = $e.Fw; Wim = $e.Wim; Path = $e.Path; SysRoot = $sr; Opts = @($e.Opts) }
+            })
+        }
+        $ctx.r = $r
+        $ctx.d.Close()
+    }.GetNewClosure())
+    $cl.Add_Click({ $ctx.d.Close() }.GetNewClosure())
+    $d.Add_KeyDown({ param($o, $e) if ($e.KeyCode -eq 'Escape') { $ctx.d.Close() } }.GetNewClosure())
+
+    $gd.SetItems([string[]]@($ctx.tgs | ForEach-Object { $_.Display }), 0)
+    & $ctx.target
+    [void]$d.ShowDialog($Form)
+    $d.Dispose()
+    return $ctx.r
+}
+
+function Start-PeBoot {
+    if ($App.Busy) { return }
+    $r = Show-PeBootDialog
+    if (-not $r) { return }
+    Write-Log '------------------------------------------------------------'
+    Write-Log (T 'logPbStart' $r.Name ($r.Src + $r.Wim) $r.Letter)
+    Set-Busy $true
+    Set-Status (T 'stPbCopy')
+    Start-Worker $WorkerPeBoot $r $OnProcessDone
 }
 #endregion
 
@@ -4371,6 +5437,7 @@ $OnProcessDone = {
             $col = [W10SD.Theme]::Ok; if ($sync.DoneWarn) { $col = [W10SD.Theme]::Warn }
             Set-Status $txt $col
             $lblTime.Text = $elapsed
+            if ($sync.DoneMsg) { $k = 'info'; if ($sync.DoneWarn) { $k = 'warn' }; [void](Show-Msg ([string]$sync.DoneMsg) $k) }
         }
         'cancel' {
             $bar.Value = 0

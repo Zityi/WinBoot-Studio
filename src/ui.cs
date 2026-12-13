@@ -1083,6 +1083,99 @@ namespace W10SD
             }
         }
 
+        // --- capacity and write test: the disk is opened without the cache of Windows (each write goes to the drive
+        // and each read comes from it). Every 512-byte sector gets its own position and the run's seed in its first
+        // 16 bytes and pseudo-random bytes after that, so a sector read back from another place (a drive that shows
+        // more space than it has and writes past its real end over its beginning) tells where it was written.
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool SetFilePointerEx(SafeFileHandle h, long dist, IntPtr newPos, uint method);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool WriteFile(SafeFileHandle h, IntPtr buf, int len, out int done, IntPtr ov);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool ReadFile(SafeFileHandle h, IntPtr buf, int len, out int done, IntPtr ov);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr VirtualAlloc(IntPtr addr, UIntPtr size, uint type, uint protect);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool VirtualFree(IntPtr addr, UIntPtr size, uint type);
+
+        private static IntPtr testBuf = IntPtr.Zero;
+        private static int testLen;
+        private static long[] testWords;
+
+        public static SafeFileHandle OpenTest(int disk)
+        {
+            // GENERIC_READ | GENERIC_WRITE, FILE_FLAG_NO_BUFFERING | FILE_FLAG_WRITE_THROUGH
+            SafeFileHandle h = CreateFile(@"\\.\PhysicalDrive" + disk, 0xC0000000, 3, IntPtr.Zero, 3, 0xA0000000, IntPtr.Zero);
+            if (h.IsInvalid) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            return h;
+        }
+
+        private static void Buffer(int len)
+        {
+            if (testBuf != IntPtr.Zero && testLen >= len) return;
+            if (testBuf != IntPtr.Zero) VirtualFree(testBuf, UIntPtr.Zero, 0x8000);
+            // page aligned, as unbuffered I/O needs
+            testBuf = VirtualAlloc(IntPtr.Zero, (UIntPtr)(uint)len, 0x3000, 0x04);
+            if (testBuf == IntPtr.Zero) throw new OutOfMemoryException();
+            testLen = len; testWords = new long[len / 8];
+        }
+
+        private static void Pattern(long offset, int len, long seed)
+        {
+            for (int s = 0; s < len / 512; s++)
+            {
+                long pos = offset + (long)s * 512;
+                int w = s * 64;
+                testWords[w] = pos; testWords[w + 1] = seed;
+                ulong x = (ulong)(pos ^ seed) * 0x9E3779B97F4A7C15UL | 1UL;
+                for (int i = 2; i < 64; i++) { x ^= x << 13; x ^= x >> 7; x ^= x << 17; testWords[w + i] = (long)x; }
+            }
+        }
+
+        private static void Seek(SafeFileHandle h, long offset)
+        {
+            if (!SetFilePointerEx(h, offset, IntPtr.Zero, 0)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        }
+
+        // len: a multiple of 4096
+        public static void TestWrite(SafeFileHandle h, long offset, int len, long seed)
+        {
+            Buffer(len);
+            Pattern(offset, len, seed);
+            Marshal.Copy(testWords, 0, testBuf, len / 8);
+            Seek(h, offset);
+            int done;
+            if (!WriteFile(h, testBuf, len, out done, IntPtr.Zero) || done != len) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        }
+
+        // -1: all sectors as written; otherwise the place a wrong sector was written for (>= 0, it came back from
+        // another place) or -2 (other data)
+        public static long TestRead(SafeFileHandle h, long offset, int len, long seed)
+        {
+            Buffer(len);
+            Seek(h, offset);
+            int done;
+            if (!ReadFile(h, testBuf, len, out done, IntPtr.Zero) || done != len) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            long[] got = new long[len / 8];
+            Marshal.Copy(testBuf, got, 0, len / 8);
+            Pattern(offset, len, seed);
+            for (int s = 0; s < len / 512; s++)
+            {
+                int w = s * 64;
+                bool ok = true;
+                for (int i = 0; i < 64; i++) if (got[w + i] != testWords[w + i]) { ok = false; break; }
+                if (ok) continue;
+                if (got[w + 1] == seed && got[w] >= 0 && got[w] != offset + (long)s * 512) return got[w] - (long)s * 512;
+                return -2;
+            }
+            return -1;
+        }
+
+        public static void TestEnd()
+        {
+            if (testBuf != IntPtr.Zero) { VirtualFree(testBuf, UIntPtr.Zero, 0x8000); testBuf = IntPtr.Zero; testLen = 0; testWords = null; }
+        }
+
         public static byte[] Read(int disk, long offset, int length)
         {
             byte[] b = new byte[length];
@@ -1093,6 +1186,169 @@ namespace W10SD
                 while (got < length) { int n = fs.Read(b, got, length - got); if (n <= 0) break; got += n; }
             }
             return b;
+        }
+    }
+
+    // FAT32 on volumes larger than 32 GB, which the format tools of Windows refuse (the file system itself goes up to
+    // 2 TB with 512-byte sectors). Written as Microsoft's FAT specification lays it out: boot sector, FSInfo and their
+    // backups in the reserved sectors, two FATs, the root folder in cluster 2 with the volume label. The data area
+    // starts on a 1 MB boundary of the partition, which suits flash drives.
+    public static class Fat32
+    {
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr sa, uint disposition, uint flags, IntPtr template);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool DeviceIoControl(SafeFileHandle h, uint code, IntPtr inBuf, int inLen, IntPtr outBuf, int outLen, out int ret, IntPtr ov);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool SetFilePointerEx(SafeFileHandle h, long dist, IntPtr newPos, uint method);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool WriteFile(SafeFileHandle h, IntPtr buf, int len, out int done, IntPtr ov);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr VirtualAlloc(IntPtr addr, UIntPtr size, uint type, uint protect);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool VirtualFree(IntPtr addr, UIntPtr size, uint type);
+
+        private static void Fail() { throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error()); }
+
+        // cluster size by volume size, as Windows and fat32format choose it
+        public static int ClusterSize(long size)
+        {
+            if (size < 64L << 20) return 512;
+            if (size < 128L << 20) return 1024;
+            if (size < 256L << 20) return 2048;
+            if (size < 8L << 30) return 4096;
+            if (size < 16L << 30) return 8192;
+            if (size < 32L << 30) return 16384;
+            return 32768;
+        }
+
+        private static void Put16(byte[] b, int o, int v) { b[o] = (byte)v; b[o + 1] = (byte)(v >> 8); }
+        private static void Put32(byte[] b, int o, uint v) { b[o] = (byte)v; b[o + 1] = (byte)(v >> 8); b[o + 2] = (byte)(v >> 16); b[o + 3] = (byte)(v >> 24); }
+
+        // path: \\.\X: (the volume, locked and dismounted while it is written) or an image file; size: bytes of the
+        // volume; hidden: sectors before it on the disk (the partition offset); bps: bytes per sector of the disk
+        public static string Format(string path, long size, long hidden, int bps, string label)
+        {
+            if (bps != 512 && bps != 1024 && bps != 2048 && bps != 4096) throw new ArgumentException("sector size " + bps);
+            long total = size / bps;
+            if (total > 0xFFFFFFFFL) throw new ArgumentException("FAT32: the volume is too large");
+            int cluster = ClusterSize(size);
+            if (cluster < bps) cluster = bps;
+            int spc = cluster / bps;
+            uint reserved = 32;
+            // FAT sectors: each cluster takes 4 bytes in each of the two FATs
+            long fatSz = 4L * (total - reserved) / ((long)spc * bps + 8) + 1;
+            // the data area on a 1 MB boundary: more reserved sectors before the FATs
+            long align = (1L << 20) / bps;
+            long dataStart = reserved + 2 * fatSz;
+            long pad = (align - (hidden + dataStart) % align) % align;
+            if (reserved + pad <= 0xFFFF) { reserved += (uint)pad; dataStart += pad; }
+            long clusters = (total - dataStart) / spc;
+            if (clusters < 65525) throw new ArgumentException("FAT32: the volume is too small");
+            if (clusters + 2 > fatSz * bps / 4) throw new InvalidOperationException("FAT32: FAT size");
+
+            byte[] boot = new byte[bps];
+            boot[0] = 0xEB; boot[1] = 0x58; boot[2] = 0x90;
+            System.Text.Encoding.ASCII.GetBytes("MSWIN4.1").CopyTo(boot, 3);
+            Put16(boot, 11, bps); boot[13] = (byte)spc; Put16(boot, 14, (int)reserved); boot[16] = 2;
+            boot[21] = 0xF8; Put16(boot, 24, 63); Put16(boot, 26, 255);
+            Put32(boot, 28, (uint)hidden); Put32(boot, 32, (uint)total); Put32(boot, 36, (uint)fatSz);
+            Put32(boot, 44, 2); Put16(boot, 48, 1); Put16(boot, 50, 6);
+            boot[64] = 0x80; boot[66] = 0x29;
+            uint serial = (uint)DateTime.Now.Ticks ^ (uint)Environment.TickCount;
+            Put32(boot, 67, serial);
+            // a label in plain ASCII, upper case, 11 characters: accents dropped (Ü -> U), other characters as _
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            foreach (char c in (label ?? "").Trim().ToUpperInvariant().Normalize(System.Text.NormalizationForm.FormD))
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(c);
+            char[] lc = sb.ToString().ToCharArray();
+            for (int i = 0; i < lc.Length; i++) if (lc[i] < 0x20 || lc[i] > 0x7E) lc[i] = (char)0x5F;
+            byte[] lab = System.Text.Encoding.ASCII.GetBytes(new string(lc).PadRight(11).Substring(0, 11));
+            if (string.IsNullOrWhiteSpace(label)) lab = System.Text.Encoding.ASCII.GetBytes("NO NAME    ");
+            lab.CopyTo(boot, 71);
+            System.Text.Encoding.ASCII.GetBytes("FAT32   ").CopyTo(boot, 82);
+            // not a boot disk: INT 18h (the BIOS tries the next device), then wait
+            boot[0x5A] = 0xCD; boot[0x5B] = 0x18; boot[0x5C] = 0xEB; boot[0x5D] = 0xFE;
+            boot[510] = 0x55; boot[511] = 0xAA;
+
+            byte[] info = new byte[bps];
+            Put32(info, 0, 0x41615252); Put32(info, 484, 0x61417272);
+            Put32(info, 488, (uint)(clusters - 1)); Put32(info, 492, 3);
+            Put32(info, 508, 0xAA550000);
+            byte[] sig = new byte[bps]; sig[510] = 0x55; sig[511] = 0xAA;
+
+            bool volume = path.StartsWith(@"\\.\");
+            // GENERIC_READ | GENERIC_WRITE, share read/write, FILE_FLAG_NO_BUFFERING | FILE_FLAG_WRITE_THROUGH
+            SafeFileHandle h = CreateFile(path, 0xC0000000, 3, IntPtr.Zero, 3, 0xA0000000, IntPtr.Zero);
+            if (h.IsInvalid) Fail();
+            int chunk = 1 << 20;
+            IntPtr buf = VirtualAlloc(IntPtr.Zero, (UIntPtr)(uint)chunk, 0x3000, 0x04);
+            if (buf == IntPtr.Zero) { h.Dispose(); throw new OutOfMemoryException(); }
+            try
+            {
+                int ret;
+                // FSCTL_LOCK_VOLUME, FSCTL_DISMOUNT_VOLUME
+                // a new volume can be held open for a moment (Explorer, antivirus): the lock is tried for 10 seconds
+                if (volume)
+                {
+                    int tries = 0;
+                    while (!DeviceIoControl(h, 0x90018, IntPtr.Zero, 0, IntPtr.Zero, 0, out ret, IntPtr.Zero))
+                    {
+                        if (++tries >= 40) Fail();
+                        System.Threading.Thread.Sleep(250);
+                    }
+                }
+                if (volume && !DeviceIoControl(h, 0x90020, IntPtr.Zero, 0, IntPtr.Zero, 0, out ret, IntPtr.Zero)) Fail();
+                byte[] zero = new byte[chunk];
+                Action<long, long> zeroes = (from, count) =>
+                {
+                    Marshal.Copy(zero, 0, buf, chunk);
+                    long left = count * bps;
+                    if (!SetFilePointerEx(h, from * bps, IntPtr.Zero, 0)) Fail();
+                    while (left > 0)
+                    {
+                        int n = (int)Math.Min(chunk, left), done;
+                        if (!WriteFile(h, buf, n, out done, IntPtr.Zero) || done != n) Fail();
+                        left -= n;
+                    }
+                };
+                Action<long, byte[]> sector = (at, data) =>
+                {
+                    Marshal.Copy(data, 0, buf, data.Length);
+                    if (!SetFilePointerEx(h, at * bps, IntPtr.Zero, 0)) Fail();
+                    int done;
+                    if (!WriteFile(h, buf, data.Length, out done, IntPtr.Zero) || done != data.Length) Fail();
+                };
+                // reserved sectors, both FATs and the root cluster
+                zeroes(0, dataStart + spc);
+                // FAT: media and end marks, cluster 2 (the root folder) ends there
+                byte[] fat = new byte[bps];
+                Put32(fat, 0, 0x0FFFFFF8); Put32(fat, 4, 0x0FFFFFFF); Put32(fat, 8, 0x0FFFFFFF);
+                sector(reserved, fat);
+                sector(reserved + fatSz, fat);
+                // the root folder: the volume label entry
+                if (!string.IsNullOrWhiteSpace(label))
+                {
+                    byte[] root = new byte[bps];
+                    lab.CopyTo(root, 0); root[11] = 0x08;
+                    DateTime t = DateTime.Now;
+                    int tm = (t.Hour << 11) | (t.Minute << 5) | (t.Second / 2), dt = ((t.Year - 1980) << 9) | (t.Month << 5) | t.Day;
+                    Put16(root, 22, tm); Put16(root, 24, dt);
+                    sector(dataStart, root);
+                }
+                // backups (6, 7) and the boot sector last, so an interrupted run leaves no half volume
+                sector(1, info); sector(2, sig);
+                sector(6, boot); sector(7, info); sector(8, sig);
+                sector(0, boot);
+                // FSCTL_UNLOCK_VOLUME
+                if (volume) DeviceIoControl(h, 0x9001C, IntPtr.Zero, 0, IntPtr.Zero, 0, out ret, IntPtr.Zero);
+            }
+            finally
+            {
+                VirtualFree(buf, UIntPtr.Zero, 0x8000);
+                h.Dispose();
+            }
+            return string.Format("{0} KB clusters, {1} clusters, FAT {2} sectors, data at sector {3}", cluster / 1024, clusters, fatSz, dataStart);
         }
     }
 
@@ -1244,6 +1500,122 @@ namespace W10SD
                 }
             }
             return list.ToArray();
+        }
+    }
+
+    // The RAM disk entries (WinPE) in the boot menu of another disk. For a partition on a disk attached from a VHD file,
+    // bcdedit writes "this partition inside C:\...\x.vhdx of this PC"; the PC that starts the disk has no such file
+    // (0xc000000e). Here the device / osdevice of such an entry get the plain partition of its boot.sdi device instead
+    // (written with hd_partition=, the same partition). The keys of a store are read-only for administrators: they are
+    // opened with the backup / restore privileges, like bcdedit does, and their rights stay as they are.
+    public static class BcdFix
+    {
+        static readonly IntPtr HKLM = new IntPtr(unchecked((int)0x80000002));
+        [StructLayout(LayoutKind.Sequential, Pack = 4)] struct TokPriv { public int Count; public long Luid; public int Attr; }
+        [DllImport("advapi32.dll", SetLastError = true)] static extern bool OpenProcessToken(IntPtr p, uint acc, out IntPtr tok);
+        [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool LookupPrivilegeValue(string sys, string name, out long luid);
+        [DllImport("advapi32.dll", SetLastError = true)] static extern bool AdjustTokenPrivileges(IntPtr tok, bool dis, ref TokPriv n, int len, IntPtr prev, IntPtr rl);
+        [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegLoadKey(IntPtr h, string sub, string file);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegUnLoadKey(IntPtr h, string sub);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegCreateKeyEx(IntPtr h, string sub, int r, string cls, int opt, int sam, IntPtr sa, out IntPtr res, out int disp);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegEnumKeyEx(IntPtr h, int i, System.Text.StringBuilder name, ref int len, IntPtr r, IntPtr c, IntPtr cl, IntPtr t);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegQueryValueEx(IntPtr h, string name, IntPtr r, out int type, byte[] data, ref int len);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegSetValueEx(IntPtr h, string name, int r, int type, byte[] data, int len);
+        [DllImport("advapi32.dll")] static extern int RegCloseKey(IntPtr h);
+
+        static void Priv(string n)
+        {
+            IntPtr t; if (!OpenProcessToken(GetCurrentProcess(), 0x28, out t)) throw new Exception("OpenProcessToken: " + Marshal.GetLastWin32Error());
+            try
+            {
+                TokPriv p = new TokPriv(); p.Count = 1; p.Attr = 2;
+                if (!LookupPrivilegeValue(null, n, out p.Luid)) throw new Exception("LookupPrivilegeValue: " + n);
+                AdjustTokenPrivileges(t, false, ref p, 0, IntPtr.Zero, IntPtr.Zero);
+                int e = Marshal.GetLastWin32Error(); if (e != 0) throw new Exception(n + ": " + e);
+            }
+            finally { CloseHandle(t); }
+        }
+        // REG_OPTION_BACKUP_RESTORE: the access comes from the privileges. It would make a key that is not there, so only
+        // keys listed by their parent are opened.
+        static IntPtr Open(string sub)
+        {
+            IntPtr k; int d; int r = RegCreateKeyEx(HKLM, sub, 0, null, 4, 0, IntPtr.Zero, out k, out d);
+            if (r != 0) throw new Exception("BCD " + sub + ": " + r); return k;
+        }
+        static List<string> Keys(string sub)
+        {
+            IntPtr k = Open(sub); var l = new List<string>();
+            try { for (int i = 0; ; i++) { var sb = new System.Text.StringBuilder(256); int n = 256; if (RegEnumKeyEx(k, i, sb, ref n, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero) != 0) break; l.Add(sb.ToString().ToLowerInvariant()); } }
+            finally { RegCloseKey(k); }
+            return l;
+        }
+        static byte[] Get(string sub)
+        {
+            IntPtr k = Open(sub);
+            try { int t; int n = 0; if (RegQueryValueEx(k, "Element", IntPtr.Zero, out t, null, ref n) != 0) return null; var b = new byte[n]; RegQueryValueEx(k, "Element", IntPtr.Zero, out t, b, ref n); return b; }
+            finally { RegCloseKey(k); }
+        }
+        static void Set(string sub, byte[] data)
+        {
+            IntPtr k = Open(sub);
+            try { int r = RegSetValueEx(k, "Element", 0, 3, data, data.Length); if (r != 0) throw new Exception("BCD " + sub + ": " + r); }
+            finally { RegCloseKey(k); }
+        }
+        static uint U(byte[] b, int o) { return BitConverter.ToUInt32(b, o); }
+
+        // the RAM disk device of an entry (blob of element 11000001 / 21000001) with its partition replaced by the plain
+        // one of the boot.sdi device (blob of 31000003); null when it is plain already or not such a device
+        public static byte[] Plain(byte[] b, byte[] sdi)
+        {
+            if (b == null || b.Length <= 140 || U(b, 16) != 0 || U(b, 32) != 3) return null;
+            int nsz = (int)U(b, 76);
+            if (nsz <= 72 || 68 + nsz > b.Length) return null;
+            if (sdi == null || sdi.Length < 88 || U(sdi, 16) != 6 || U(sdi, 24) != 72) return null;
+            int tail = b.Length - 68 - nsz;
+            byte[] nb = new byte[68 + 72 + tail];
+            Array.Copy(b, 0, nb, 0, 68);
+            Array.Copy(sdi, 16, nb, 68, 72);
+            Array.Copy(b, 68 + nsz, nb, 140, tail);
+            BitConverter.GetBytes((uint)(nb.Length - 16)).CopyTo(nb, 24);
+            BitConverter.GetBytes((uint)(nb.Length - 56)).CopyTo(nb, 60);
+            return nb;
+        }
+
+        // the number of entries changed
+        public static int PlainRamdisks(string store)
+        {
+            Priv("SeBackupPrivilege"); Priv("SeRestorePrivilege");
+            string h = "WBS_BCD_" + System.Diagnostics.Process.GetCurrentProcess().Id;
+            RegUnLoadKey(HKLM, h);
+            int r = RegLoadKey(HKLM, h, store); if (r != 0) throw new Exception("BCD " + store + ": " + r);
+            int count = 0;
+            try
+            {
+                string objs = h + "\\Objects";
+                List<string> all = Keys(objs);
+                foreach (string id in all)
+                {
+                    if (!Keys(objs + "\\" + id).Contains("elements")) continue;
+                    string els = objs + "\\" + id + "\\Elements";
+                    List<string> have = Keys(els);
+                    if (!have.Contains("11000001")) continue;
+                    byte[] b = Get(els + "\\11000001");
+                    if (b == null || b.Length < 16) continue;
+                    byte[] g = new byte[16]; Array.Copy(b, 0, g, 0, 16);
+                    string dev = new Guid(g).ToString("B").ToLowerInvariant();
+                    if (!all.Contains(dev) || !Keys(objs + "\\" + dev).Contains("elements")) continue;
+                    if (!Keys(objs + "\\" + dev + "\\Elements").Contains("31000003")) continue;
+                    byte[] nb = Plain(b, Get(objs + "\\" + dev + "\\Elements\\31000003"));
+                    if (nb == null) continue;
+                    Set(els + "\\11000001", nb);
+                    if (have.Contains("21000001")) Set(els + "\\21000001", nb);
+                    count++;
+                }
+            }
+            finally { RegUnLoadKey(HKLM, h); }
+            return count;
         }
     }
 }

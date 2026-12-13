@@ -18,7 +18,9 @@
 #         (src\app.ps1, src\ui.cs, src\lang\*.ini, src\data\). It is UTF-8 (the launcher above reads it as UTF-8).
 
 $AppName    = 'WinBoot Studio'
-$AppVersion = '3.0'
+$AppVersion = '4.0'
+# shown in the window: 4.0 -> v4, 4.1 -> v4.1
+$AppVerText = 'v' + ($AppVersion -replace '\.0$', '')
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 
@@ -361,6 +363,88 @@ ARD-* : ARD- followed by 5 random digits (ARD-*** : 3 digits), different on ever
     rmFeedback = 'Feedback Hub'
     rmMedia = 'Media Player, Movies & TV'
     rmOld = 'Old Windows 10 apps'
+    mnuHash = 'ISO checksum (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'USB drive capacity and write test'
+    mnuPeBoot = 'Add WinPE to a boot menu'
+    hsTitle = 'Checksum'
+    hsSub = 'MD5, SHA-1 and SHA-256 of a file, compared with a published value'
+    hsFile = 'File (ISO, WIM, ...)'
+    hsCompare = 'Published value (paste it here)'
+    hsCalc = 'Calculate'
+    hsMatch = 'Matches ({0}).'
+    hsNoMatch = 'Does not match any of the three values.'
+    hsDone = 'Done in {0} seconds.'
+    fltHash = 'Disk images'
+    tsTitle = 'Capacity and write test'
+    tsSub = 'Finds drives with fake capacity and areas that can not be written'
+    tsMode = 'Test'
+    tsQuick = 'Quick (samples)'
+    tsFull = 'Full (whole drive)'
+    tsNoteQuick = 'At least 512 places of 1 MB, spread over the whole drive, are written and read back. This finds most drives that show more space than they have and takes a few minutes; the full test finds all of them.'
+    tsNoteFull = 'Every sector is written and read back. This also finds bad places, but takes long: about twice the time it takes to fill the drive once.'
+    btnTsStart = 'Start test'
+    logTsStart = 'Capacity and write test: {0} ({1})'
+    stTsClean = 'Erasing the drive...'
+    stTsWrite = 'Writing'
+    stTsRead = 'Reading back'
+    logTsInfo = 'Drive size {0}; {1} blocks, {2} in all'
+    logTsIoErr = 'Write error at {0}: {1}'
+    logTsBad = '{0} blocks did not come back as written. Working space: {1}'
+    stTsBad = 'The drive shows {0}, but only about {1} works. A partition of that size was made; do not store more on it.'
+    stTsDead = 'The drive shows {0}, but did not keep the data written to it. Do not use it.'
+    stTsOk = 'Test passed: all of the {0} were written and read back. The drive was formatted again.'
+    stTsOkQuick = 'Quick test passed: the drive keeps data over its whole size ({0}). The drive was formatted again.'
+    logTsCancel = 'The test was stopped. The drive has no partition now; use "Restore a USB drive to a normal drive".'
+    pbTitle = 'WinPE in the boot menu'
+    pbSub = 'WinPE is added to the boot menu of this PC or of a Windows To Go disk; no disk is formatted'
+    pbTarget = 'Boot menu'
+    pbThisPc = 'This PC  ·  Windows Boot Manager ({0})'
+    errPbStore = 'No boot menu (BCD) was found on this disk.'
+    errPbNoEntD = 'This source has no WIM entry that this disk ({0}, {1}) can start.'
+    errPbArchD = 'This WIM is {0}; the boot menu of this disk ({2}) starts only {1}.'
+    pbList = 'WinPE entries added with WinBoot Studio'
+    pbNone = 'No entries yet.'
+    pbWim = 'WinPE source: WIM, ISO or extracted ISO folder'
+    pbSrcHint = 'Browse: a WinPE WIM or ISO file. Folder icon: an extracted ISO folder, for WinPEs that use their own folders next to the WIMs (like \SSTR of Sergei Strelec).'
+    pbName = 'Name in the boot menu'
+    pbPart = 'Copy to'
+    pbTimeout = 'Menu wait (s)'
+    pbAdd = 'Add'
+    pbFree = '{0} free'
+    pbNoPart = 'No suitable partition'
+    pbNote = 'WIM files go to \WinBoot; an ISO with other folders (like \SSTR) is copied to the root of the partition at the same paths. Do not delete or move these files; use this window to remove them. The BCD is backed up to ProgramData\WinBoot Studio before each change.'
+    pbLocked = 'Encrypted with BitLocker, not listed: {0}. The boot manager can not read files from these partitions.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  boot image {3}'
+    errPbWim = 'This is not a WIM file.'
+    errPbBoot = 'This WIM has no boot image (like install.wim). Only WinPE WIMs, such as boot.wim or the WIMs of Sergei Strelec, can be started from the boot menu.'
+    errPbArch = 'This WIM is {0}; this PC ({2}) starts only {1}.'
+    errPbSpace = 'Not enough free space on {0} for the WIM ({1}).'
+    errPbSdi = 'boot.sdi was not found in the Windows folder.'
+    errPbBcd = 'bcdedit failed: {0}'
+    askPbRemove = 'Remove "{0}" from the boot menu? The files copied for it are deleted as well.'
+    logPbBackup = 'Boot menu backed up: {0}'
+    logPbRemoved = 'Removed from the boot menu: {0}'
+    msgPbRemoved = '"{0}" was removed from the boot menu. Its entries and the files copied only for it were deleted.'
+    logPbAdded = 'Added to the boot menu: {0} {1} ({2})'
+    logPbLegacy = '{0} boot menu of the disk set to text (Legacy): it is shown before Windows starts'
+    logPbTools = '{0} DOS tools added to Tools of the BIOS boot menu (BIOS only): {1}'
+    logPbPlain = '{0} boot menu: {1} WinPE entries point to the partition on the disk itself, not to the VHD file on this PC'
+    logNoMemtest = '{0} boot menu: Windows Memory Diagnostic left out, the Windows image has no memory test for it'
+    logPbStart = 'WinPE in the boot menu: {0} ({1} -> {2})'
+    stPbCopy = 'Copying the files...'
+    stPbBcd = 'Writing the boot menu...'
+    stPbDone = '"{0}" was added to the boot menu. It is shown at the next start.'
+    pbRowInfo = '{0} entries  ·  {1}'
+    pbIsoInfo = '{0}  ·  {1} entries chosen  ·  {2}'
+    errPbWin = 'Windows Setup ISOs are not supported: started from the hard disk, Setup does not find install.wim. Choose a WinPE ISO, its extracted folder or a WinPE WIM.'
+    errPbNoEnt = 'This source has no WIM entry that this PC ({0}, {1}) can start.'
+    errPbConflict = 'These files are already at the root of the partition and were not put there by WinBoot Studio, so they are not overwritten:
+
+{0}
+
+Choose another partition.'
+    logPbFiles = '{0} files to copy ({1}); {2} files already there from another source are used'
+    fltPe = 'WinPE WIM / ISO'
     ubIcons = 'Desktop icons to show'
     ubIcoPc = 'This PC'
     ubIcoUser = 'User''s files'
@@ -409,7 +493,11 @@ Do you want to continue?'
     rsWbs = 'This drive was prepared with WinBoot Studio.'
     rsOther = 'This drive was not prepared with WinBoot Studio.'
     btnRsStart = 'Restore'
-    errRsFat32 = 'FAT32 can only be used on drives up to 32 GB. Choose exFAT or NTFS.'
+    errRsFat32 = 'FAT32 can be used on drives up to 2 TB. Choose exFAT or NTFS.'
+    askRsFat32 = 'On FAT32 a single file cannot be larger than 4 GB. For larger files (ISOs, videos, install.wim, ...) choose exFAT or NTFS.
+
+Continue with FAT32?'
+    logRsFat32 = 'FAT32 written by WinBoot Studio (Windows does not format FAT32 over 32 GB): {0}'
     stRestore = 'Restoring the drive...'
     stRsDone = 'Done. The drive is ready as {0}'
     logRsStart = 'Restore: {0} | File system: {1} | Label: {2}'
@@ -481,7 +569,13 @@ Do you want to continue?'
    - Create an AutoUnattend.xml file: computer name (ARD-* = ARD- + random digits), user
      accounts, language and region, disk 0 partitioning, dark theme, file name extensions,
      removal of built-in apps and Start pins (chosen from a list), no ads and suggestions, a Wi-Fi network and commands for the first sign-in.
-     The settings can be saved and loaded again (passwords are not saved).'
+     The settings can be saved and loaded again (passwords are not saved).
+   - ISO checksum: MD5, SHA-1 and SHA-256 of a file; a published value can be pasted to compare.
+   - Capacity and write test: erases a USB drive, writes it and reads it back to find fake
+     capacity and bad areas (quick: samples, full: every sector), then formats it again.
+   - WinPE in the boot menu: adds a WinPE WIM, ISO or extracted ISO folder to the Windows Boot
+     Manager of this PC or of another disk with Windows (a Windows To Go drive, a VHD) without
+     formatting; the entries can be removed again.'
 }
 $Lang['de'] = @{
     langName = 'Deutsch'
@@ -803,6 +897,88 @@ ARD-* : ARD- gefolgt von 5 Zufallsziffern (ARD-*** : 3 Ziffern), auf jedem PC an
     rmFeedback = 'Feedback-Hub'
     rmMedia = 'Medienwiedergabe, Filme & TV'
     rmOld = 'Alte Windows 10-Apps'
+    mnuHash = 'ISO-Prüfsumme (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'Kapazitäts- und Schreibtest für USB-Laufwerke'
+    mnuPeBoot = 'WinPE zu einem Startmenü hinzufügen'
+    hsTitle = 'Prüfsumme'
+    hsSub = 'MD5, SHA-1 und SHA-256 einer Datei, verglichen mit einem veröffentlichten Wert'
+    hsFile = 'Datei (ISO, WIM, ...)'
+    hsCompare = 'Veröffentlichter Wert (hier einfügen)'
+    hsCalc = 'Berechnen'
+    hsMatch = 'Stimmt überein ({0}).'
+    hsNoMatch = 'Stimmt mit keinem der drei Werte überein.'
+    hsDone = 'Fertig in {0} Sekunden.'
+    fltHash = 'Datenträgerabbilder'
+    tsTitle = 'Kapazitäts- und Schreibtest'
+    tsSub = 'Findet Laufwerke mit gefälschter Größe und defekte Bereiche'
+    tsMode = 'Test'
+    tsQuick = 'Schnell (Stichproben)'
+    tsFull = 'Vollständig (ganzes Laufwerk)'
+    tsNoteQuick = 'Mindestens 512 Bereiche zu 1 MB, über das ganze Laufwerk verteilt, werden geschrieben und zurückgelesen. Das findet die meisten Laufwerke mit gefälschter Größe und dauert wenige Minuten; der vollständige Test findet alle.'
+    tsNoteFull = 'Jeder Sektor wird geschrieben und zurückgelesen. Das findet auch defekte Bereiche, dauert aber lange: etwa doppelt so lange wie das einmalige Füllen des Laufwerks.'
+    btnTsStart = 'Test starten'
+    logTsStart = 'Kapazitäts- und Schreibtest: {0} ({1})'
+    stTsClean = 'Laufwerk wird gelöscht...'
+    stTsWrite = 'Schreiben'
+    stTsRead = 'Zurücklesen'
+    logTsInfo = 'Laufwerksgröße {0}; {1} Blöcke, insgesamt {2}'
+    logTsIoErr = 'Schreibfehler bei {0}: {1}'
+    logTsBad = '{0} Blöcke kamen nicht so zurück, wie sie geschrieben wurden. Nutzbarer Bereich: {1}'
+    stTsBad = 'Das Laufwerk zeigt {0} an, aber nur etwa {1} funktionieren. Eine Partition dieser Größe wurde angelegt; speichern Sie nicht mehr darauf.'
+    stTsDead = 'Das Laufwerk zeigt {0} an, hat die geschriebenen Daten aber nicht behalten. Verwenden Sie es nicht.'
+    stTsOk = 'Test bestanden: alle {0} wurden geschrieben und zurückgelesen. Das Laufwerk wurde neu formatiert.'
+    stTsOkQuick = 'Schnelltest bestanden: Das Laufwerk behält Daten über seine ganze Größe ({0}). Das Laufwerk wurde neu formatiert.'
+    logTsCancel = 'Der Test wurde abgebrochen. Das Laufwerk hat jetzt keine Partition; verwenden Sie "USB-Laufwerk in ein normales Laufwerk zurückverwandeln".'
+    pbTitle = 'WinPE im Startmenü'
+    pbSub = 'Fügt WinPE zum Startmenü dieses PCs oder eines Windows-To-Go-Datenträgers hinzu'
+    pbTarget = 'Startmenü'
+    pbThisPc = 'Dieser PC  ·  Windows-Start-Manager ({0})'
+    errPbStore = 'Auf diesem Datenträger wurde kein Startmenü (BCD) gefunden.'
+    errPbNoEntD = 'Diese Quelle hat keinen WIM-Eintrag, den dieser Datenträger ({0}, {1}) starten kann.'
+    errPbArchD = 'Diese WIM ist {0}; das Startmenü dieses Datenträgers ({2}) startet nur {1}.'
+    pbList = 'Mit WinBoot Studio hinzugefügte WinPE-Einträge'
+    pbNone = 'Noch keine Einträge.'
+    pbWim = 'WinPE-Quelle: WIM, ISO oder entpackter ISO-Ordner'
+    pbSrcHint = 'Durchsuchen: eine WinPE-WIM- oder ISO-Datei. Ordnersymbol: ein entpackter ISO-Ordner, für WinPEs, die eigene Ordner neben den WIMs nutzen (wie \SSTR von Sergei Strelec).'
+    pbName = 'Name im Startmenü'
+    pbPart = 'Kopieren nach'
+    pbTimeout = 'Wartezeit (s)'
+    pbAdd = 'Hinzufügen'
+    pbFree = '{0} frei'
+    pbNoPart = 'Keine geeignete Partition'
+    pbNote = 'WIM-Dateien kommen nach \WinBoot; eine ISO mit weiteren Ordnern (wie \SSTR) wird an dieselben Pfade ins Stammverzeichnis der Partition kopiert. Löschen oder verschieben Sie diese Dateien nicht; entfernen Sie sie über dieses Fenster. Das BCD wird vor jeder Änderung in ProgramData\WinBoot Studio gesichert.'
+    pbLocked = 'Mit BitLocker verschlüsselt, nicht aufgeführt: {0}. Der Start-Manager kann von diesen Partitionen keine Dateien lesen.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  Startabbild {3}'
+    errPbWim = 'Dies ist keine WIM-Datei.'
+    errPbBoot = 'Diese WIM hat kein Startabbild (wie install.wim). Nur WinPE-WIMs wie boot.wim oder die WIMs von Sergei Strelec lassen sich aus dem Startmenü starten.'
+    errPbArch = 'Diese WIM ist {0}; dieser PC ({2}) startet nur {1}.'
+    errPbSpace = 'Nicht genug freier Speicher auf {0} für die WIM ({1}).'
+    errPbSdi = 'boot.sdi wurde im Windows-Ordner nicht gefunden.'
+    errPbBcd = 'bcdedit ist fehlgeschlagen: {0}'
+    askPbRemove = '"{0}" aus dem Startmenü entfernen? Die dafür kopierten Dateien werden ebenfalls gelöscht.'
+    logPbBackup = 'Startmenü gesichert: {0}'
+    logPbRemoved = 'Aus dem Startmenü entfernt: {0}'
+    msgPbRemoved = '"{0}" wurde aus dem Startmenü entfernt. Seine Einträge und die nur dafür kopierten Dateien wurden gelöscht.'
+    logPbAdded = 'Zum Startmenü hinzugefügt: {0} {1} ({2})'
+    logPbLegacy = '{0}-Startmenü des Datenträgers auf Text (Legacy) gestellt: Es erscheint vor dem Start von Windows'
+    logPbTools = '{0} DOS-Tools zu den Tools des BIOS-Startmenüs hinzugefügt (nur BIOS): {1}'
+    logPbPlain = '{0}-Startmenü: {1} WinPE-Einträge verweisen auf die Partition des Datenträgers selbst, nicht auf die VHD-Datei dieses PCs'
+    logNoMemtest = '{0}-Startmenü: Windows-Speicherdiagnose weggelassen, das Windows-Abbild enthält dafür keinen Speichertest'
+    logPbStart = 'WinPE im Startmenü: {0} ({1} -> {2})'
+    stPbCopy = 'Dateien werden kopiert...'
+    stPbBcd = 'Startmenü wird geschrieben...'
+    stPbDone = '"{0}" wurde zum Startmenü hinzugefügt. Es erscheint beim nächsten Start.'
+    pbRowInfo = '{0} Einträge  ·  {1}'
+    pbIsoInfo = '{0}  ·  {1} Einträge gewählt  ·  {2}'
+    errPbWin = 'Windows-Setup-ISOs werden nicht unterstützt: von der Festplatte gestartet, findet Setup die install.wim nicht. Wählen Sie eine WinPE-ISO, ihren entpackten Ordner oder eine WinPE-WIM.'
+    errPbNoEnt = 'Diese Quelle hat keinen WIM-Eintrag, den dieser PC ({0}, {1}) starten kann.'
+    errPbConflict = 'Diese Dateien liegen bereits im Stammverzeichnis der Partition und stammen nicht von WinBoot Studio, daher werden sie nicht überschrieben:
+
+{0}
+
+Wählen Sie eine andere Partition.'
+    logPbFiles = '{0} Dateien zu kopieren ({1}); {2} bereits vorhandene Dateien einer anderen Quelle werden mitbenutzt'
+    fltPe = 'WinPE-WIM / ISO'
     ubIcons = 'Desktopsymbole anzeigen'
     ubIcoPc = 'Dieser PC'
     ubIcoUser = 'Benutzerdateien'
@@ -851,7 +1027,11 @@ Möchten Sie fortfahren?'
     rsWbs = 'Dieses Laufwerk wurde mit WinBoot Studio vorbereitet.'
     rsOther = 'Dieses Laufwerk wurde nicht mit WinBoot Studio vorbereitet.'
     btnRsStart = 'Zurücksetzen'
-    errRsFat32 = 'FAT32 kann nur bei Laufwerken bis 32 GB verwendet werden. Wählen Sie exFAT oder NTFS.'
+    errRsFat32 = 'FAT32 kann nur auf Laufwerken bis 2 TB verwendet werden. Wählen Sie exFAT oder NTFS.'
+    askRsFat32 = 'Unter FAT32 kann eine einzelne Datei nicht größer als 4 GB sein. Für größere Dateien (ISOs, Videos, install.wim, ...) wählen Sie exFAT oder NTFS.
+
+Mit FAT32 fortfahren?'
+    logRsFat32 = 'FAT32 von WinBoot Studio erstellt (Windows formatiert FAT32 über 32 GB nicht): {0}'
     stRestore = 'Laufwerk wird zurückgesetzt...'
     stRsDone = 'Fertig. Das Laufwerk ist als {0} bereit'
     logRsStart = 'Zurücksetzen: {0} | Dateisystem: {1} | Bezeichnung: {2}'
@@ -931,7 +1111,15 @@ Möchten Sie fortfahren?'
      Benutzerkonten, Sprache und Region, Partitionierung von Datenträger 0, dunkles
      Design, Dateinamenerweiterungen, Entfernen vorinstallierter Apps und Start-Pins (aus einer Liste wählbar), keine Werbung und Vorschläge, WLAN und Befehle
      für die erste Anmeldung. Die Einstellungen lassen sich speichern und wieder laden
-     (Passwörter werden nicht gespeichert).'
+     (Passwörter werden nicht gespeichert).
+   - ISO-Prüfsumme: MD5, SHA-1 und SHA-256 einer Datei; ein veröffentlichter Wert kann zum
+     Vergleich eingefügt werden.
+   - Kapazitäts- und Schreibtest: löscht ein USB-Laufwerk, beschreibt es und liest es zurück,
+     um gefälschte Größe und defekte Bereiche zu finden (schnell: Stichproben, vollständig:
+     jeder Sektor), und formatiert es danach neu.
+   - WinPE im Startmenü: fügt eine WinPE-WIM, -ISO oder einen entpackten ISO-Ordner ohne
+     Formatierung zum Windows-Start-Manager dieses PCs oder eines anderen Datenträgers mit Windows
+     (Windows-To-Go-Laufwerk, VHD) hinzu; die Einträge lassen sich wieder entfernen.'
 }
 $Lang['es'] = @{
     langName = 'Español'
@@ -1253,6 +1441,88 @@ ARD-* : ARD- seguido de 5 dígitos aleatorios (ARD-*** : 3 dígitos), distinto e
     rmFeedback = 'Centro de opiniones'
     rmMedia = 'Reproductor, Películas y TV'
     rmOld = 'Apps antiguas de Windows 10'
+    mnuHash = 'Suma de comprobación de ISO (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'Prueba de capacidad y escritura de unidad USB'
+    mnuPeBoot = 'Añadir WinPE a un menú de arranque'
+    hsTitle = 'Suma de comprobación'
+    hsSub = 'MD5, SHA-1 y SHA-256 de un archivo, comparados con un valor publicado'
+    hsFile = 'Archivo (ISO, WIM, ...)'
+    hsCompare = 'Valor publicado (péguelo aquí)'
+    hsCalc = 'Calcular'
+    hsMatch = 'Coincide ({0}).'
+    hsNoMatch = 'No coincide con ninguno de los tres valores.'
+    hsDone = 'Terminado en {0} segundos.'
+    fltHash = 'Imágenes de disco'
+    tsTitle = 'Prueba de capacidad y escritura'
+    tsSub = 'Encuentra unidades con capacidad falsa y zonas dañadas'
+    tsMode = 'Prueba'
+    tsQuick = 'Rápida (muestras)'
+    tsFull = 'Completa (toda la unidad)'
+    tsNoteQuick = 'Se escriben y se vuelven a leer al menos 512 zonas de 1 MB repartidas por toda la unidad. Encuentra la mayoría de las unidades que muestran más espacio del que tienen y tarda unos minutos; la prueba completa las encuentra todas.'
+    tsNoteFull = 'Se escribe y se vuelve a leer cada sector. También encuentra zonas dañadas, pero tarda mucho: unas dos veces lo que se tarda en llenar la unidad.'
+    btnTsStart = 'Iniciar prueba'
+    logTsStart = 'Prueba de capacidad y escritura: {0} ({1})'
+    stTsClean = 'Borrando la unidad...'
+    stTsWrite = 'Escribiendo'
+    stTsRead = 'Leyendo'
+    logTsInfo = 'Tamaño de la unidad {0}; {1} bloques, {2} en total'
+    logTsIoErr = 'Error de escritura en {0}: {1}'
+    logTsBad = '{0} bloques no se leyeron tal como se escribieron. Espacio que funciona: {1}'
+    stTsBad = 'La unidad muestra {0}, pero solo funcionan unos {1}. Se creó una partición de ese tamaño; no guarde más en ella.'
+    stTsDead = 'La unidad muestra {0}, pero no conservó los datos escritos. No la use.'
+    stTsOk = 'Prueba superada: se escribieron y leyeron los {0}. La unidad se formateó de nuevo.'
+    stTsOkQuick = 'Prueba rápida superada: la unidad conserva los datos en todo su tamaño ({0}). La unidad se formateó de nuevo.'
+    logTsCancel = 'La prueba se detuvo. La unidad no tiene ahora ninguna partición; use "Devolver una unidad USB a su estado normal".'
+    pbTitle = 'WinPE en el menú de arranque'
+    pbSub = 'Añade WinPE al menú de arranque de este equipo o de un disco Windows To Go; sin formatear'
+    pbTarget = 'Menú de arranque'
+    pbThisPc = 'Este equipo  ·  Administrador de arranque de Windows ({0})'
+    errPbStore = 'No se encontró ningún menú de arranque (BCD) en este disco.'
+    errPbNoEntD = 'Este origen no tiene ninguna entrada WIM que este disco ({0}, {1}) pueda iniciar.'
+    errPbArchD = 'Este WIM es {0}; el menú de arranque de este disco ({2}) solo inicia {1}.'
+    pbList = 'Entradas de WinPE añadidas con WinBoot Studio'
+    pbNone = 'Todavía no hay entradas.'
+    pbWim = 'Origen de WinPE: WIM, ISO o carpeta de ISO extraída'
+    pbSrcHint = 'Examinar: un archivo WIM o ISO de WinPE. Icono de carpeta: una carpeta de ISO extraída, para WinPE que usan sus propias carpetas junto a los WIM (como \SSTR de Sergei Strelec).'
+    pbName = 'Nombre en el menú de arranque'
+    pbPart = 'Copiar a'
+    pbTimeout = 'Espera (s)'
+    pbAdd = 'Añadir'
+    pbFree = '{0} libres'
+    pbNoPart = 'No hay partición adecuada'
+    pbNote = 'Los WIM van a \WinBoot; una ISO con otras carpetas (como \SSTR) se copia a la raíz de la partición en las mismas rutas. No borre ni mueva estos archivos; use esta ventana para quitarlos. Antes de cada cambio se hace una copia del BCD en ProgramData\WinBoot Studio.'
+    pbLocked = 'Cifradas con BitLocker, no se muestran: {0}. El administrador de arranque no puede leer archivos de estas particiones.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  imagen de arranque {3}'
+    errPbWim = 'No es un archivo WIM.'
+    errPbBoot = 'Este WIM no tiene imagen de arranque (como install.wim). Solo los WIM de WinPE, como boot.wim o los de Sergei Strelec, se pueden iniciar desde el menú de arranque.'
+    errPbArch = 'Este WIM es {0}; este equipo ({2}) solo inicia {1}.'
+    errPbSpace = 'No hay espacio libre suficiente en {0} para el WIM ({1}).'
+    errPbSdi = 'No se encontró boot.sdi en la carpeta de Windows.'
+    errPbBcd = 'bcdedit falló: {0}'
+    askPbRemove = '¿Quitar "{0}" del menú de arranque? También se borran los archivos copiados para ello.'
+    logPbBackup = 'Copia del menú de arranque: {0}'
+    logPbRemoved = 'Quitado del menú de arranque: {0}'
+    msgPbRemoved = '"{0}" se quitó del menú de arranque. Se eliminaron sus entradas y los archivos copiados solo para él.'
+    logPbAdded = 'Añadido al menú de arranque: {0} {1} ({2})'
+    logPbLegacy = 'Menú de arranque {0} del disco en modo texto (Legacy): se muestra antes de que se inicie Windows'
+    logPbTools = '{0} herramientas DOS añadidas a Herramientas del menú de arranque BIOS (solo BIOS): {1}'
+    logPbPlain = 'Menú de arranque {0}: {1} entradas WinPE apuntan a la partición del propio disco, no al archivo VHD de este equipo'
+    logNoMemtest = 'Menú de arranque {0}: se omitió el Diagnóstico de memoria de Windows, la imagen de Windows no incluye la prueba de memoria'
+    logPbStart = 'WinPE en el menú de arranque: {0} ({1} -> {2})'
+    stPbCopy = 'Copiando los archivos...'
+    stPbBcd = 'Escribiendo el menú de arranque...'
+    stPbDone = '"{0}" se añadió al menú de arranque. Aparece en el próximo inicio.'
+    pbRowInfo = '{0} entradas  ·  {1}'
+    pbIsoInfo = '{0}  ·  {1} entradas elegidas  ·  {2}'
+    errPbWin = 'Las ISO de instalación de Windows no son compatibles: iniciado desde el disco duro, el programa de instalación no encuentra install.wim. Elija una ISO de WinPE, su carpeta extraída o un WIM de WinPE.'
+    errPbNoEnt = 'Este origen no tiene ninguna entrada WIM que este equipo ({0}, {1}) pueda iniciar.'
+    errPbConflict = 'Estos archivos ya están en la raíz de la partición y no los puso WinBoot Studio, así que no se sobrescriben:
+
+{0}
+
+Elija otra partición.'
+    logPbFiles = '{0} archivos para copiar ({1}); se usan {2} archivos que ya estaban de otro origen'
+    fltPe = 'WIM / ISO de WinPE'
     ubIcons = 'Iconos del escritorio que se muestran'
     ubIcoPc = 'Este equipo'
     ubIcoUser = 'Archivos del usuario'
@@ -1301,7 +1571,11 @@ ARD-* : ARD- seguido de 5 dígitos aleatorios (ARD-*** : 3 dígitos), distinto e
     rsWbs = 'Esta unidad se preparó con WinBoot Studio.'
     rsOther = 'Esta unidad no se preparó con WinBoot Studio.'
     btnRsStart = 'Restaurar'
-    errRsFat32 = 'FAT32 solo se puede usar en unidades de hasta 32 GB. Elija exFAT o NTFS.'
+    errRsFat32 = 'FAT32 solo se puede usar en unidades de hasta 2 TB. Elija exFAT o NTFS.'
+    askRsFat32 = 'En FAT32 un solo archivo no puede superar los 4 GB. Para archivos más grandes (ISO, vídeos, install.wim, ...) elija exFAT o NTFS.
+
+¿Continuar con FAT32?'
+    logRsFat32 = 'FAT32 creado por WinBoot Studio (Windows no formatea FAT32 por encima de 32 GB): {0}'
     stRestore = 'Restaurando la unidad...'
     stRsDone = 'Listo. La unidad está lista como {0}'
     logRsStart = 'Restaurar: {0} | Sistema de archivos: {1} | Etiqueta: {2}'
@@ -1374,7 +1648,15 @@ ARD-* : ARD- seguido de 5 dígitos aleatorios (ARD-*** : 3 dígitos), distinto e
      azar), cuentas de usuario, idioma y región, particiones del disco 0, tema oscuro,
      extensiones de archivo, quitar apps incluidas y anclajes de Inicio (se eligen de una lista), sin anuncios ni sugerencias, red Wi-Fi y comandos del primer
      inicio de sesión. Los ajustes se pueden guardar y volver a cargar (las contraseñas
-     no se guardan).'
+     no se guardan).
+   - Suma de comprobación de ISO: MD5, SHA-1 y SHA-256 de un archivo; se puede pegar un valor
+     publicado para compararlo.
+   - Prueba de capacidad y escritura: borra una unidad USB, la escribe y la vuelve a leer para
+     encontrar capacidad falsa y zonas dañadas (rápida: muestras, completa: cada sector) y
+     después la formatea de nuevo.
+   - WinPE en el menú de arranque: añade un WIM, una ISO o una carpeta de ISO de WinPE sin
+     formatear al Administrador de arranque de Windows de este equipo o de otro disco con Windows
+     (unidad Windows To Go, VHD); las entradas se pueden quitar.'
 }
 $Lang['fr'] = @{
     langName = 'Français'
@@ -1696,6 +1978,88 @@ ARD-* : ARD- suivi de 5 chiffres aléatoires (ARD-*** : 3 chiffres), différent 
     rmFeedback = 'Hub de commentaires'
     rmMedia = 'Lecteur multimédia, Films et TV'
     rmOld = 'Anciennes apps Windows 10'
+    mnuHash = 'Somme de contrôle d''ISO (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'Test de capacité et d''écriture d''un lecteur USB'
+    mnuPeBoot = 'Ajouter WinPE à un menu de démarrage'
+    hsTitle = 'Somme de contrôle'
+    hsSub = 'MD5, SHA-1 et SHA-256 d''un fichier, comparés à une valeur publiée'
+    hsFile = 'Fichier (ISO, WIM, ...)'
+    hsCompare = 'Valeur publiée (collez-la ici)'
+    hsCalc = 'Calculer'
+    hsMatch = 'Correspond ({0}).'
+    hsNoMatch = 'Ne correspond à aucune des trois valeurs.'
+    hsDone = 'Terminé en {0} secondes.'
+    fltHash = 'Images disque'
+    tsTitle = 'Test de capacité et d''écriture'
+    tsSub = 'Trouve les lecteurs à capacité truquée et les zones défectueuses'
+    tsMode = 'Test'
+    tsQuick = 'Rapide (échantillons)'
+    tsFull = 'Complet (tout le lecteur)'
+    tsNoteQuick = 'Au moins 512 zones de 1 Mo, réparties sur tout le lecteur, sont écrites puis relues. Cela trouve la plupart des lecteurs qui affichent plus d''espace qu''ils n''en ont et prend quelques minutes ; le test complet les trouve tous.'
+    tsNoteFull = 'Chaque secteur est écrit puis relu. Cela trouve aussi les zones défectueuses, mais prend longtemps : environ deux fois le temps de remplir le lecteur.'
+    btnTsStart = 'Lancer le test'
+    logTsStart = 'Test de capacité et d''écriture : {0} ({1})'
+    stTsClean = 'Effacement du lecteur...'
+    stTsWrite = 'Écriture'
+    stTsRead = 'Relecture'
+    logTsInfo = 'Taille du lecteur {0} ; {1} blocs, {2} au total'
+    logTsIoErr = 'Erreur d''écriture à {0} : {1}'
+    logTsBad = '{0} blocs ne sont pas revenus tels qu''écrits. Espace utilisable : {1}'
+    stTsBad = 'Le lecteur affiche {0}, mais seuls environ {1} fonctionnent. Une partition de cette taille a été créée ; n''y stockez pas davantage.'
+    stTsDead = 'Le lecteur affiche {0}, mais n''a pas conservé les données écrites. Ne l''utilisez pas.'
+    stTsOk = 'Test réussi : les {0} ont tous été écrits et relus. Le lecteur a été reformaté.'
+    stTsOkQuick = 'Test rapide réussi : le lecteur conserve les données sur toute sa taille ({0}). Le lecteur a été reformaté.'
+    logTsCancel = 'Le test a été arrêté. Le lecteur n''a plus de partition ; utilisez "Rendre une clé USB à son état normal".'
+    pbTitle = 'WinPE dans le menu de démarrage'
+    pbSub = 'Ajoute WinPE au menu de démarrage de ce PC ou d''un disque Windows To Go, sans formatage'
+    pbTarget = 'Menu de démarrage'
+    pbThisPc = 'Ce PC  ·  Gestionnaire de démarrage Windows ({0})'
+    errPbStore = 'Aucun menu de démarrage (BCD) n''a été trouvé sur ce disque.'
+    errPbNoEntD = 'Cette source n''a aucune entrée WIM que ce disque ({0}, {1}) peut démarrer.'
+    errPbArchD = 'Ce WIM est {0} ; le menu de démarrage de ce disque ({2}) ne démarre que {1}.'
+    pbList = 'Entrées WinPE ajoutées avec WinBoot Studio'
+    pbNone = 'Aucune entrée pour l''instant.'
+    pbWim = 'Source WinPE : WIM, ISO ou dossier d''ISO extrait'
+    pbSrcHint = 'Parcourir : un fichier WIM ou ISO WinPE. Icône de dossier : un dossier d''ISO extrait, pour les WinPE qui utilisent leurs propres dossiers à côté des WIM (comme \SSTR de Sergei Strelec).'
+    pbName = 'Nom dans le menu de démarrage'
+    pbPart = 'Copier vers'
+    pbTimeout = 'Attente (s)'
+    pbAdd = 'Ajouter'
+    pbFree = '{0} libres'
+    pbNoPart = 'Aucune partition adaptée'
+    pbNote = 'Les WIM vont dans \WinBoot ; une ISO avec d''autres dossiers (comme \SSTR) est copiée à la racine de la partition, aux mêmes chemins. Ne supprimez pas et ne déplacez pas ces fichiers ; utilisez cette fenêtre pour les retirer. Le BCD est sauvegardé dans ProgramData\WinBoot Studio avant chaque modification.'
+    pbLocked = 'Chiffrées avec BitLocker, non listées : {0}. Le gestionnaire de démarrage ne peut pas lire de fichiers sur ces partitions.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  image de démarrage {3}'
+    errPbWim = 'Ce n''est pas un fichier WIM.'
+    errPbBoot = 'Ce WIM n''a pas d''image de démarrage (comme install.wim). Seuls les WIM WinPE, comme boot.wim ou ceux de Sergei Strelec, peuvent démarrer depuis le menu de démarrage.'
+    errPbArch = 'Ce WIM est {0} ; ce PC ({2}) ne démarre que {1}.'
+    errPbSpace = 'Pas assez d''espace libre sur {0} pour le WIM ({1}).'
+    errPbSdi = 'boot.sdi est introuvable dans le dossier Windows.'
+    errPbBcd = 'bcdedit a échoué : {0}'
+    askPbRemove = 'Retirer "{0}" du menu de démarrage ? Les fichiers copiés pour lui sont aussi supprimés.'
+    logPbBackup = 'Menu de démarrage sauvegardé : {0}'
+    logPbRemoved = 'Retiré du menu de démarrage : {0}'
+    msgPbRemoved = '"{0}" a été retiré du menu de démarrage. Ses entrées et les fichiers copiés uniquement pour lui ont été supprimés.'
+    logPbAdded = 'Ajouté au menu de démarrage : {0} {1} ({2})'
+    logPbLegacy = 'Menu de démarrage {0} du disque en mode texte (Legacy) : il s''affiche avant le démarrage de Windows'
+    logPbTools = '{0} outils DOS ajoutés aux Outils du menu de démarrage BIOS (BIOS uniquement) : {1}'
+    logPbPlain = 'Menu de démarrage {0} : {1} entrées WinPE pointent vers la partition du disque lui-même, et non vers le fichier VHD de ce PC'
+    logNoMemtest = 'Menu de démarrage {0} : Diagnostic de mémoire Windows omis, l''image Windows ne contient pas de test de mémoire'
+    logPbStart = 'WinPE dans le menu de démarrage : {0} ({1} -> {2})'
+    stPbCopy = 'Copie des fichiers...'
+    stPbBcd = 'Écriture du menu de démarrage...'
+    stPbDone = '"{0}" a été ajouté au menu de démarrage. Il apparaît au prochain démarrage.'
+    pbRowInfo = '{0} entrées  ·  {1}'
+    pbIsoInfo = '{0}  ·  {1} entrées choisies  ·  {2}'
+    errPbWin = 'Les ISO d''installation de Windows ne sont pas prises en charge : démarré depuis le disque dur, le programme d''installation ne trouve pas install.wim. Choisissez une ISO WinPE, son dossier extrait ou un WIM WinPE.'
+    errPbNoEnt = 'Cette source n''a aucune entrée WIM que ce PC ({0}, {1}) peut démarrer.'
+    errPbConflict = 'Ces fichiers sont déjà à la racine de la partition et n''y ont pas été mis par WinBoot Studio ; ils ne sont donc pas écrasés :
+
+{0}
+
+Choisissez une autre partition.'
+    logPbFiles = '{0} fichiers à copier ({1}) ; {2} fichiers déjà présents d''une autre source sont utilisés'
+    fltPe = 'WIM / ISO WinPE'
     ubIcons = 'Icônes du bureau à afficher'
     ubIcoPc = 'Ce PC'
     ubIcoUser = 'Fichiers utilisateur'
@@ -1744,7 +2108,11 @@ Voulez-vous continuer ?'
     rsWbs = 'Ce lecteur a été préparé avec WinBoot Studio.'
     rsOther = 'Ce lecteur n''a pas été préparé avec WinBoot Studio.'
     btnRsStart = 'Restaurer'
-    errRsFat32 = 'FAT32 ne peut être utilisé que sur des lecteurs de 32 Go maximum. Choisissez exFAT ou NTFS.'
+    errRsFat32 = 'FAT32 ne peut être utilisé que sur des lecteurs jusqu''à 2 To. Choisissez exFAT ou NTFS.'
+    askRsFat32 = 'En FAT32, un fichier ne peut pas dépasser 4 Go. Pour des fichiers plus grands (ISO, vidéos, install.wim, ...), choisissez exFAT ou NTFS.
+
+Continuer avec FAT32 ?'
+    logRsFat32 = 'FAT32 créé par WinBoot Studio (Windows ne formate pas en FAT32 au-delà de 32 Go) : {0}'
     stRestore = 'Restauration du lecteur...'
     stRsDone = 'Terminé. Le lecteur est prêt sous {0}'
     logRsStart = 'Restaurer : {0} | Système de fichiers : {1} | Nom : {2}'
@@ -1817,7 +2185,15 @@ Voulez-vous continuer ?'
      aléatoires), comptes d''utilisateur, langue et région, partitionnement du disque 0,
      thème sombre, extensions de fichier, suppression des apps fournies et épingles du menu Démarrer (choisies dans une liste), pas de pubs ni de suggestions, réseau Wi-Fi et
      commandes de la première ouverture de session. Les réglages peuvent être enregistrés
-     et rechargés (les mots de passe ne sont pas enregistrés).'
+     et rechargés (les mots de passe ne sont pas enregistrés).
+   - Somme de contrôle d''ISO : MD5, SHA-1 et SHA-256 d''un fichier ; une valeur publiée peut
+     être collée pour comparer.
+   - Test de capacité et d''écriture : efface un lecteur USB, l''écrit puis le relit pour trouver
+     une capacité truquée et les zones défectueuses (rapide : échantillons, complet : chaque
+     secteur), puis le reformate.
+   - WinPE dans le menu de démarrage : ajoute un WIM, une ISO ou un dossier d''ISO WinPE sans
+     formatage au Gestionnaire de démarrage Windows de ce PC ou d''un autre disque avec Windows
+     (lecteur Windows To Go, VHD) ; les entrées peuvent être retirées.'
 }
 $Lang['hu'] = @{
     langName = 'Magyar'
@@ -2139,6 +2515,88 @@ ARD-* : ARD- és 5 véletlen számjegy (ARD-*** : 3 számjegy), minden gépen m�
     rmFeedback = 'Visszajelzési központ'
     rmMedia = 'Médialejátszó, Filmek és TV'
     rmOld = 'Régi Windows 10 appok'
+    mnuHash = 'ISO ellenőrzőösszeg (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'USB-meghajtó kapacitás- és írásteszt'
+    mnuPeBoot = 'WinPE hozzáadása egy rendszerindító menühöz'
+    hsTitle = 'Ellenőrzőösszeg'
+    hsSub = 'Egy fájl MD5, SHA-1 és SHA-256 értéke, összevetve egy közzétett értékkel'
+    hsFile = 'Fájl (ISO, WIM, ...)'
+    hsCompare = 'Közzétett érték (illessze be ide)'
+    hsCalc = 'Számítás'
+    hsMatch = 'Egyezik ({0}).'
+    hsNoMatch = 'A három érték egyikével sem egyezik.'
+    hsDone = 'Kész {0} másodperc alatt.'
+    fltHash = 'Lemezképek'
+    tsTitle = 'Kapacitás- és írásteszt'
+    tsSub = 'Megtalálja a hamis méretű meghajtókat és a hibás területeket'
+    tsMode = 'Teszt'
+    tsQuick = 'Gyors (mintavétel)'
+    tsFull = 'Teljes (az egész meghajtó)'
+    tsNoteQuick = 'A meghajtó egészén elosztott legalább 512 darab 1 MB-os terület kerül kiírásra és visszaolvasásra. Megtalálja a legtöbb, a valósnál nagyobb méretet mutató meghajtót, és néhány percig tart; a teljes teszt mindet megtalálja.'
+    tsNoteFull = 'Minden szektor kiírásra és visszaolvasásra kerül. A hibás területeket is megtalálja, de sokáig tart: nagyjából kétszer annyi ideig, mint a meghajtó egyszeri feltöltése.'
+    btnTsStart = 'Teszt indítása'
+    logTsStart = 'Kapacitás- és írásteszt: {0} ({1})'
+    stTsClean = 'A meghajtó törlése...'
+    stTsWrite = 'Írás'
+    stTsRead = 'Visszaolvasás'
+    logTsInfo = 'A meghajtó mérete {0}; {1} blokk, összesen {2}'
+    logTsIoErr = 'Írási hiba itt: {0}: {1}'
+    logTsBad = '{0} blokk nem úgy olvasható vissza, ahogy kiírásra került. Működő terület: {1}'
+    stTsBad = 'A meghajtó {0} méretet mutat, de csak kb. {1} működik. Ekkora partíció készült; ne tároljon rajta többet.'
+    stTsDead = 'A meghajtó {0} méretet mutat, de nem tartotta meg a kiírt adatokat. Ne használja.'
+    stTsOk = 'A teszt sikeres: a teljes {0} kiírásra és visszaolvasásra került. A meghajtó újra formázva.'
+    stTsOkQuick = 'A gyorsteszt sikeres: a meghajtó a teljes méretén ({0}) megtartja az adatokat. A meghajtó újra formázva.'
+    logTsCancel = 'A teszt leállt. A meghajtón most nincs partíció; használja az "USB-meghajtó visszaállítása normál meghajtóvá" lehetőséget.'
+    pbTitle = 'WinPE a rendszerindító menüben'
+    pbSub = 'A WinPE a számítógép vagy egy Windows To Go lemez rendszerindító menüjébe kerül'
+    pbTarget = 'Rendszerindító menü'
+    pbThisPc = 'Ez a számítógép  ·  Windows rendszerindító-kezelő ({0})'
+    errPbStore = 'Ezen a lemezen nem található rendszerindító menü (BCD).'
+    errPbNoEntD = 'Ebben a forrásban nincs olyan WIM-bejegyzés, amelyet ez a lemez ({0}, {1}) el tud indítani.'
+    errPbArchD = 'Ez a WIM {0}; a lemez rendszerindító menüje ({2}) csak {1} rendszert indít.'
+    pbList = 'A WinBoot Studióval hozzáadott WinPE-bejegyzések'
+    pbNone = 'Még nincs bejegyzés.'
+    pbWim = 'WinPE-forrás: WIM, ISO vagy kibontott ISO-mappa'
+    pbSrcHint = 'Tallózás: WinPE WIM- vagy ISO-fájl. Mappa ikon: kibontott ISO-mappa olyan WinPE-khez, amelyek a WIM-ek melletti saját mappáikat használják (pl. Sergei Strelec \SSTR mappája).'
+    pbName = 'Név a rendszerindító menüben'
+    pbPart = 'Másolás ide'
+    pbTimeout = 'Várakozás (mp)'
+    pbAdd = 'Hozzáadás'
+    pbFree = '{0} szabad'
+    pbNoPart = 'Nincs megfelelő partíció'
+    pbNote = 'A WIM-fájlok a \WinBoot mappába kerülnek; a más mappákat is tartalmazó ISO (pl. \SSTR) a partíció gyökerébe, ugyanarra az útvonalra. Ne törölje és ne helyezze át ezeket a fájlokat; eltávolításukhoz használja ezt az ablakot. A BCD-ről minden módosítás előtt mentés készül a ProgramData\WinBoot Studio mappába.'
+    pbLocked = 'BitLockerrel titkosítva, nem szerepel a listán: {0}. A rendszerindító-kezelő nem tud fájlt olvasni ezekről a partíciókról.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  rendszerindító lemezkép {3}'
+    errPbWim = 'Ez nem WIM-fájl.'
+    errPbBoot = 'Ebben a WIM-ben nincs rendszerindító lemezkép (mint az install.wim-ben). A rendszerindító menüből csak WinPE WIM-ek indíthatók, például a boot.wim vagy a Sergei Strelec WIM-jei.'
+    errPbArch = 'Ez a WIM {0}; ez a számítógép ({2}) csak {1} rendszert indít.'
+    errPbSpace = 'Nincs elég szabad hely a(z) {0} meghajtón a WIM számára ({1}).'
+    errPbSdi = 'A boot.sdi nem található a Windows mappában.'
+    errPbBcd = 'A bcdedit hibát jelzett: {0}'
+    askPbRemove = 'Eltávolítja a(z) "{0}" bejegyzést a rendszerindító menüből? A hozzá másolt fájlok is törlődnek.'
+    logPbBackup = 'A rendszerindító menü mentve: {0}'
+    logPbRemoved = 'Eltávolítva a rendszerindító menüből: {0}'
+    msgPbRemoved = '"{0}" eltávolítva a rendszerindító menüből. A bejegyzései és a csak hozzá másolt fájlok törölve.'
+    logPbAdded = 'Hozzáadva a rendszerindító menühöz: {0} {1} ({2})'
+    logPbLegacy = 'A lemez {0} rendszerindító menüje szöveges (Legacy) lett: a Windows indulása előtt jelenik meg'
+    logPbTools = '{0} DOS-eszköz hozzáadva a BIOS rendszerindító menü Eszközök részéhez (csak BIOS): {1}'
+    logPbPlain = '{0} rendszerindító menü: {1} WinPE-bejegyzés a lemez saját partíciójára mutat, nem a számítógép VHD-fájljára'
+    logNoMemtest = '{0} rendszerindító menü: a Windows memóriadiagnosztika kimaradt, a Windows-lemezképben nincs hozzá memóriateszt'
+    logPbStart = 'WinPE a rendszerindító menüben: {0} ({1} -> {2})'
+    stPbCopy = 'A fájlok másolása...'
+    stPbBcd = 'A rendszerindító menü írása...'
+    stPbDone = '"{0}" hozzáadva a rendszerindító menühöz. A következő indításkor jelenik meg.'
+    pbRowInfo = '{0} bejegyzés  ·  {1}'
+    pbIsoInfo = '{0}  ·  {1} bejegyzés kiválasztva  ·  {2}'
+    errPbWin = 'A Windows telepítő ISO-k nem támogatottak: a merevlemezről indítva a telepítő nem találja az install.wim fájlt. Válasszon WinPE ISO-t, annak kibontott mappáját vagy egy WinPE WIM-et.'
+    errPbNoEnt = 'Ebben a forrásban nincs olyan WIM-bejegyzés, amelyet ez a számítógép ({0}, {1}) el tud indítani.'
+    errPbConflict = 'Ezek a fájlok már ott vannak a partíció gyökerében, és nem a WinBoot Studio tette oda őket, ezért nem lesznek felülírva:
+
+{0}
+
+Válasszon másik partíciót.'
+    logPbFiles = '{0} fájl másolandó ({1}); egy másik forrásból már meglévő {2} fájl közösen használva'
+    fltPe = 'WinPE WIM / ISO'
     ubIcons = 'Megjelenítendő asztali ikonok'
     ubIcoPc = 'Ez a gép'
     ubIcoUser = 'Felhasználói fájlok'
@@ -2187,7 +2645,11 @@ Folytatja?'
     rsWbs = 'Ez a meghajtó WinBoot Studio-val készült.'
     rsOther = 'Ez a meghajtó nem WinBoot Studio-val készült.'
     btnRsStart = 'Visszaállítás'
-    errRsFat32 = 'A FAT32 csak legfeljebb 32 GB-os meghajtón használható. Válassza az exFAT-ot vagy az NTFS-t.'
+    errRsFat32 = 'A FAT32 csak 2 TB-os meghajtóig használható. Válassza az exFAT vagy az NTFS lehetőséget.'
+    askRsFat32 = 'FAT32-n egyetlen fájl sem lehet 4 GB-nál nagyobb. Nagyobb fájlokhoz (ISO, videó, install.wim, ...) válassza az exFAT vagy az NTFS lehetőséget.
+
+Folytatja FAT32-vel?'
+    logRsFat32 = 'A FAT32-t a WinBoot Studio hozta létre (a Windows 32 GB felett nem formáz FAT32-re): {0}'
     stRestore = 'A meghajtó visszaállítása...'
     stRsDone = 'Kész. A meghajtó {0} betűjellel használható'
     logRsStart = 'Visszaállítás: {0} | Fájlrendszer: {1} | Címke: {2}'
@@ -2261,7 +2723,15 @@ Folytatja?'
      számjegyek), felhasználói fiókok, nyelv és régió, a 0. lemez particionálása, sötét
      téma, fájlkiterjesztések, beépített appok eltávolítása és Start-rögzítések (listából választhatók), reklámok és javaslatok kikapcsolása, Wi-Fi hálózat és az első
      bejelentkezés parancsai. A beállítások menthetők és újra betölthetők (a jelszavak
-     nem kerülnek mentésre).'
+     nem kerülnek mentésre).
+   - ISO ellenőrzőösszeg: egy fájl MD5, SHA-1 és SHA-256 értéke; összevetéshez beilleszthető
+     a közzétett érték.
+   - Kapacitás- és írásteszt: törli az USB-meghajtót, kiírja és visszaolvassa, hogy megtalálja
+     a hamis méretet és a hibás területeket (gyors: mintavétel, teljes: minden szektor), majd
+     újraformázza.
+   - WinPE a rendszerindító menüben: formázás nélkül hozzáad egy WinPE WIM-et, ISO-t vagy
+     kibontott ISO-mappát a számítógép vagy egy másik, Windowst tartalmazó lemez (Windows To Go
+     meghajtó, VHD) Windows rendszerindító-kezelőjéhez; a bejegyzések eltávolíthatók.'
 }
 $Lang['it'] = @{
     langName = 'Italiano'
@@ -2583,6 +3053,88 @@ ARD-* : ARD- seguito da 5 cifre casuali (ARD-*** : 3 cifre), diverso su ogni PC.
     rmFeedback = 'Hub di Feedback'
     rmMedia = 'Lettore multimediale, Film e TV'
     rmOld = 'Vecchie app di Windows 10'
+    mnuHash = 'Checksum dell''ISO (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'Test di capacità e scrittura dell''unità USB'
+    mnuPeBoot = 'Aggiungi WinPE a un menu di avvio'
+    hsTitle = 'Checksum'
+    hsSub = 'MD5, SHA-1 e SHA-256 di un file, confrontati con un valore pubblicato'
+    hsFile = 'File (ISO, WIM, ...)'
+    hsCompare = 'Valore pubblicato (incollalo qui)'
+    hsCalc = 'Calcola'
+    hsMatch = 'Corrisponde ({0}).'
+    hsNoMatch = 'Non corrisponde a nessuno dei tre valori.'
+    hsDone = 'Completato in {0} secondi.'
+    fltHash = 'Immagini disco'
+    tsTitle = 'Test di capacità e scrittura'
+    tsSub = 'Trova le unità con capacità falsa e le zone danneggiate'
+    tsMode = 'Test'
+    tsQuick = 'Rapido (campioni)'
+    tsFull = 'Completo (tutta l''unità)'
+    tsNoteQuick = 'Vengono scritte e rilette almeno 512 zone da 1 MB distribuite su tutta l''unità. Trova la maggior parte delle unità che mostrano più spazio di quello che hanno e richiede pochi minuti; il test completo le trova tutte.'
+    tsNoteFull = 'Ogni settore viene scritto e riletto. Trova anche le zone danneggiate, ma richiede molto tempo: circa il doppio del tempo necessario a riempire l''unità.'
+    btnTsStart = 'Avvia test'
+    logTsStart = 'Test di capacità e scrittura: {0} ({1})'
+    stTsClean = 'Cancellazione dell''unità...'
+    stTsWrite = 'Scrittura'
+    stTsRead = 'Rilettura'
+    logTsInfo = 'Dimensione dell''unità {0}; {1} blocchi, {2} in totale'
+    logTsIoErr = 'Errore di scrittura a {0}: {1}'
+    logTsBad = '{0} blocchi non sono stati riletti come scritti. Spazio funzionante: {1}'
+    stTsBad = 'L''unità mostra {0}, ma funzionano solo circa {1}. È stata creata una partizione di quella dimensione; non salvarci di più.'
+    stTsDead = 'L''unità mostra {0}, ma non ha conservato i dati scritti. Non usarla.'
+    stTsOk = 'Test superato: tutti i {0} sono stati scritti e riletti. L''unità è stata formattata di nuovo.'
+    stTsOkQuick = 'Test rapido superato: l''unità conserva i dati su tutta la sua dimensione ({0}). L''unità è stata formattata di nuovo.'
+    logTsCancel = 'Il test è stato interrotto. L''unità ora non ha partizioni; usa "Riporta un''unità USB allo stato normale".'
+    pbTitle = 'WinPE nel menu di avvio'
+    pbSub = 'Aggiunge WinPE al menu di avvio di questo PC o di un disco Windows To Go; senza formattare'
+    pbTarget = 'Menu di avvio'
+    pbThisPc = 'Questo PC  ·  Gestione avvio di Windows ({0})'
+    errPbStore = 'Su questo disco non è stato trovato alcun menu di avvio (BCD).'
+    errPbNoEntD = 'Questa origine non ha voci WIM che questo disco ({0}, {1}) possa avviare.'
+    errPbArchD = 'Questo WIM è {0}; il menu di avvio di questo disco ({2}) avvia solo {1}.'
+    pbList = 'Voci WinPE aggiunte con WinBoot Studio'
+    pbNone = 'Ancora nessuna voce.'
+    pbWim = 'Origine WinPE: WIM, ISO o cartella di ISO estratta'
+    pbSrcHint = 'Sfoglia: un file WIM o ISO di WinPE. Icona cartella: una cartella di ISO estratta, per i WinPE che usano le proprie cartelle accanto ai WIM (come \SSTR di Sergei Strelec).'
+    pbName = 'Nome nel menu di avvio'
+    pbPart = 'Copia su'
+    pbTimeout = 'Attesa (s)'
+    pbAdd = 'Aggiungi'
+    pbFree = '{0} liberi'
+    pbNoPart = 'Nessuna partizione adatta'
+    pbNote = 'I WIM vanno in \WinBoot; una ISO con altre cartelle (come \SSTR) viene copiata nella radice della partizione, negli stessi percorsi. Non eliminare né spostare questi file; usa questa finestra per rimuoverli. Prima di ogni modifica il BCD viene salvato in ProgramData\WinBoot Studio.'
+    pbLocked = 'Crittografate con BitLocker, non elencate: {0}. Gestione avvio non può leggere file da queste partizioni.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  immagine di avvio {3}'
+    errPbWim = 'Non è un file WIM.'
+    errPbBoot = 'Questo WIM non ha un''immagine di avvio (come install.wim). Dal menu di avvio si possono avviare solo i WIM WinPE, come boot.wim o i WIM di Sergei Strelec.'
+    errPbArch = 'Questo WIM è {0}; questo PC ({2}) avvia solo {1}.'
+    errPbSpace = 'Spazio libero insufficiente su {0} per il WIM ({1}).'
+    errPbSdi = 'boot.sdi non trovato nella cartella di Windows.'
+    errPbBcd = 'bcdedit non riuscito: {0}'
+    askPbRemove = 'Rimuovere "{0}" dal menu di avvio? Vengono eliminati anche i file copiati per esso.'
+    logPbBackup = 'Backup del menu di avvio: {0}'
+    logPbRemoved = 'Rimosso dal menu di avvio: {0}'
+    msgPbRemoved = '"{0}" è stato rimosso dal menu di avvio. Le sue voci e i file copiati solo per esso sono stati eliminati.'
+    logPbAdded = 'Aggiunto al menu di avvio: {0} {1} ({2})'
+    logPbLegacy = 'Menu di avvio {0} del disco impostato come testo (Legacy): appare prima dell''avvio di Windows'
+    logPbTools = '{0} strumenti DOS aggiunti agli Strumenti del menu di avvio BIOS (solo BIOS): {1}'
+    logPbPlain = 'Menu di avvio {0}: {1} voci WinPE puntano alla partizione del disco stesso, non al file VHD di questo PC'
+    logNoMemtest = 'Menu di avvio {0}: Diagnostica memoria Windows omessa, l''immagine di Windows non contiene il test della memoria'
+    logPbStart = 'WinPE nel menu di avvio: {0} ({1} -> {2})'
+    stPbCopy = 'Copia dei file...'
+    stPbBcd = 'Scrittura del menu di avvio...'
+    stPbDone = '"{0}" è stato aggiunto al menu di avvio. Compare al prossimo avvio.'
+    pbRowInfo = '{0} voci  ·  {1}'
+    pbIsoInfo = '{0}  ·  {1} voci scelte  ·  {2}'
+    errPbWin = 'Le ISO di installazione di Windows non sono supportate: avviato dal disco rigido, il programma di installazione non trova install.wim. Scegli una ISO WinPE, la sua cartella estratta o un WIM WinPE.'
+    errPbNoEnt = 'Questa origine non ha voci WIM che questo PC ({0}, {1}) possa avviare.'
+    errPbConflict = 'Questi file sono già nella radice della partizione e non li ha messi WinBoot Studio, quindi non vengono sovrascritti:
+
+{0}
+
+Scegli un''altra partizione.'
+    logPbFiles = '{0} file da copiare ({1}); vengono usati {2} file già presenti di un''altra origine'
+    fltPe = 'WIM / ISO WinPE'
     ubIcons = 'Icone del desktop da mostrare'
     ubIcoPc = 'Questo PC'
     ubIcoUser = 'File dell''utente'
@@ -2631,7 +3183,11 @@ Vuoi continuare?'
     rsWbs = 'Questa unità è stata preparata con WinBoot Studio.'
     rsOther = 'Questa unità non è stata preparata con WinBoot Studio.'
     btnRsStart = 'Ripristina'
-    errRsFat32 = 'FAT32 si può usare solo su unità fino a 32 GB. Scegli exFAT o NTFS.'
+    errRsFat32 = 'FAT32 si può usare solo su unità fino a 2 TB. Scegli exFAT o NTFS.'
+    askRsFat32 = 'Su FAT32 un singolo file non può superare i 4 GB. Per file più grandi (ISO, video, install.wim, ...) scegli exFAT o NTFS.
+
+Continuare con FAT32?'
+    logRsFat32 = 'FAT32 creato da WinBoot Studio (Windows non formatta FAT32 oltre 32 GB): {0}'
     stRestore = 'Ripristino dell''unità...'
     stRsDone = 'Fatto. L''unità è pronta come {0}'
     logRsStart = 'Ripristina: {0} | File system: {1} | Etichetta: {2}'
@@ -2706,7 +3262,15 @@ Vuoi continuare?'
      account utente, lingua e regione, partizionamento del disco 0, tema scuro, estensioni
      dei file, rimozione delle app preinstallate e app aggiunte a Start (scelte da un elenco), niente pubblicità e suggerimenti, rete Wi-Fi e comandi per il primo
      accesso. Le impostazioni si possono salvare e ricaricare (le password non vengono
-     salvate).'
+     salvate).
+   - Checksum dell''ISO: MD5, SHA-1 e SHA-256 di un file; si può incollare un valore pubblicato
+     per confrontarlo.
+   - Test di capacità e scrittura: cancella un''unità USB, la scrive e la rilegge per trovare
+     capacità falsa e zone danneggiate (rapido: campioni, completo: ogni settore), poi la
+     formatta di nuovo.
+   - WinPE nel menu di avvio: aggiunge un WIM, una ISO o una cartella di ISO WinPE senza
+     formattare a Gestione avvio di Windows di questo PC o di un altro disco con Windows (unità
+     Windows To Go, VHD); le voci si possono rimuovere.'
 }
 $Lang['ko'] = @{
     langName = 'Korean'
@@ -3028,6 +3592,88 @@ ARD-* : ARD- 뒤에 임의의 숫자 5개 (ARD-*** : 3개), PC마다 다릅니�
     rmFeedback = '피드백 허브'
     rmMedia = '미디어 플레이어, 영화 및 TV'
     rmOld = '이전 Windows 10 앱'
+    mnuHash = 'ISO 체크섬 (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'USB 드라이브 용량 및 쓰기 테스트'
+    mnuPeBoot = '부팅 메뉴에 WinPE 추가'
+    hsTitle = '체크섬'
+    hsSub = '파일의 MD5, SHA-1, SHA-256 값과 공개된 값 비교'
+    hsFile = '파일 (ISO, WIM 등)'
+    hsCompare = '공개된 값 (여기에 붙여넣기)'
+    hsCalc = '계산'
+    hsMatch = '일치합니다 ({0}).'
+    hsNoMatch = '세 값 중 어느 것과도 일치하지 않습니다.'
+    hsDone = '{0}초 만에 완료되었습니다.'
+    fltHash = '디스크 이미지'
+    tsTitle = '용량 및 쓰기 테스트'
+    tsSub = '실제보다 큰 용량을 표시하는 드라이브와 쓸 수 없는 영역을 찾습니다'
+    tsMode = '테스트'
+    tsQuick = '빠른 테스트 (샘플)'
+    tsFull = '전체 테스트 (드라이브 전체)'
+    tsNoteQuick = '드라이브 전체에 고르게 퍼진 1MB 영역 512개 이상을 쓰고 다시 읽습니다. 실제보다 큰 용량을 표시하는 드라이브 대부분을 찾으며 몇 분 정도 걸립니다. 전체 테스트는 모두 찾습니다.'
+    tsNoteFull = '모든 섹터를 쓰고 다시 읽습니다. 불량 영역도 찾지만 시간이 오래 걸립니다: 드라이브를 한 번 채우는 시간의 약 두 배입니다.'
+    btnTsStart = '테스트 시작'
+    logTsStart = '용량 및 쓰기 테스트: {0} ({1})'
+    stTsClean = '드라이브를 지우는 중...'
+    stTsWrite = '쓰는 중'
+    stTsRead = '다시 읽는 중'
+    logTsInfo = '드라이브 크기 {0}; 블록 {1}개, 총 {2}'
+    logTsIoErr = '{0} 위치에서 쓰기 오류: {1}'
+    logTsBad = '블록 {0}개가 쓴 내용대로 읽히지 않았습니다. 작동하는 공간: {1}'
+    stTsBad = '드라이브는 {0}로 표시되지만 실제로는 약 {1}만 작동합니다. 그 크기로 파티션을 만들었습니다. 그 이상 저장하지 마세요.'
+    stTsDead = '드라이브는 {0}로 표시되지만 쓴 데이터를 보관하지 못했습니다. 사용하지 마세요.'
+    stTsOk = '테스트 통과: {0} 전체를 쓰고 다시 읽었습니다. 드라이브를 다시 포맷했습니다.'
+    stTsOkQuick = '빠른 테스트 통과: 드라이브가 전체 크기({0})에 걸쳐 데이터를 보관합니다. 드라이브를 다시 포맷했습니다.'
+    logTsCancel = '테스트가 중지되었습니다. 지금 드라이브에 파티션이 없습니다. "USB 드라이브를 일반 드라이브로 되돌리기"를 사용하세요.'
+    pbTitle = '부팅 메뉴의 WinPE'
+    pbSub = '이 PC 또는 Windows To Go 디스크의 부팅 메뉴에 WinPE를 추가합니다. 포맷하지 않습니다'
+    pbTarget = '부팅 메뉴'
+    pbThisPc = '이 PC  ·  Windows 부팅 관리자({0})'
+    errPbStore = '이 디스크에서 부팅 메뉴(BCD)를 찾을 수 없습니다.'
+    errPbNoEntD = '이 원본에는 이 디스크({0}, {1})가 시작할 수 있는 WIM 항목이 없습니다.'
+    errPbArchD = '이 WIM은 {0}입니다. 이 디스크의 부팅 메뉴({2})는 {1}만 시작할 수 있습니다.'
+    pbList = 'WinBoot Studio로 추가한 WinPE 항목'
+    pbNone = '아직 항목이 없습니다.'
+    pbWim = 'WinPE 원본: WIM, ISO 또는 압축을 푼 ISO 폴더'
+    pbSrcHint = '찾아보기: WinPE WIM 또는 ISO 파일. 폴더 아이콘: 압축을 푼 ISO 폴더. WIM 옆의 자체 폴더를 사용하는 WinPE용입니다(예: Sergei Strelec의 \SSTR).'
+    pbName = '부팅 메뉴에 표시할 이름'
+    pbPart = '복사할 위치'
+    pbTimeout = '대기 (초)'
+    pbAdd = '추가'
+    pbFree = '{0} 사용 가능'
+    pbNoPart = '알맞은 파티션 없음'
+    pbNote = 'WIM 파일은 \WinBoot에 복사되고, 다른 폴더(\SSTR 등)가 있는 ISO는 파티션 루트에 같은 경로로 복사됩니다. 이 파일을 삭제하거나 옮기지 마세요. 제거하려면 이 창을 사용하세요. BCD는 변경할 때마다 먼저 ProgramData\WinBoot Studio에 백업됩니다.'
+    pbLocked = 'BitLocker로 암호화되어 표시하지 않음: {0}. 부팅 관리자는 이 파티션에서 파일을 읽을 수 없습니다.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  부팅 이미지 {3}'
+    errPbWim = 'WIM 파일이 아닙니다.'
+    errPbBoot = '이 WIM에는 부팅 이미지가 없습니다(install.wim처럼). 부팅 메뉴에서는 boot.wim이나 Sergei Strelec의 WIM 같은 WinPE WIM만 시작할 수 있습니다.'
+    errPbArch = '이 WIM은 {0}입니다. 이 PC({2})는 {1}만 시작할 수 있습니다.'
+    errPbSpace = '{0}에 WIM({1})을 위한 여유 공간이 부족합니다.'
+    errPbSdi = 'Windows 폴더에서 boot.sdi를 찾을 수 없습니다.'
+    errPbBcd = 'bcdedit 실패: {0}'
+    askPbRemove = '"{0}"을(를) 부팅 메뉴에서 제거할까요? 이를 위해 복사한 파일도 삭제됩니다.'
+    logPbBackup = '부팅 메뉴 백업: {0}'
+    logPbRemoved = '부팅 메뉴에서 제거됨: {0}'
+    msgPbRemoved = '"{0}"을(를) 부팅 메뉴에서 제거했습니다. 해당 항목과 이를 위해서만 복사한 파일을 삭제했습니다.'
+    logPbAdded = '부팅 메뉴에 추가됨: {0} {1} ({2})'
+    logPbLegacy = '디스크의 {0} 부팅 메뉴를 텍스트(Legacy)로 설정했습니다. Windows가 시작되기 전에 표시됩니다'
+    logPbTools = 'DOS 도구 {0}개를 BIOS 부팅 메뉴의 도구에 추가했습니다(BIOS 전용): {1}'
+    logPbPlain = '{0} 부팅 메뉴: WinPE 항목 {1}개가 이 PC의 VHD 파일이 아닌 디스크 자체의 파티션을 가리킵니다'
+    logNoMemtest = '{0} 부팅 메뉴: Windows 이미지에 메모리 테스트가 없어 Windows 메모리 진단을 넣지 않았습니다'
+    logPbStart = '부팅 메뉴의 WinPE: {0} ({1} -> {2})'
+    stPbCopy = '파일 복사 중...'
+    stPbBcd = '부팅 메뉴 쓰는 중...'
+    stPbDone = '"{0}"을(를) 부팅 메뉴에 추가했습니다. 다음 시작 때 표시됩니다.'
+    pbRowInfo = '항목 {0}개  ·  {1}'
+    pbIsoInfo = '{0}  ·  항목 {1}개 선택  ·  {2}'
+    errPbWin = 'Windows 설치 ISO는 지원되지 않습니다. 하드 디스크에서 시작하면 설치 프로그램이 install.wim을 찾지 못합니다. WinPE ISO, 압축을 푼 폴더 또는 WinPE WIM을 선택하세요.'
+    errPbNoEnt = '이 원본에는 이 PC({0}, {1})가 시작할 수 있는 WIM 항목이 없습니다.'
+    errPbConflict = '다음 파일이 파티션 루트에 이미 있으며 WinBoot Studio가 넣은 것이 아니므로 덮어쓰지 않습니다:
+
+{0}
+
+다른 파티션을 선택하세요.'
+    logPbFiles = '복사할 파일 {0}개({1}), 다른 원본에서 이미 있는 파일 {2}개를 함께 사용'
+    fltPe = 'WinPE WIM / ISO'
     ubIcons = '표시할 바탕 화면 아이콘'
     ubIcoPc = '내 PC'
     ubIcoUser = '사용자 파일'
@@ -3076,7 +3722,11 @@ ARD-* : ARD- 뒤에 임의의 숫자 5개 (ARD-*** : 3개), PC마다 다릅니�
     rsWbs = '이 드라이브는 WinBoot Studio로 준비되었습니다.'
     rsOther = '이 드라이브는 WinBoot Studio로 준비되지 않았습니다.'
     btnRsStart = '되돌리기'
-    errRsFat32 = 'FAT32는 32GB 이하 드라이브에서만 사용할 수 있습니다. exFAT 또는 NTFS를 선택하세요.'
+    errRsFat32 = 'FAT32는 2TB 이하의 드라이브에서만 사용할 수 있습니다. exFAT 또는 NTFS를 선택하세요.'
+    askRsFat32 = 'FAT32에서는 파일 하나가 4GB를 넘을 수 없습니다. 더 큰 파일(ISO, 동영상, install.wim 등)에는 exFAT 또는 NTFS를 선택하세요.
+
+FAT32로 계속할까요?'
+    logRsFat32 = 'WinBoot Studio가 FAT32를 만들었습니다(Windows는 32GB를 넘는 FAT32를 포맷하지 않음): {0}'
     stRestore = '드라이브를 되돌리는 중...'
     stRsDone = '완료. 드라이브가 {0}(으)로 준비되었습니다'
     logRsStart = '되돌리기: {0} | 파일 시스템: {1} | 레이블: {2}'
@@ -3147,7 +3797,13 @@ ARD-* : ARD- 뒤에 임의의 숫자 5개 (ARD-*** : 3개), PC마다 다릅니�
    - AutoUnattend.xml 파일 만들기: 컴퓨터 이름(ARD-* = ARD- + 임의 숫자), 사용자 계정,
      언어와 지역, 디스크 0 파티션, 어두운 테마, 파일 확장명, 기본 제공 앱 제거 및 시작 메뉴 고정(목록에서 선택), 광고 및 제안 끄기, Wi-Fi
      네트워크, 첫 로그인 명령. 설정을 저장하고 다시 불러올 수 있습니다(암호는 저장되지
-     않음).'
+     않음).
+   - ISO 체크섬: 파일의 MD5, SHA-1, SHA-256 값. 공개된 값을 붙여넣어 비교할 수 있습니다.
+   - 용량 및 쓰기 테스트: USB 드라이브를 지우고 쓴 다음 다시 읽어 가짜 용량과 불량 영역을
+     찾습니다(빠른 테스트: 샘플, 전체 테스트: 모든 섹터). 그런 다음 다시 포맷합니다.
+   - 부팅 메뉴의 WinPE: WinPE WIM, ISO 또는 압축을 푼 ISO 폴더를 포맷 없이 이 PC 또는
+     Windows가 있는 다른 디스크(Windows To Go 드라이브, VHD)의 Windows 부팅 관리자에
+     추가합니다. 항목은 나중에 제거할 수 있습니다.'
 }
 $Lang['nl'] = @{
     langName = 'Nederlands'
@@ -3469,6 +4125,88 @@ ARD-* : ARD- gevolgd door 5 willekeurige cijfers (ARD-*** : 3 cijfers), op elke 
     rmFeedback = 'Feedback-hub'
     rmMedia = 'Mediaspeler, Films en tv'
     rmOld = 'Oude Windows 10-apps'
+    mnuHash = 'ISO-controlesom (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'Capaciteits- en schrijftest van een USB-station'
+    mnuPeBoot = 'WinPE toevoegen aan een opstartmenu'
+    hsTitle = 'Controlesom'
+    hsSub = 'MD5, SHA-1 en SHA-256 van een bestand, vergeleken met een gepubliceerde waarde'
+    hsFile = 'Bestand (ISO, WIM, ...)'
+    hsCompare = 'Gepubliceerde waarde (hier plakken)'
+    hsCalc = 'Berekenen'
+    hsMatch = 'Komt overeen ({0}).'
+    hsNoMatch = 'Komt met geen van de drie waarden overeen.'
+    hsDone = 'Klaar in {0} seconden.'
+    fltHash = 'Schijfkopieën'
+    tsTitle = 'Capaciteits- en schrijftest'
+    tsSub = 'Vindt stations met valse capaciteit en slechte plekken'
+    tsMode = 'Test'
+    tsQuick = 'Snel (steekproeven)'
+    tsFull = 'Volledig (hele station)'
+    tsNoteQuick = 'Minstens 512 plekken van 1 MB, verspreid over het hele station, worden geschreven en teruggelezen. Dit vindt de meeste stations die meer ruimte tonen dan ze hebben en duurt een paar minuten; de volledige test vindt ze allemaal.'
+    tsNoteFull = 'Elke sector wordt geschreven en teruggelezen. Dit vindt ook slechte plekken, maar duurt lang: ongeveer twee keer de tijd om het station één keer te vullen.'
+    btnTsStart = 'Test starten'
+    logTsStart = 'Capaciteits- en schrijftest: {0} ({1})'
+    stTsClean = 'Station wordt gewist...'
+    stTsWrite = 'Schrijven'
+    stTsRead = 'Teruglezen'
+    logTsInfo = 'Grootte van het station {0}; {1} blokken, {2} in totaal'
+    logTsIoErr = 'Schrijffout op {0}: {1}'
+    logTsBad = '{0} blokken kwamen niet terug zoals ze geschreven waren. Bruikbare ruimte: {1}'
+    stTsBad = 'Het station toont {0}, maar slechts ongeveer {1} werkt. Er is een partitie van die grootte gemaakt; sla er niet meer op.'
+    stTsDead = 'Het station toont {0}, maar heeft de geschreven gegevens niet bewaard. Gebruik het niet.'
+    stTsOk = 'Test geslaagd: alle {0} zijn geschreven en teruggelezen. Het station is opnieuw geformatteerd.'
+    stTsOkQuick = 'Snelle test geslaagd: het station bewaart gegevens over de hele grootte ({0}). Het station is opnieuw geformatteerd.'
+    logTsCancel = 'De test is gestopt. Het station heeft nu geen partitie; gebruik "Een USB-schijf terugzetten naar een normale schijf".'
+    pbTitle = 'WinPE in het opstartmenu'
+    pbSub = 'Voegt WinPE toe aan het opstartmenu van deze pc of een Windows To Go-schijf'
+    pbTarget = 'Opstartmenu'
+    pbThisPc = 'Deze pc  ·  Windows Boot Manager ({0})'
+    errPbStore = 'Op deze schijf is geen opstartmenu (BCD) gevonden.'
+    errPbNoEntD = 'Deze bron heeft geen WIM-item dat deze schijf ({0}, {1}) kan starten.'
+    errPbArchD = 'Deze WIM is {0}; het opstartmenu van deze schijf ({2}) start alleen {1}.'
+    pbList = 'WinPE-items toegevoegd met WinBoot Studio'
+    pbNone = 'Nog geen items.'
+    pbWim = 'WinPE-bron: WIM, ISO of uitgepakte ISO-map'
+    pbSrcHint = 'Bladeren: een WinPE-WIM- of ISO-bestand. Mapsymbool: een uitgepakte ISO-map, voor WinPE''s die eigen mappen naast de WIM''s gebruiken (zoals \SSTR van Sergei Strelec).'
+    pbName = 'Naam in het opstartmenu'
+    pbPart = 'Kopiëren naar'
+    pbTimeout = 'Wachttijd (s)'
+    pbAdd = 'Toevoegen'
+    pbFree = '{0} vrij'
+    pbNoPart = 'Geen geschikte partitie'
+    pbNote = 'WIM-bestanden gaan naar \WinBoot; een ISO met andere mappen (zoals \SSTR) wordt op dezelfde paden naar de hoofdmap van de partitie gekopieerd. Verwijder of verplaats deze bestanden niet; gebruik dit venster om ze te verwijderen. De BCD wordt vóór elke wijziging opgeslagen in ProgramData\WinBoot Studio.'
+    pbLocked = 'Versleuteld met BitLocker, niet vermeld: {0}. Boot Manager kan geen bestanden van deze partities lezen.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  opstartkopie {3}'
+    errPbWim = 'Dit is geen WIM-bestand.'
+    errPbBoot = 'Deze WIM heeft geen opstartkopie (zoals install.wim). Alleen WinPE-WIM''s, zoals boot.wim of de WIM''s van Sergei Strelec, kunnen vanuit het opstartmenu starten.'
+    errPbArch = 'Deze WIM is {0}; deze pc ({2}) start alleen {1}.'
+    errPbSpace = 'Niet genoeg vrije ruimte op {0} voor de WIM ({1}).'
+    errPbSdi = 'boot.sdi is niet gevonden in de Windows-map.'
+    errPbBcd = 'bcdedit mislukt: {0}'
+    askPbRemove = '"{0}" uit het opstartmenu verwijderen? De bestanden die ervoor zijn gekopieerd, worden ook verwijderd.'
+    logPbBackup = 'Opstartmenu opgeslagen: {0}'
+    logPbRemoved = 'Uit het opstartmenu verwijderd: {0}'
+    msgPbRemoved = '"{0}" is uit het opstartmenu verwijderd. De items en de alleen hiervoor gekopieerde bestanden zijn verwijderd.'
+    logPbAdded = 'Aan het opstartmenu toegevoegd: {0} {1} ({2})'
+    logPbLegacy = '{0}-opstartmenu van de schijf ingesteld op tekst (Legacy): het verschijnt voordat Windows start'
+    logPbTools = '{0} DOS-hulpmiddelen toegevoegd aan Hulpmiddelen van het BIOS-opstartmenu (alleen BIOS): {1}'
+    logPbPlain = '{0}-opstartmenu: {1} WinPE-items verwijzen naar de partitie op de schijf zelf, niet naar het VHD-bestand op deze pc'
+    logNoMemtest = '{0}-opstartmenu: Windows Geheugendiagnose weggelaten, de Windows-image bevat er geen geheugentest voor'
+    logPbStart = 'WinPE in het opstartmenu: {0} ({1} -> {2})'
+    stPbCopy = 'Bestanden worden gekopieerd...'
+    stPbBcd = 'Opstartmenu wordt geschreven...'
+    stPbDone = '"{0}" is aan het opstartmenu toegevoegd. Het verschijnt bij de volgende start.'
+    pbRowInfo = '{0} items  ·  {1}'
+    pbIsoInfo = '{0}  ·  {1} items gekozen  ·  {2}'
+    errPbWin = 'Windows Setup-ISO''s worden niet ondersteund: gestart vanaf de harde schijf vindt Setup install.wim niet. Kies een WinPE-ISO, de uitgepakte map ervan of een WinPE-WIM.'
+    errPbNoEnt = 'Deze bron heeft geen WIM-item dat deze pc ({0}, {1}) kan starten.'
+    errPbConflict = 'Deze bestanden staan al in de hoofdmap van de partitie en zijn daar niet door WinBoot Studio neergezet, dus ze worden niet overschreven:
+
+{0}
+
+Kies een andere partitie.'
+    logPbFiles = '{0} bestanden te kopiëren ({1}); {2} bestanden die er al waren van een andere bron worden gebruikt'
+    fltPe = 'WinPE-WIM / ISO'
     ubIcons = 'Bureaubladpictogrammen weergeven'
     ubIcoPc = 'Deze pc'
     ubIcoUser = 'Gebruikersmap'
@@ -3517,7 +4255,11 @@ Wilt u doorgaan?'
     rsWbs = 'Deze schijf is voorbereid met WinBoot Studio.'
     rsOther = 'Deze schijf is niet voorbereid met WinBoot Studio.'
     btnRsStart = 'Terugzetten'
-    errRsFat32 = 'FAT32 kan alleen worden gebruikt op schijven tot 32 GB. Kies exFAT of NTFS.'
+    errRsFat32 = 'FAT32 kan alleen worden gebruikt op stations tot 2 TB. Kies exFAT of NTFS.'
+    askRsFat32 = 'Op FAT32 kan één bestand niet groter zijn dan 4 GB. Kies voor grotere bestanden (ISO''s, video''s, install.wim, ...) exFAT of NTFS.
+
+Doorgaan met FAT32?'
+    logRsFat32 = 'FAT32 gemaakt door WinBoot Studio (Windows formatteert geen FAT32 boven 32 GB): {0}'
     stRestore = 'Schijf terugzetten...'
     stRsDone = 'Klaar. De schijf is gereed als {0}'
     logRsStart = 'Terugzetten: {0} | Bestandssysteem: {1} | Naam: {2}'
@@ -3590,7 +4332,15 @@ Wilt u doorgaan?'
      gebruikersaccounts, taal en regio, partitionering van schijf 0, donker thema,
      bestandsextensies, meegeleverde apps verwijderen en Start-pins (te kiezen uit een lijst), geen advertenties en suggesties, Wi-Fi-netwerk en opdrachten voor
      de eerste aanmelding. De instellingen kunnen worden opgeslagen en weer geladen
-     (wachtwoorden worden niet opgeslagen).'
+     (wachtwoorden worden niet opgeslagen).
+   - ISO-controlesom: MD5, SHA-1 en SHA-256 van een bestand; een gepubliceerde waarde kan
+     worden geplakt om te vergelijken.
+   - Capaciteits- en schrijftest: wist een USB-station, beschrijft het en leest het terug om
+     valse capaciteit en slechte plekken te vinden (snel: steekproeven, volledig: elke sector),
+     en formatteert het daarna opnieuw.
+   - WinPE in het opstartmenu: voegt een WinPE-WIM, -ISO of uitgepakte ISO-map zonder
+     formatteren toe aan Windows Boot Manager van deze pc of van een andere schijf met Windows
+     (Windows To Go-station, VHD); de items kunnen weer worden verwijderd.'
 }
 $Lang['ru'] = @{
     langName = 'Русский'
@@ -3912,6 +4662,88 @@ ARD-* : ARD- и 5 случайных цифр (ARD-*** : 3 цифры), на к�
     rmFeedback = 'Центр отзывов'
     rmMedia = 'Медиаплеер, Кино и ТВ'
     rmOld = 'Приложения Windows 10'
+    mnuHash = 'Контрольная сумма ISO (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'Проверка ёмкости и записи USB-накопителя'
+    mnuPeBoot = 'Добавить WinPE в меню загрузки'
+    hsTitle = 'Контрольная сумма'
+    hsSub = 'MD5, SHA-1 и SHA-256 файла и сравнение с опубликованным значением'
+    hsFile = 'Файл (ISO, WIM и т. д.)'
+    hsCompare = 'Опубликованное значение (вставьте сюда)'
+    hsCalc = 'Вычислить'
+    hsMatch = 'Совпадает ({0}).'
+    hsNoMatch = 'Не совпадает ни с одним из трёх значений.'
+    hsDone = 'Готово за {0} с.'
+    fltHash = 'Образы дисков'
+    tsTitle = 'Проверка ёмкости и записи'
+    tsSub = 'Находит поддельные накопители и повреждённые области'
+    tsMode = 'Проверка'
+    tsQuick = 'Быстрая (выборочно)'
+    tsFull = 'Полная (весь накопитель)'
+    tsNoteQuick = 'Записываются и считываются не менее 512 участков по 1 МБ, распределённых по всему накопителю. Находит большинство накопителей с завышенной ёмкостью и занимает несколько минут; полная проверка находит все.'
+    tsNoteFull = 'Записывается и считывается каждый сектор. Находит и повреждённые области, но занимает много времени: примерно вдвое больше, чем одно заполнение накопителя.'
+    btnTsStart = 'Проверить'
+    logTsStart = 'Проверка ёмкости и записи: {0} ({1})'
+    stTsClean = 'Очистка накопителя...'
+    stTsWrite = 'Запись'
+    stTsRead = 'Считывание'
+    logTsInfo = 'Размер накопителя {0}; блоков {1}, всего {2}'
+    logTsIoErr = 'Ошибка записи на {0}: {1}'
+    logTsBad = 'Блоков, считанных не так, как записаны: {0}. Рабочая ёмкость: {1}'
+    stTsBad = 'Накопитель показывает {0}, но работает только около {1}. Создан раздел такого размера; не храните на нём больше.'
+    stTsDead = 'Накопитель показывает {0}, но не сохранил записанные данные. Не используйте его.'
+    stTsOk = 'Проверка пройдена: все {0} записаны и считаны. Накопитель снова отформатирован.'
+    stTsOkQuick = 'Быстрая проверка пройдена: накопитель хранит данные по всему объёму ({0}). Накопитель снова отформатирован.'
+    logTsCancel = 'Проверка остановлена. Сейчас на накопителе нет разделов; используйте «Вернуть USB-накопитель в обычное состояние».'
+    pbTitle = 'WinPE в меню загрузки'
+    pbSub = 'WinPE добавляется в меню загрузки ПК или диска Windows To Go; без форматирования'
+    pbTarget = 'Меню загрузки'
+    pbThisPc = 'Этот ПК  ·  Диспетчер загрузки Windows ({0})'
+    errPbStore = 'На этом диске не найдено меню загрузки (BCD).'
+    errPbNoEntD = 'В этом источнике нет записи WIM, которую может запустить этот диск ({0}, {1}).'
+    errPbArchD = 'Этот WIM — {0}; меню загрузки этого диска ({2}) запускает только {1}.'
+    pbList = 'Записи WinPE, добавленные WinBoot Studio'
+    pbNone = 'Записей пока нет.'
+    pbWim = 'Источник WinPE: WIM, ISO или распакованная папка ISO'
+    pbSrcHint = 'Обзор: файл WIM или ISO WinPE. Значок папки: распакованная папка ISO, для WinPE, использующих свои папки рядом с WIM (как \SSTR у Sergei Strelec).'
+    pbName = 'Название в меню загрузки'
+    pbPart = 'Куда копировать'
+    pbTimeout = 'Ожидание (с)'
+    pbAdd = 'Добавить'
+    pbFree = 'свободно {0}'
+    pbNoPart = 'Нет подходящего раздела'
+    pbNote = 'Файлы WIM копируются в \WinBoot, а ISO с другими папками (например, \SSTR) — в корень раздела по тем же путям. Не удаляйте и не перемещайте эти файлы; для удаления используйте это окно. Перед каждым изменением BCD сохраняется в ProgramData\WinBoot Studio.'
+    pbLocked = 'Зашифрованы BitLocker, не показаны: {0}. Диспетчер загрузки не может читать файлы с этих разделов.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  загрузочный образ {3}'
+    errPbWim = 'Это не файл WIM.'
+    errPbBoot = 'В этом WIM нет загрузочного образа (как в install.wim). Из меню загрузки можно запускать только WIM WinPE, например boot.wim или WIM Sergei Strelec.'
+    errPbArch = 'Этот WIM — {0}; этот ПК ({2}) запускает только {1}.'
+    errPbSpace = 'На {0} недостаточно места для WIM ({1}).'
+    errPbSdi = 'boot.sdi не найден в папке Windows.'
+    errPbBcd = 'Ошибка bcdedit: {0}'
+    askPbRemove = 'Удалить «{0}» из меню загрузки? Скопированные для него файлы тоже будут удалены.'
+    logPbBackup = 'Резервная копия меню загрузки: {0}'
+    logPbRemoved = 'Удалено из меню загрузки: {0}'
+    msgPbRemoved = '«{0}» удалено из меню загрузки. Его записи и файлы, скопированные только для него, удалены.'
+    logPbAdded = 'Добавлено в меню загрузки: {0} {1} ({2})'
+    logPbLegacy = 'Меню загрузки {0} диска переведено в текстовый режим (Legacy): оно показывается до запуска Windows'
+    logPbTools = 'Инструменты DOS ({0}) добавлены в раздел Tools меню загрузки BIOS (только BIOS): {1}'
+    logPbPlain = 'Меню загрузки {0}: записи WinPE ({1}) указывают на раздел самого диска, а не на VHD-файл этого ПК'
+    logNoMemtest = 'Меню загрузки {0}: средство проверки памяти Windows не добавлено, в образе Windows нет теста памяти'
+    logPbStart = 'WinPE в меню загрузки: {0} ({1} -> {2})'
+    stPbCopy = 'Копирование файлов...'
+    stPbBcd = 'Запись меню загрузки...'
+    stPbDone = '«{0}» добавлено в меню загрузки. Оно появится при следующем запуске.'
+    pbRowInfo = 'записей: {0}  ·  {1}'
+    pbIsoInfo = '{0}  ·  выбрано записей: {1}  ·  {2}'
+    errPbWin = 'ISO установки Windows не поддерживаются: при запуске с жёсткого диска программа установки не находит install.wim. Выберите ISO WinPE, его распакованную папку или WIM WinPE.'
+    errPbNoEnt = 'В этом источнике нет записи WIM, которую может запустить этот ПК ({0}, {1}).'
+    errPbConflict = 'Эти файлы уже есть в корне раздела и не были помещены туда WinBoot Studio, поэтому они не перезаписываются:
+
+{0}
+
+Выберите другой раздел.'
+    logPbFiles = 'Файлов для копирования: {0} ({1}); используется уже имеющихся файлов другого источника: {2}'
+    fltPe = 'WIM / ISO WinPE'
     ubIcons = 'Значки на рабочем столе'
     ubIcoPc = 'Этот компьютер'
     ubIcoUser = 'Личные файлы'
@@ -3960,7 +4792,11 @@ ARD-* : ARD- и 5 случайных цифр (ARD-*** : 3 цифры), на к�
     rsWbs = 'Этот накопитель подготовлен в WinBoot Studio.'
     rsOther = 'Этот накопитель не подготовлен в WinBoot Studio.'
     btnRsStart = 'Восстановить'
-    errRsFat32 = 'FAT32 можно использовать только на накопителях до 32 ГБ. Выберите exFAT или NTFS.'
+    errRsFat32 = 'FAT32 можно использовать только на дисках до 2 ТБ. Выберите exFAT или NTFS.'
+    askRsFat32 = 'В FAT32 один файл не может быть больше 4 ГБ. Для файлов большего размера (ISO, видео, install.wim и т. д.) выберите exFAT или NTFS.
+
+Продолжить с FAT32?'
+    logRsFat32 = 'FAT32 создана WinBoot Studio (Windows не форматирует в FAT32 разделы больше 32 ГБ): {0}'
     stRestore = 'Восстановление накопителя...'
     stRsDone = 'Готово. Накопитель готов как {0}'
     logRsStart = 'Восстановление: {0} | Файловая система: {1} | Метка: {2}'
@@ -4032,7 +4868,15 @@ ARD-* : ARD- и 5 случайных цифр (ARD-*** : 3 цифры), на к�
    - Создать файл AutoUnattend.xml: имя компьютера (ARD-* = ARD- + случайные цифры),
      учётные записи, язык и регион, разметка диска 0, тёмная тема, расширения файлов,
      удаление встроенных приложений и закрепление в «Пуске» (выбор из списка), отключение рекламы и советов, сеть Wi-Fi и команды при первом входе. Настройки
-     можно сохранить и загрузить снова (пароли не сохраняются).'
+     можно сохранить и загрузить снова (пароли не сохраняются).
+   - Контрольная сумма ISO: MD5, SHA-1 и SHA-256 файла; для сравнения можно вставить
+     опубликованное значение.
+   - Проверка ёмкости и записи: очищает USB-накопитель, записывает и считывает его, чтобы
+     найти завышенную ёмкость и повреждённые области (быстрая: выборочно, полная: каждый
+     сектор), затем снова форматирует.
+   - WinPE в меню загрузки: добавляет WIM, ISO или распакованную папку ISO WinPE без
+     форматирования в диспетчер загрузки Windows этого ПК или другого диска с Windows (диск
+     Windows To Go, VHD); записи можно удалить.'
 }
 $Lang['tr'] = @{
     langName = 'Türkçe'
@@ -4354,6 +5198,88 @@ ARD-* : ARD- ardından 5 rastgele rakam (ARD-*** : 3 rakam), her bilgisayarda fa
     rmFeedback = 'Geri Bildirim Merkezi'
     rmMedia = 'Medya Oynatıcı, Filmler ve TV'
     rmOld = 'Eski Windows 10 uygulamaları'
+    mnuHash = 'ISO sağlama toplamı (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'USB sürücü kapasite ve yazma testi'
+    mnuPeBoot = 'Önyükleme menüsüne WinPE ekle'
+    hsTitle = 'Sağlama toplamı'
+    hsSub = 'Bir dosyanın MD5, SHA-1 ve SHA-256 değeri ve yayınlanan değerle karşılaştırma'
+    hsFile = 'Dosya (ISO, WIM vb.)'
+    hsCompare = 'Yayınlanan değer (buraya yapıştırın)'
+    hsCalc = 'Hesapla'
+    hsMatch = 'Eşleşiyor ({0}).'
+    hsNoMatch = 'Üç değerden hiçbiriyle eşleşmiyor.'
+    hsDone = '{0} saniyede tamamlandı.'
+    fltHash = 'Disk imajları'
+    tsTitle = 'Kapasite ve yazma testi'
+    tsSub = 'Olduğundan büyük görünen sürücüleri ve yazılamayan alanları bulur'
+    tsMode = 'Test'
+    tsQuick = 'Hızlı (örnekleme)'
+    tsFull = 'Tam (tüm sürücü)'
+    tsNoteQuick = 'Sürücünün tamamına yayılmış en az 512 adet 1 MB''lık alan yazılıp geri okunur. Olduğundan büyük görünen sürücülerin çoğunu bulur ve birkaç dakika sürer; tam test hepsini bulur.'
+    tsNoteFull = 'Her sektör yazılıp geri okunur. Bozuk alanları da bulur ama uzun sürer: sürücüyü bir kez doldurma süresinin yaklaşık iki katı.'
+    btnTsStart = 'Testi başlat'
+    logTsStart = 'Kapasite ve yazma testi: {0} ({1})'
+    stTsClean = 'Sürücü siliniyor...'
+    stTsWrite = 'Yazılıyor'
+    stTsRead = 'Geri okunuyor'
+    logTsInfo = 'Sürücü boyutu {0}; {1} blok, toplam {2}'
+    logTsIoErr = '{0} konumunda yazma hatası: {1}'
+    logTsBad = '{0} blok yazıldığı gibi geri okunamadı. Çalışan alan: {1}'
+    stTsBad = 'Sürücü {0} görünüyor ama yalnızca yaklaşık {1} çalışıyor. Bu boyutta bir bölüm oluşturuldu; üzerine daha fazlasını kaydetmeyin.'
+    stTsDead = 'Sürücü {0} görünüyor ama yazılan veriyi tutmadı. Kullanmayın.'
+    stTsOk = 'Test başarılı: {0} alanın tamamı yazılıp geri okundu. Sürücü yeniden biçimlendirildi.'
+    stTsOkQuick = 'Hızlı test başarılı: sürücü tüm boyutu ({0}) boyunca veriyi tutuyor. Sürücü yeniden biçimlendirildi.'
+    logTsCancel = 'Test durduruldu. Sürücüde şu an bölüm yok; "USB sürücüyü normale döndür" ile düzeltebilirsiniz.'
+    pbTitle = 'Önyükleme menüsünde WinPE'
+    pbSub = 'WinPE, bu bilgisayarın ya da bir Windows To Go diskinin önyükleme menüsüne eklenir'
+    pbTarget = 'Önyükleme menüsü'
+    pbThisPc = 'Bu bilgisayar  ·  Windows Önyükleme Yöneticisi ({0})'
+    errPbStore = 'Bu diskte önyükleme menüsü (BCD) bulunamadı.'
+    errPbNoEntD = 'Bu kaynakta bu diskin ({0}, {1}) açabileceği bir WIM girdisi yok.'
+    errPbArchD = 'Bu WIM {0}; bu diskin önyükleme menüsü ({2}) yalnızca {1} açabilir.'
+    pbList = 'WinBoot Studio ile eklenen WinPE girdileri'
+    pbNone = 'Henüz girdi yok.'
+    pbWim = 'WinPE kaynağı: WIM, ISO ya da açılmış ISO klasörü'
+    pbSrcHint = 'Gözat: WinPE WIM ya da ISO dosyası. Klasör simgesi: açılmış bir ISO klasörü; WIM''lerin yanındaki kendi klasörlerini kullanan WinPE''ler için (Sergei Strelec''in \SSTR klasörü gibi).'
+    pbName = 'Önyükleme menüsündeki ad'
+    pbPart = 'Kopyalanacağı bölüm'
+    pbTimeout = 'Bekleme (sn)'
+    pbAdd = 'Ekle'
+    pbFree = '{0} boş'
+    pbNoPart = 'Uygun bölüm yok'
+    pbNote = 'WIM dosyaları \WinBoot klasörüne; başka klasörleri de olan bir ISO (\SSTR gibi) ise bölümün köküne ISO''daki yerleriyle kopyalanır. Bu dosyaları silmeyin ya da taşımayın; kaldırmak için bu pencereyi kullanın. BCD her değişiklikten önce ProgramData\WinBoot Studio klasörüne yedeklenir.'
+    pbLocked = 'BitLocker ile şifreli, listelenmedi: {0}. Önyükleme yöneticisi bu bölümlerden dosya okuyamaz.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  önyükleme imajı {3}'
+    errPbWim = 'Bu bir WIM dosyası değil.'
+    errPbBoot = 'Bu WIM''de önyükleme imajı yok (install.wim gibi). Önyükleme menüsünden yalnızca boot.wim ya da Sergei Strelec WIM''leri gibi WinPE WIM''leri açılabilir.'
+    errPbArch = 'Bu WIM {0}; bu bilgisayar ({2}) yalnızca {1} açabilir.'
+    errPbSpace = '{0} bölümünde WIM için ({1}) yeterli boş alan yok.'
+    errPbSdi = 'Windows klasöründe boot.sdi bulunamadı.'
+    errPbBcd = 'bcdedit başarısız oldu: {0}'
+    askPbRemove = '"{0}" önyükleme menüsünden kaldırılsın mı? Onun için kopyalanan dosyalar da silinir.'
+    logPbBackup = 'Önyükleme menüsü yedeklendi: {0}'
+    logPbRemoved = 'Önyükleme menüsünden kaldırıldı: {0}'
+    msgPbRemoved = '"{0}" önyükleme menüsünden kaldırıldı. Girdileri ve yalnızca onun için kopyalanan dosyalar silindi.'
+    logPbAdded = 'Önyükleme menüsüne eklendi: {0} {1} ({2})'
+    logPbLegacy = 'Diskin {0} önyükleme menüsü metin (Legacy) olarak ayarlandı: Windows açılmadan önce gösterilir'
+    logPbTools = '{0} DOS aracı BIOS önyükleme menüsünün Araçlar bölümüne eklendi (yalnızca BIOS): {1}'
+    logPbPlain = '{0} önyükleme menüsü: {1} WinPE girdisi bu bilgisayardaki VHD dosyasını değil, diskin kendi bölümünü gösteriyor'
+    logNoMemtest = '{0} önyükleme menüsü: Windows Bellek Tanılama eklenmedi, Windows imajında bunun için bellek testi yok'
+    logPbStart = 'Önyükleme menüsünde WinPE: {0} ({1} -> {2})'
+    stPbCopy = 'Dosyalar kopyalanıyor...'
+    stPbBcd = 'Önyükleme menüsü yazılıyor...'
+    stPbDone = '"{0}" önyükleme menüsüne eklendi. Bir sonraki açılışta görünür.'
+    pbRowInfo = '{0} girdi  ·  {1}'
+    pbIsoInfo = '{0}  ·  {1} girdi seçildi  ·  {2}'
+    errPbWin = 'Windows Kurulum ISO''ları desteklenmez: sabit diskten açılınca kurulum install.wim dosyasını bulamaz. Bir WinPE ISO''su, açılmış klasörü ya da bir WinPE WIM''i seçin.'
+    errPbNoEnt = 'Bu kaynakta bu bilgisayarın ({0}, {1}) açabileceği bir WIM girdisi yok.'
+    errPbConflict = 'Bu dosyalar bölümün kökünde zaten var ve WinBoot Studio tarafından konmamış, bu yüzden üzerlerine yazılmaz:
+
+{0}
+
+Başka bir bölüm seçin.'
+    logPbFiles = '{0} dosya kopyalanacak ({1}); başka bir kaynaktan zaten bulunan {2} dosya ortak kullanılıyor'
+    fltPe = 'WinPE WIM / ISO'
     ubIcons = 'Masaüstünde gösterilecek simgeler'
     ubIcoPc = 'Bu bilgisayar'
     ubIcoUser = 'Kullanıcı dosyaları'
@@ -4402,7 +5328,11 @@ Devam etmek istiyor musunuz?'
     rsWbs = 'Bu sürücü WinBoot Studio ile hazırlanmış.'
     rsOther = 'Bu sürücü WinBoot Studio ile hazırlanmamış.'
     btnRsStart = 'Döndür'
-    errRsFat32 = 'FAT32 yalnızca 32 GB''a kadar olan sürücülerde kullanılabilir. exFAT veya NTFS seçin.'
+    errRsFat32 = 'FAT32 yalnızca 2 TB''a kadar olan sürücülerde kullanılabilir. exFAT veya NTFS seçin.'
+    askRsFat32 = 'FAT32''de tek bir dosya 4 GB''tan büyük olamaz. Daha büyük dosyalar için (ISO, video, install.wim vb.) exFAT veya NTFS seçin.
+
+FAT32 ile devam edilsin mi?'
+    logRsFat32 = 'FAT32 WinBoot Studio tarafından oluşturuldu (Windows 32 GB üstünde FAT32 biçimlendirmez): {0}'
     stRestore = 'Sürücü normale döndürülüyor...'
     stRsDone = 'Bitti. Sürücü {0} olarak hazır'
     logRsStart = 'Normale döndür: {0} | Dosya sistemi: {1} | Etiket: {2}'
@@ -4475,7 +5405,14 @@ Devam etmek istiyor musunuz?'
    - AutoUnattend.xml oluştur: bilgisayar adı (ARD-* = ARD- + rastgele rakamlar),
      kullanıcı hesapları, dil ve bölge, disk 0 bölümlendirmesi, koyu tema, dosya
      uzantıları, hazır gelen uygulamaları kaldırma ve Başlat sabitleri (listeden seçilir), reklamları ve önerileri kapatma, Wi-Fi ağı ve ilk oturum açılışı
-     komutları. Ayarlar kaydedilip yeniden yüklenebilir (parolalar kaydedilmez).'
+     komutları. Ayarlar kaydedilip yeniden yüklenebilir (parolalar kaydedilmez).
+   - ISO sağlama toplamı: bir dosyanın MD5, SHA-1 ve SHA-256 değeri; karşılaştırmak için
+     yayınlanan değer yapıştırılabilir.
+   - Kapasite ve yazma testi: USB sürücüyü siler, yazıp geri okuyarak sahte kapasiteyi ve
+     bozuk alanları bulur (hızlı: örnekleme, tam: her sektör), sonra yeniden biçimlendirir.
+   - Önyükleme menüsünde WinPE: bir WinPE WIM''ini, ISO''sunu ya da açılmış ISO klasörünü
+     biçimlendirmeden bu bilgisayarın ya da Windows olan başka bir diskin (Windows To Go sürücüsü,
+     VHD) Windows Önyükleme Yöneticisi''ne ekler; girdiler kaldırılabilir.'
 }
 $Lang['uk'] = @{
     langName = 'Українська'
@@ -4797,6 +5734,88 @@ ARD-* : ARD- і 5 випадкових цифр (ARD-*** : 3 цифри), на �
     rmFeedback = 'Центр відгуків'
     rmMedia = 'Медіапрогравач, Фільми й ТБ'
     rmOld = 'Старі програми Windows 10'
+    mnuHash = 'Контрольна сума ISO (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'Перевірка ємності та запису USB-накопичувача'
+    mnuPeBoot = 'Додати WinPE до меню завантаження'
+    hsTitle = 'Контрольна сума'
+    hsSub = 'MD5, SHA-1 і SHA-256 файлу та порівняння з опублікованим значенням'
+    hsFile = 'Файл (ISO, WIM тощо)'
+    hsCompare = 'Опубліковане значення (вставте сюди)'
+    hsCalc = 'Обчислити'
+    hsMatch = 'Збігається ({0}).'
+    hsNoMatch = 'Не збігається з жодним із трьох значень.'
+    hsDone = 'Готово за {0} с.'
+    fltHash = 'Образи дисків'
+    tsTitle = 'Перевірка ємності та запису'
+    tsSub = 'Знаходить підроблені накопичувачі й пошкоджені ділянки'
+    tsMode = 'Перевірка'
+    tsQuick = 'Швидка (вибірково)'
+    tsFull = 'Повна (весь накопичувач)'
+    tsNoteQuick = 'Записуються й зчитуються щонайменше 512 ділянок по 1 МБ, розподілених по всьому накопичувачу. Знаходить більшість накопичувачів із завищеною ємністю й триває кілька хвилин; повна перевірка знаходить усі.'
+    tsNoteFull = 'Записується й зчитується кожен сектор. Знаходить і пошкоджені ділянки, але триває довго: приблизно вдвічі довше, ніж одне заповнення накопичувача.'
+    btnTsStart = 'Перевірити'
+    logTsStart = 'Перевірка ємності та запису: {0} ({1})'
+    stTsClean = 'Очищення накопичувача...'
+    stTsWrite = 'Запис'
+    stTsRead = 'Зчитування'
+    logTsInfo = 'Розмір накопичувача {0}; блоків {1}, усього {2}'
+    logTsIoErr = 'Помилка запису на {0}: {1}'
+    logTsBad = 'Блоків, зчитаних не так, як записано: {0}. Робоча ємність: {1}'
+    stTsBad = 'Накопичувач показує {0}, але працює лише близько {1}. Створено розділ такого розміру; не зберігайте на ньому більше.'
+    stTsDead = 'Накопичувач показує {0}, але не зберіг записані дані. Не використовуйте його.'
+    stTsOk = 'Перевірку пройдено: усі {0} записано й зчитано. Накопичувач знову відформатовано.'
+    stTsOkQuick = 'Швидку перевірку пройдено: накопичувач зберігає дані на всьому обсязі ({0}). Накопичувач знову відформатовано.'
+    logTsCancel = 'Перевірку зупинено. Зараз на накопичувачі немає розділів; скористайтеся «Повернути USB-накопичувач у звичайний стан».'
+    pbTitle = 'WinPE у меню завантаження'
+    pbSub = 'WinPE додається до меню завантаження ПК або диска Windows To Go; без форматування'
+    pbTarget = 'Меню завантаження'
+    pbThisPc = 'Цей ПК  ·  Диспетчер завантаження Windows ({0})'
+    errPbStore = 'На цьому диску не знайдено меню завантаження (BCD).'
+    errPbNoEntD = 'У цьому джерелі немає запису WIM, який може запустити цей диск ({0}, {1}).'
+    errPbArchD = 'Цей WIM — {0}; меню завантаження цього диска ({2}) запускає лише {1}.'
+    pbList = 'Записи WinPE, додані WinBoot Studio'
+    pbNone = 'Записів поки немає.'
+    pbWim = 'Джерело WinPE: WIM, ISO або розпакована папка ISO'
+    pbSrcHint = 'Огляд: файл WIM або ISO WinPE. Значок папки: розпакована папка ISO, для WinPE, що використовують власні папки поруч із WIM (як \SSTR у Sergei Strelec).'
+    pbName = 'Назва в меню завантаження'
+    pbPart = 'Куди копіювати'
+    pbTimeout = 'Очікування (с)'
+    pbAdd = 'Додати'
+    pbFree = 'вільно {0}'
+    pbNoPart = 'Немає відповідного розділу'
+    pbNote = 'Файли WIM копіюються до \WinBoot, а ISO з іншими папками (наприклад, \SSTR) — до кореня розділу тими самими шляхами. Не видаляйте й не переміщуйте ці файли; для видалення використовуйте це вікно. Перед кожною зміною BCD зберігається в ProgramData\WinBoot Studio.'
+    pbLocked = 'Зашифровані BitLocker, не показані: {0}. Диспетчер завантаження не може читати файли з цих розділів.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  завантажувальний образ {3}'
+    errPbWim = 'Це не файл WIM.'
+    errPbBoot = 'У цьому WIM немає завантажувального образу (як в install.wim). З меню завантаження можна запускати лише WIM WinPE, наприклад boot.wim або WIM Sergei Strelec.'
+    errPbArch = 'Цей WIM — {0}; цей ПК ({2}) запускає лише {1}.'
+    errPbSpace = 'На {0} недостатньо місця для WIM ({1}).'
+    errPbSdi = 'boot.sdi не знайдено в папці Windows.'
+    errPbBcd = 'Помилка bcdedit: {0}'
+    askPbRemove = 'Видалити «{0}» з меню завантаження? Скопійовані для нього файли теж буде видалено.'
+    logPbBackup = 'Резервна копія меню завантаження: {0}'
+    logPbRemoved = 'Видалено з меню завантаження: {0}'
+    msgPbRemoved = '«{0}» видалено з меню завантаження. Його записи та файли, скопійовані лише для нього, видалено.'
+    logPbAdded = 'Додано до меню завантаження: {0} {1} ({2})'
+    logPbLegacy = 'Меню завантаження {0} диска переведено в текстовий режим (Legacy): воно показується до запуску Windows'
+    logPbTools = 'Інструменти DOS ({0}) додано до розділу Tools меню завантаження BIOS (лише BIOS): {1}'
+    logPbPlain = 'Меню завантаження {0}: записи WinPE ({1}) вказують на розділ самого диска, а не на VHD-файл цього ПК'
+    logNoMemtest = 'Меню завантаження {0}: засіб перевірки пам''яті Windows не додано, в образі Windows немає тесту пам''яті'
+    logPbStart = 'WinPE у меню завантаження: {0} ({1} -> {2})'
+    stPbCopy = 'Копіювання файлів...'
+    stPbBcd = 'Запис меню завантаження...'
+    stPbDone = '«{0}» додано до меню завантаження. Воно з''явиться під час наступного запуску.'
+    pbRowInfo = 'записів: {0}  ·  {1}'
+    pbIsoInfo = '{0}  ·  вибрано записів: {1}  ·  {2}'
+    errPbWin = 'ISO встановлення Windows не підтримуються: під час запуску з жорсткого диска програма встановлення не знаходить install.wim. Виберіть ISO WinPE, його розпаковану папку або WIM WinPE.'
+    errPbNoEnt = 'У цьому джерелі немає запису WIM, який може запустити цей ПК ({0}, {1}).'
+    errPbConflict = 'Ці файли вже є в корені розділу й не були розміщені там WinBoot Studio, тому вони не перезаписуються:
+
+{0}
+
+Виберіть інший розділ.'
+    logPbFiles = 'Файлів для копіювання: {0} ({1}); використовується наявних файлів іншого джерела: {2}'
+    fltPe = 'WIM / ISO WinPE'
     ubIcons = 'Значки на робочому столі'
     ubIcoPc = 'Цей ПК'
     ubIcoUser = 'Файли користувача'
@@ -4845,7 +5864,11 @@ ARD-* : ARD- і 5 випадкових цифр (ARD-*** : 3 цифри), на �
     rsWbs = 'Цей накопичувач підготовлено у WinBoot Studio.'
     rsOther = 'Цей накопичувач не підготовлено у WinBoot Studio.'
     btnRsStart = 'Відновити'
-    errRsFat32 = 'FAT32 можна використовувати лише на накопичувачах до 32 ГБ. Виберіть exFAT або NTFS.'
+    errRsFat32 = 'FAT32 можна використовувати лише на дисках до 2 ТБ. Виберіть exFAT або NTFS.'
+    askRsFat32 = 'У FAT32 один файл не може бути більшим за 4 ГБ. Для більших файлів (ISO, відео, install.wim тощо) виберіть exFAT або NTFS.
+
+Продовжити з FAT32?'
+    logRsFat32 = 'FAT32 створено WinBoot Studio (Windows не форматує у FAT32 розділи понад 32 ГБ): {0}'
     stRestore = 'Відновлення накопичувача...'
     stRsDone = 'Готово. Накопичувач готовий як {0}'
     logRsStart = 'Відновлення: {0} | Файлова система: {1} | Мітка: {2}'
@@ -4917,7 +5940,15 @@ ARD-* : ARD- і 5 випадкових цифр (ARD-*** : 3 цифри), на �
    - Створити файл AutoUnattend.xml: ім''я комп''ютера (ARD-* = ARD- + випадкові цифри),
      облікові записи, мова й регіон, розмітка диска 0, темна тема, розширення файлів,
      видалення вбудованих програм і закріплення в «Пуску» (вибір зі списку), вимкнення реклами й порад, мережа Wi-Fi і команди під час першого входу.
-     Налаштування можна зберегти й завантажити знову (паролі не зберігаються).'
+     Налаштування можна зберегти й завантажити знову (паролі не зберігаються).
+   - Контрольна сума ISO: MD5, SHA-1 і SHA-256 файлу; для порівняння можна вставити
+     опубліковане значення.
+   - Перевірка ємності та запису: очищає USB-накопичувач, записує й зчитує його, щоб
+     знайти завищену ємність і пошкоджені ділянки (швидка: вибірково, повна: кожен сектор),
+     потім знову форматує.
+   - WinPE у меню завантаження: додає WIM, ISO або розпаковану папку ISO WinPE без
+     форматування до диспетчера завантаження Windows цього ПК або іншого диска з Windows
+     (диск Windows To Go, VHD); записи можна видалити.'
 }
 $Lang['zh-tw'] = @{
     langName = '繁體中文'
@@ -5239,6 +6270,88 @@ ARD-* ：ARD- 加上 5 位隨機數字（ARD-*** ：3 位），每台電腦都�
     rmFeedback = '意見反應中樞'
     rmMedia = '媒體播放器、電影與電視'
     rmOld = '舊版 Windows 10 應用程式'
+    mnuHash = 'ISO 總和檢查碼 (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'USB 磁碟機容量與寫入測試'
+    mnuPeBoot = '將 WinPE 加入開機選單'
+    hsTitle = '總和檢查碼'
+    hsSub = '檔案的 MD5、SHA-1 與 SHA-256，並與公布的值比對'
+    hsFile = '檔案 (ISO、WIM 等)'
+    hsCompare = '公布的值 (貼在這裡)'
+    hsCalc = '計算'
+    hsMatch = '相符 ({0})。'
+    hsNoMatch = '與三個值都不相符。'
+    hsDone = '{0} 秒內完成。'
+    fltHash = '磁碟映像'
+    tsTitle = '容量與寫入測試'
+    tsSub = '找出顯示容量大於實際容量的磁碟機，以及無法寫入的區域'
+    tsMode = '測試'
+    tsQuick = '快速 (抽樣)'
+    tsFull = '完整 (整個磁碟機)'
+    tsNoteQuick = '在整個磁碟機上平均分布的至少 512 個 1 MB 區域會被寫入並讀回。可找出大多數顯示容量大於實際容量的磁碟機，只需幾分鐘；完整測試能找出全部。'
+    tsNoteFull = '每個磁區都會被寫入並讀回。也能找出損壞區域，但需要很長時間：約為填滿磁碟機一次所需時間的兩倍。'
+    btnTsStart = '開始測試'
+    logTsStart = '容量與寫入測試：{0} ({1})'
+    stTsClean = '正在清除磁碟機...'
+    stTsWrite = '寫入中'
+    stTsRead = '讀回中'
+    logTsInfo = '磁碟機大小 {0}；{1} 個區塊，共 {2}'
+    logTsIoErr = '{0} 處寫入錯誤：{1}'
+    logTsBad = '{0} 個區塊讀回的內容與寫入的不同。可用空間：{1}'
+    stTsBad = '磁碟機顯示 {0}，但只有約 {1} 可用。已建立該大小的磁碟分割，請勿存放更多資料。'
+    stTsDead = '磁碟機顯示 {0}，但無法保留寫入的資料。請勿使用。'
+    stTsOk = '測試通過：全部 {0} 都已寫入並讀回。磁碟機已重新格式化。'
+    stTsOkQuick = '快速測試通過：磁碟機在整個容量 ({0}) 上都能保留資料。磁碟機已重新格式化。'
+    logTsCancel = '測試已停止。磁碟機目前沒有磁碟分割；請使用「將 USB 磁碟機還原為一般磁碟機」。'
+    pbTitle = '開機選單中的 WinPE'
+    pbSub = '將 WinPE 加入這台電腦或 Windows To Go 磁碟的開機選單；不會格式化任何磁碟'
+    pbTarget = '開機選單'
+    pbThisPc = '這台電腦  ·  Windows 開機管理程式 ({0})'
+    errPbStore = '在此磁碟上找不到開機選單 (BCD)。'
+    errPbNoEntD = '此來源中沒有此磁碟 ({0}, {1}) 可啟動的 WIM 項目。'
+    errPbArchD = '此 WIM 為 {0}；此磁碟的開機選單 ({2}) 只能啟動 {1}。'
+    pbList = '以 WinBoot Studio 加入的 WinPE 項目'
+    pbNone = '尚無項目。'
+    pbWim = 'WinPE 來源：WIM、ISO 或已解壓縮的 ISO 資料夾'
+    pbSrcHint = '瀏覽：選擇 WinPE WIM 或 ISO 檔案。資料夾圖示：選擇已解壓縮的 ISO 資料夾，適用於使用 WIM 旁自有資料夾的 WinPE（例如 Sergei Strelec 的 \SSTR）。'
+    pbName = '開機選單中的名稱'
+    pbPart = '複製到'
+    pbTimeout = '等待 (秒)'
+    pbAdd = '加入'
+    pbFree = '可用 {0}'
+    pbNoPart = '沒有合適的磁碟分割'
+    pbNote = 'WIM 檔案會複製到 \WinBoot；含有其他資料夾 (例如 \SSTR) 的 ISO 會依相同路徑複製到磁碟分割根目錄。請勿刪除或移動這些檔案；要移除請使用此視窗。每次變更前，BCD 都會先備份到 ProgramData\WinBoot Studio。'
+    pbLocked = '已用 BitLocker 加密，未列出：{0}。開機管理程式無法從這些磁碟分割讀取檔案。'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  開機映像 {3}'
+    errPbWim = '這不是 WIM 檔案。'
+    errPbBoot = '此 WIM 沒有開機映像 (如 install.wim)。只有 WinPE WIM，例如 boot.wim 或 Sergei Strelec 的 WIM，才能從開機選單啟動。'
+    errPbArch = '此 WIM 為 {0}；這台電腦 ({2}) 只能啟動 {1}。'
+    errPbSpace = '{0} 上的可用空間不足以存放 WIM ({1})。'
+    errPbSdi = '在 Windows 資料夾中找不到 boot.sdi。'
+    errPbBcd = 'bcdedit 失敗：{0}'
+    askPbRemove = '要從開機選單移除「{0}」嗎？為它複製的檔案也會一併刪除。'
+    logPbBackup = '已備份開機選單：{0}'
+    logPbRemoved = '已從開機選單移除：{0}'
+    msgPbRemoved = '已從開機選單移除「{0}」。其項目及僅為其複製的檔案均已刪除。'
+    logPbAdded = '已加入開機選單：{0} {1} ({2})'
+    logPbLegacy = '已將磁碟的 {0} 開機選單設為文字模式 (Legacy)：會在 Windows 啟動前顯示'
+    logPbTools = '已將 {0} 個 DOS 工具加入 BIOS 開機選單的工具區 (僅限 BIOS)：{1}'
+    logPbPlain = '{0} 開機選單：{1} 個 WinPE 項目指向磁碟本身的磁碟分割，而不是這台電腦上的 VHD 檔案'
+    logNoMemtest = '{0} 開機選單：Windows 映像中沒有記憶體測試程式，因此未加入 Windows 記憶體診斷'
+    logPbStart = '開機選單中的 WinPE：{0} ({1} -> {2})'
+    stPbCopy = '正在複製檔案...'
+    stPbBcd = '正在寫入開機選單...'
+    stPbDone = '已將「{0}」加入開機選單，下次啟動時會顯示。'
+    pbRowInfo = '{0} 個項目  ·  {1}'
+    pbIsoInfo = '{0}  ·  已選擇 {1} 個項目  ·  {2}'
+    errPbWin = '不支援 Windows 安裝 ISO：從硬碟啟動時，安裝程式找不到 install.wim。請選擇 WinPE ISO、其解壓縮資料夾或 WinPE WIM。'
+    errPbNoEnt = '此來源中沒有這台電腦 ({0}, {1}) 可啟動的 WIM 項目。'
+    errPbConflict = '以下檔案已存在於磁碟分割根目錄，且不是 WinBoot Studio 放置的，因此不會覆寫：
+
+{0}
+
+請選擇其他磁碟分割。'
+    logPbFiles = '要複製 {0} 個檔案 ({1})；共用其他來源已有的 {2} 個檔案'
+    fltPe = 'WinPE WIM / ISO'
     ubIcons = '要顯示的桌面圖示'
     ubIcoPc = '本機'
     ubIcoUser = '使用者的檔案'
@@ -5287,7 +6400,11 @@ ARD-* ：ARD- 加上 5 位隨機數字（ARD-*** ：3 位），每台電腦都�
     rsWbs = '此磁碟機是以 WinBoot Studio 製作的。'
     rsOther = '此磁碟機不是以 WinBoot Studio 製作的。'
     btnRsStart = '還原'
-    errRsFat32 = 'FAT32 只能用於 32 GB 以下的磁碟機。請選擇 exFAT 或 NTFS。'
+    errRsFat32 = 'FAT32 只能用於 2 TB 以下的磁碟機。請選擇 exFAT 或 NTFS。'
+    askRsFat32 = '在 FAT32 上，單一檔案不能大於 4 GB。較大的檔案 (ISO、影片、install.wim 等) 請選擇 exFAT 或 NTFS。
+
+要繼續使用 FAT32 嗎？'
+    logRsFat32 = 'FAT32 由 WinBoot Studio 建立 (Windows 不會將超過 32 GB 的磁碟格式化為 FAT32)：{0}'
     stRestore = '正在還原磁碟機...'
     stRsDone = '已完成。磁碟機已可作為 {0} 使用'
     logRsStart = '還原：{0} | 檔案系統：{1} | 標籤：{2}'
@@ -5356,7 +6473,13 @@ ARD-* ：ARD- 加上 5 位隨機數字（ARD-*** ：3 位），每台電腦都�
    - 將 USB 磁碟機還原為一般磁碟機：清除磁碟機並建立單一磁碟分割。
    - 建立 AutoUnattend.xml 檔案：電腦名稱 (ARD-* = ARD- + 隨機數字)、使用者帳戶、
      語言與地區、磁碟 0 的磁碟分割、深色主題、副檔名、移除內建應用程式與「開始」釘選 (可從清單選擇)、關閉廣告與建議、Wi-Fi 網路，
-     以及首次登入時執行的命令。設定可儲存並重新載入 (不會儲存密碼)。'
+     以及首次登入時執行的命令。設定可儲存並重新載入 (不會儲存密碼)。
+   - ISO 總和檢查碼：檔案的 MD5、SHA-1 與 SHA-256，可貼上公布的值進行比對。
+   - 容量與寫入測試：清除 USB 磁碟機，寫入後再讀回，以找出假容量與損壞區域
+     (快速：抽樣，完整：每個磁區)，之後重新格式化。
+   - 開機選單中的 WinPE：不需格式化，即可將 WinPE WIM、ISO 或已解壓縮的 ISO 資料夾加入
+     這台電腦或其他含 Windows 的磁碟（Windows To Go 磁碟機、VHD）的 Windows 開機管理程式；
+     項目之後可以移除。'
 }
 $RegPath    = 'HKCU:\Software\abdullah-erturk\WinBootStudio'
 $RegPathOld = 'HKCU:\Software\abdullah-erturk\Win10SetupDisk'     # settings of the old "Win10+ Setup Disk" are still read
@@ -6523,6 +7646,99 @@ namespace W10SD
             }
         }
 
+        // --- capacity and write test: the disk is opened without the cache of Windows (each write goes to the drive
+        // and each read comes from it). Every 512-byte sector gets its own position and the run's seed in its first
+        // 16 bytes and pseudo-random bytes after that, so a sector read back from another place (a drive that shows
+        // more space than it has and writes past its real end over its beginning) tells where it was written.
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool SetFilePointerEx(SafeFileHandle h, long dist, IntPtr newPos, uint method);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool WriteFile(SafeFileHandle h, IntPtr buf, int len, out int done, IntPtr ov);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool ReadFile(SafeFileHandle h, IntPtr buf, int len, out int done, IntPtr ov);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr VirtualAlloc(IntPtr addr, UIntPtr size, uint type, uint protect);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool VirtualFree(IntPtr addr, UIntPtr size, uint type);
+
+        private static IntPtr testBuf = IntPtr.Zero;
+        private static int testLen;
+        private static long[] testWords;
+
+        public static SafeFileHandle OpenTest(int disk)
+        {
+            // GENERIC_READ | GENERIC_WRITE, FILE_FLAG_NO_BUFFERING | FILE_FLAG_WRITE_THROUGH
+            SafeFileHandle h = CreateFile(@"\\.\PhysicalDrive" + disk, 0xC0000000, 3, IntPtr.Zero, 3, 0xA0000000, IntPtr.Zero);
+            if (h.IsInvalid) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            return h;
+        }
+
+        private static void Buffer(int len)
+        {
+            if (testBuf != IntPtr.Zero && testLen >= len) return;
+            if (testBuf != IntPtr.Zero) VirtualFree(testBuf, UIntPtr.Zero, 0x8000);
+            // page aligned, as unbuffered I/O needs
+            testBuf = VirtualAlloc(IntPtr.Zero, (UIntPtr)(uint)len, 0x3000, 0x04);
+            if (testBuf == IntPtr.Zero) throw new OutOfMemoryException();
+            testLen = len; testWords = new long[len / 8];
+        }
+
+        private static void Pattern(long offset, int len, long seed)
+        {
+            for (int s = 0; s < len / 512; s++)
+            {
+                long pos = offset + (long)s * 512;
+                int w = s * 64;
+                testWords[w] = pos; testWords[w + 1] = seed;
+                ulong x = (ulong)(pos ^ seed) * 0x9E3779B97F4A7C15UL | 1UL;
+                for (int i = 2; i < 64; i++) { x ^= x << 13; x ^= x >> 7; x ^= x << 17; testWords[w + i] = (long)x; }
+            }
+        }
+
+        private static void Seek(SafeFileHandle h, long offset)
+        {
+            if (!SetFilePointerEx(h, offset, IntPtr.Zero, 0)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        }
+
+        // len: a multiple of 4096
+        public static void TestWrite(SafeFileHandle h, long offset, int len, long seed)
+        {
+            Buffer(len);
+            Pattern(offset, len, seed);
+            Marshal.Copy(testWords, 0, testBuf, len / 8);
+            Seek(h, offset);
+            int done;
+            if (!WriteFile(h, testBuf, len, out done, IntPtr.Zero) || done != len) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        }
+
+        // -1: all sectors as written; otherwise the place a wrong sector was written for (>= 0, it came back from
+        // another place) or -2 (other data)
+        public static long TestRead(SafeFileHandle h, long offset, int len, long seed)
+        {
+            Buffer(len);
+            Seek(h, offset);
+            int done;
+            if (!ReadFile(h, testBuf, len, out done, IntPtr.Zero) || done != len) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            long[] got = new long[len / 8];
+            Marshal.Copy(testBuf, got, 0, len / 8);
+            Pattern(offset, len, seed);
+            for (int s = 0; s < len / 512; s++)
+            {
+                int w = s * 64;
+                bool ok = true;
+                for (int i = 0; i < 64; i++) if (got[w + i] != testWords[w + i]) { ok = false; break; }
+                if (ok) continue;
+                if (got[w + 1] == seed && got[w] >= 0 && got[w] != offset + (long)s * 512) return got[w] - (long)s * 512;
+                return -2;
+            }
+            return -1;
+        }
+
+        public static void TestEnd()
+        {
+            if (testBuf != IntPtr.Zero) { VirtualFree(testBuf, UIntPtr.Zero, 0x8000); testBuf = IntPtr.Zero; testLen = 0; testWords = null; }
+        }
+
         public static byte[] Read(int disk, long offset, int length)
         {
             byte[] b = new byte[length];
@@ -6533,6 +7749,169 @@ namespace W10SD
                 while (got < length) { int n = fs.Read(b, got, length - got); if (n <= 0) break; got += n; }
             }
             return b;
+        }
+    }
+
+    // FAT32 on volumes larger than 32 GB, which the format tools of Windows refuse (the file system itself goes up to
+    // 2 TB with 512-byte sectors). Written as Microsoft's FAT specification lays it out: boot sector, FSInfo and their
+    // backups in the reserved sectors, two FATs, the root folder in cluster 2 with the volume label. The data area
+    // starts on a 1 MB boundary of the partition, which suits flash drives.
+    public static class Fat32
+    {
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr sa, uint disposition, uint flags, IntPtr template);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool DeviceIoControl(SafeFileHandle h, uint code, IntPtr inBuf, int inLen, IntPtr outBuf, int outLen, out int ret, IntPtr ov);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool SetFilePointerEx(SafeFileHandle h, long dist, IntPtr newPos, uint method);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool WriteFile(SafeFileHandle h, IntPtr buf, int len, out int done, IntPtr ov);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr VirtualAlloc(IntPtr addr, UIntPtr size, uint type, uint protect);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool VirtualFree(IntPtr addr, UIntPtr size, uint type);
+
+        private static void Fail() { throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error()); }
+
+        // cluster size by volume size, as Windows and fat32format choose it
+        public static int ClusterSize(long size)
+        {
+            if (size < 64L << 20) return 512;
+            if (size < 128L << 20) return 1024;
+            if (size < 256L << 20) return 2048;
+            if (size < 8L << 30) return 4096;
+            if (size < 16L << 30) return 8192;
+            if (size < 32L << 30) return 16384;
+            return 32768;
+        }
+
+        private static void Put16(byte[] b, int o, int v) { b[o] = (byte)v; b[o + 1] = (byte)(v >> 8); }
+        private static void Put32(byte[] b, int o, uint v) { b[o] = (byte)v; b[o + 1] = (byte)(v >> 8); b[o + 2] = (byte)(v >> 16); b[o + 3] = (byte)(v >> 24); }
+
+        // path: \\.\X: (the volume, locked and dismounted while it is written) or an image file; size: bytes of the
+        // volume; hidden: sectors before it on the disk (the partition offset); bps: bytes per sector of the disk
+        public static string Format(string path, long size, long hidden, int bps, string label)
+        {
+            if (bps != 512 && bps != 1024 && bps != 2048 && bps != 4096) throw new ArgumentException("sector size " + bps);
+            long total = size / bps;
+            if (total > 0xFFFFFFFFL) throw new ArgumentException("FAT32: the volume is too large");
+            int cluster = ClusterSize(size);
+            if (cluster < bps) cluster = bps;
+            int spc = cluster / bps;
+            uint reserved = 32;
+            // FAT sectors: each cluster takes 4 bytes in each of the two FATs
+            long fatSz = 4L * (total - reserved) / ((long)spc * bps + 8) + 1;
+            // the data area on a 1 MB boundary: more reserved sectors before the FATs
+            long align = (1L << 20) / bps;
+            long dataStart = reserved + 2 * fatSz;
+            long pad = (align - (hidden + dataStart) % align) % align;
+            if (reserved + pad <= 0xFFFF) { reserved += (uint)pad; dataStart += pad; }
+            long clusters = (total - dataStart) / spc;
+            if (clusters < 65525) throw new ArgumentException("FAT32: the volume is too small");
+            if (clusters + 2 > fatSz * bps / 4) throw new InvalidOperationException("FAT32: FAT size");
+
+            byte[] boot = new byte[bps];
+            boot[0] = 0xEB; boot[1] = 0x58; boot[2] = 0x90;
+            System.Text.Encoding.ASCII.GetBytes("MSWIN4.1").CopyTo(boot, 3);
+            Put16(boot, 11, bps); boot[13] = (byte)spc; Put16(boot, 14, (int)reserved); boot[16] = 2;
+            boot[21] = 0xF8; Put16(boot, 24, 63); Put16(boot, 26, 255);
+            Put32(boot, 28, (uint)hidden); Put32(boot, 32, (uint)total); Put32(boot, 36, (uint)fatSz);
+            Put32(boot, 44, 2); Put16(boot, 48, 1); Put16(boot, 50, 6);
+            boot[64] = 0x80; boot[66] = 0x29;
+            uint serial = (uint)DateTime.Now.Ticks ^ (uint)Environment.TickCount;
+            Put32(boot, 67, serial);
+            // a label in plain ASCII, upper case, 11 characters: accents dropped (Ü -> U), other characters as _
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            foreach (char c in (label ?? "").Trim().ToUpperInvariant().Normalize(System.Text.NormalizationForm.FormD))
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(c);
+            char[] lc = sb.ToString().ToCharArray();
+            for (int i = 0; i < lc.Length; i++) if (lc[i] < 0x20 || lc[i] > 0x7E) lc[i] = (char)0x5F;
+            byte[] lab = System.Text.Encoding.ASCII.GetBytes(new string(lc).PadRight(11).Substring(0, 11));
+            if (string.IsNullOrWhiteSpace(label)) lab = System.Text.Encoding.ASCII.GetBytes("NO NAME    ");
+            lab.CopyTo(boot, 71);
+            System.Text.Encoding.ASCII.GetBytes("FAT32   ").CopyTo(boot, 82);
+            // not a boot disk: INT 18h (the BIOS tries the next device), then wait
+            boot[0x5A] = 0xCD; boot[0x5B] = 0x18; boot[0x5C] = 0xEB; boot[0x5D] = 0xFE;
+            boot[510] = 0x55; boot[511] = 0xAA;
+
+            byte[] info = new byte[bps];
+            Put32(info, 0, 0x41615252); Put32(info, 484, 0x61417272);
+            Put32(info, 488, (uint)(clusters - 1)); Put32(info, 492, 3);
+            Put32(info, 508, 0xAA550000);
+            byte[] sig = new byte[bps]; sig[510] = 0x55; sig[511] = 0xAA;
+
+            bool volume = path.StartsWith(@"\\.\");
+            // GENERIC_READ | GENERIC_WRITE, share read/write, FILE_FLAG_NO_BUFFERING | FILE_FLAG_WRITE_THROUGH
+            SafeFileHandle h = CreateFile(path, 0xC0000000, 3, IntPtr.Zero, 3, 0xA0000000, IntPtr.Zero);
+            if (h.IsInvalid) Fail();
+            int chunk = 1 << 20;
+            IntPtr buf = VirtualAlloc(IntPtr.Zero, (UIntPtr)(uint)chunk, 0x3000, 0x04);
+            if (buf == IntPtr.Zero) { h.Dispose(); throw new OutOfMemoryException(); }
+            try
+            {
+                int ret;
+                // FSCTL_LOCK_VOLUME, FSCTL_DISMOUNT_VOLUME
+                // a new volume can be held open for a moment (Explorer, antivirus): the lock is tried for 10 seconds
+                if (volume)
+                {
+                    int tries = 0;
+                    while (!DeviceIoControl(h, 0x90018, IntPtr.Zero, 0, IntPtr.Zero, 0, out ret, IntPtr.Zero))
+                    {
+                        if (++tries >= 40) Fail();
+                        System.Threading.Thread.Sleep(250);
+                    }
+                }
+                if (volume && !DeviceIoControl(h, 0x90020, IntPtr.Zero, 0, IntPtr.Zero, 0, out ret, IntPtr.Zero)) Fail();
+                byte[] zero = new byte[chunk];
+                Action<long, long> zeroes = (from, count) =>
+                {
+                    Marshal.Copy(zero, 0, buf, chunk);
+                    long left = count * bps;
+                    if (!SetFilePointerEx(h, from * bps, IntPtr.Zero, 0)) Fail();
+                    while (left > 0)
+                    {
+                        int n = (int)Math.Min(chunk, left), done;
+                        if (!WriteFile(h, buf, n, out done, IntPtr.Zero) || done != n) Fail();
+                        left -= n;
+                    }
+                };
+                Action<long, byte[]> sector = (at, data) =>
+                {
+                    Marshal.Copy(data, 0, buf, data.Length);
+                    if (!SetFilePointerEx(h, at * bps, IntPtr.Zero, 0)) Fail();
+                    int done;
+                    if (!WriteFile(h, buf, data.Length, out done, IntPtr.Zero) || done != data.Length) Fail();
+                };
+                // reserved sectors, both FATs and the root cluster
+                zeroes(0, dataStart + spc);
+                // FAT: media and end marks, cluster 2 (the root folder) ends there
+                byte[] fat = new byte[bps];
+                Put32(fat, 0, 0x0FFFFFF8); Put32(fat, 4, 0x0FFFFFFF); Put32(fat, 8, 0x0FFFFFFF);
+                sector(reserved, fat);
+                sector(reserved + fatSz, fat);
+                // the root folder: the volume label entry
+                if (!string.IsNullOrWhiteSpace(label))
+                {
+                    byte[] root = new byte[bps];
+                    lab.CopyTo(root, 0); root[11] = 0x08;
+                    DateTime t = DateTime.Now;
+                    int tm = (t.Hour << 11) | (t.Minute << 5) | (t.Second / 2), dt = ((t.Year - 1980) << 9) | (t.Month << 5) | t.Day;
+                    Put16(root, 22, tm); Put16(root, 24, dt);
+                    sector(dataStart, root);
+                }
+                // backups (6, 7) and the boot sector last, so an interrupted run leaves no half volume
+                sector(1, info); sector(2, sig);
+                sector(6, boot); sector(7, info); sector(8, sig);
+                sector(0, boot);
+                // FSCTL_UNLOCK_VOLUME
+                if (volume) DeviceIoControl(h, 0x9001C, IntPtr.Zero, 0, IntPtr.Zero, 0, out ret, IntPtr.Zero);
+            }
+            finally
+            {
+                VirtualFree(buf, UIntPtr.Zero, 0x8000);
+                h.Dispose();
+            }
+            return string.Format("{0} KB clusters, {1} clusters, FAT {2} sectors, data at sector {3}", cluster / 1024, clusters, fatSz, dataStart);
         }
     }
 
@@ -6684,6 +8063,122 @@ namespace W10SD
                 }
             }
             return list.ToArray();
+        }
+    }
+
+    // The RAM disk entries (WinPE) in the boot menu of another disk. For a partition on a disk attached from a VHD file,
+    // bcdedit writes "this partition inside C:\...\x.vhdx of this PC"; the PC that starts the disk has no such file
+    // (0xc000000e). Here the device / osdevice of such an entry get the plain partition of its boot.sdi device instead
+    // (written with hd_partition=, the same partition). The keys of a store are read-only for administrators: they are
+    // opened with the backup / restore privileges, like bcdedit does, and their rights stay as they are.
+    public static class BcdFix
+    {
+        static readonly IntPtr HKLM = new IntPtr(unchecked((int)0x80000002));
+        [StructLayout(LayoutKind.Sequential, Pack = 4)] struct TokPriv { public int Count; public long Luid; public int Attr; }
+        [DllImport("advapi32.dll", SetLastError = true)] static extern bool OpenProcessToken(IntPtr p, uint acc, out IntPtr tok);
+        [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool LookupPrivilegeValue(string sys, string name, out long luid);
+        [DllImport("advapi32.dll", SetLastError = true)] static extern bool AdjustTokenPrivileges(IntPtr tok, bool dis, ref TokPriv n, int len, IntPtr prev, IntPtr rl);
+        [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegLoadKey(IntPtr h, string sub, string file);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegUnLoadKey(IntPtr h, string sub);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegCreateKeyEx(IntPtr h, string sub, int r, string cls, int opt, int sam, IntPtr sa, out IntPtr res, out int disp);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegEnumKeyEx(IntPtr h, int i, System.Text.StringBuilder name, ref int len, IntPtr r, IntPtr c, IntPtr cl, IntPtr t);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegQueryValueEx(IntPtr h, string name, IntPtr r, out int type, byte[] data, ref int len);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegSetValueEx(IntPtr h, string name, int r, int type, byte[] data, int len);
+        [DllImport("advapi32.dll")] static extern int RegCloseKey(IntPtr h);
+
+        static void Priv(string n)
+        {
+            IntPtr t; if (!OpenProcessToken(GetCurrentProcess(), 0x28, out t)) throw new Exception("OpenProcessToken: " + Marshal.GetLastWin32Error());
+            try
+            {
+                TokPriv p = new TokPriv(); p.Count = 1; p.Attr = 2;
+                if (!LookupPrivilegeValue(null, n, out p.Luid)) throw new Exception("LookupPrivilegeValue: " + n);
+                AdjustTokenPrivileges(t, false, ref p, 0, IntPtr.Zero, IntPtr.Zero);
+                int e = Marshal.GetLastWin32Error(); if (e != 0) throw new Exception(n + ": " + e);
+            }
+            finally { CloseHandle(t); }
+        }
+        // REG_OPTION_BACKUP_RESTORE: the access comes from the privileges. It would make a key that is not there, so only
+        // keys listed by their parent are opened.
+        static IntPtr Open(string sub)
+        {
+            IntPtr k; int d; int r = RegCreateKeyEx(HKLM, sub, 0, null, 4, 0, IntPtr.Zero, out k, out d);
+            if (r != 0) throw new Exception("BCD " + sub + ": " + r); return k;
+        }
+        static List<string> Keys(string sub)
+        {
+            IntPtr k = Open(sub); var l = new List<string>();
+            try { for (int i = 0; ; i++) { var sb = new System.Text.StringBuilder(256); int n = 256; if (RegEnumKeyEx(k, i, sb, ref n, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero) != 0) break; l.Add(sb.ToString().ToLowerInvariant()); } }
+            finally { RegCloseKey(k); }
+            return l;
+        }
+        static byte[] Get(string sub)
+        {
+            IntPtr k = Open(sub);
+            try { int t; int n = 0; if (RegQueryValueEx(k, "Element", IntPtr.Zero, out t, null, ref n) != 0) return null; var b = new byte[n]; RegQueryValueEx(k, "Element", IntPtr.Zero, out t, b, ref n); return b; }
+            finally { RegCloseKey(k); }
+        }
+        static void Set(string sub, byte[] data)
+        {
+            IntPtr k = Open(sub);
+            try { int r = RegSetValueEx(k, "Element", 0, 3, data, data.Length); if (r != 0) throw new Exception("BCD " + sub + ": " + r); }
+            finally { RegCloseKey(k); }
+        }
+        static uint U(byte[] b, int o) { return BitConverter.ToUInt32(b, o); }
+
+        // the RAM disk device of an entry (blob of element 11000001 / 21000001) with its partition replaced by the plain
+        // one of the boot.sdi device (blob of 31000003); null when it is plain already or not such a device
+        public static byte[] Plain(byte[] b, byte[] sdi)
+        {
+            if (b == null || b.Length <= 140 || U(b, 16) != 0 || U(b, 32) != 3) return null;
+            int nsz = (int)U(b, 76);
+            if (nsz <= 72 || 68 + nsz > b.Length) return null;
+            if (sdi == null || sdi.Length < 88 || U(sdi, 16) != 6 || U(sdi, 24) != 72) return null;
+            int tail = b.Length - 68 - nsz;
+            byte[] nb = new byte[68 + 72 + tail];
+            Array.Copy(b, 0, nb, 0, 68);
+            Array.Copy(sdi, 16, nb, 68, 72);
+            Array.Copy(b, 68 + nsz, nb, 140, tail);
+            BitConverter.GetBytes((uint)(nb.Length - 16)).CopyTo(nb, 24);
+            BitConverter.GetBytes((uint)(nb.Length - 56)).CopyTo(nb, 60);
+            return nb;
+        }
+
+        // the number of entries changed
+        public static int PlainRamdisks(string store)
+        {
+            Priv("SeBackupPrivilege"); Priv("SeRestorePrivilege");
+            string h = "WBS_BCD_" + System.Diagnostics.Process.GetCurrentProcess().Id;
+            RegUnLoadKey(HKLM, h);
+            int r = RegLoadKey(HKLM, h, store); if (r != 0) throw new Exception("BCD " + store + ": " + r);
+            int count = 0;
+            try
+            {
+                string objs = h + "\\Objects";
+                List<string> all = Keys(objs);
+                foreach (string id in all)
+                {
+                    if (!Keys(objs + "\\" + id).Contains("elements")) continue;
+                    string els = objs + "\\" + id + "\\Elements";
+                    List<string> have = Keys(els);
+                    if (!have.Contains("11000001")) continue;
+                    byte[] b = Get(els + "\\11000001");
+                    if (b == null || b.Length < 16) continue;
+                    byte[] g = new byte[16]; Array.Copy(b, 0, g, 0, 16);
+                    string dev = new Guid(g).ToString("B").ToLowerInvariant();
+                    if (!all.Contains(dev) || !Keys(objs + "\\" + dev).Contains("elements")) continue;
+                    if (!Keys(objs + "\\" + dev + "\\Elements").Contains("31000003")) continue;
+                    byte[] nb = Plain(b, Get(objs + "\\" + dev + "\\Elements\\31000003"));
+                    if (nb == null) continue;
+                    Set(els + "\\11000001", nb);
+                    if (have.Contains("21000001")) Set(els + "\\21000001", nb);
+                    count++;
+                }
+            }
+            finally { RegUnLoadKey(HKLM, h); }
+            return count;
         }
     }
 }
@@ -15552,6 +17047,69 @@ $ReadXpManifest = {
 }
 ${function:Read-XpManifest} = $ReadXpManifest
 
+# the boot menu of another disk (a Windows To Go drive, a VHD with Windows): its UEFI store (\EFI\Microsoft\Boot\BCD) and
+# BIOS store (\Boot\BCD), looked for on its partitions. The EFI system / active partition has no letter on a Windows To Go
+# drive; it gets one for the time it is used, and Close-PeStores takes it away again.
+$OpenPeStores = {
+    param([int]$Disk)
+    $r = [pscustomobject]@{ Disk = $Disk; Uefi = $null; Bios = $null; Timeout = $null; Opened = ([System.Collections.Generic.List[object]]::new()) }
+    $dp = {
+        param([string[]]$Lines)
+        $f = Join-Path $env:TEMP ('w10sd_dp_{0}.txt' -f [guid]::NewGuid().ToString('N'))
+        [IO.File]::WriteAllLines($f, $Lines)
+        try { [void](& "$env:windir\System32\diskpart.exe" /s $f 2>&1) } finally { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+    }
+    foreach ($p in @(Get-Partition -DiskNumber $Disk -ErrorAction SilentlyContinue | Sort-Object Offset)) {
+        if ($r.Uefi -and $r.Bios) { break }
+        $new = $false
+        if ([int]$p.DriveLetter -eq 0) {
+            $sys = ([string]$p.GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}') -or ([int]$p.MbrType -eq 0xEF) -or [bool]$p.IsActive
+            if (-not $sys) { continue }
+            try { Add-PartitionAccessPath -DiskNumber $Disk -PartitionNumber $p.PartitionNumber -AssignDriveLetter -ErrorAction Stop } catch {
+                # an EFI system partition only takes a letter through diskpart
+                & $dp @("select disk $Disk", "select partition $($p.PartitionNumber)", 'assign', 'exit')
+            }
+            for ($i = 0; $i -lt 40; $i++) {
+                $p = Get-Partition -DiskNumber $Disk -PartitionNumber $p.PartitionNumber
+                if ([int]$p.DriveLetter -ne 0) { break }
+                Start-Sleep -Milliseconds 250
+            }
+            if ([int]$p.DriveLetter -eq 0) { continue }
+            $new = $true
+        }
+        $L = "$($p.DriveLetter):"
+        $used = $false
+        if (-not $r.Uefi -and (Test-Path -LiteralPath "$L\EFI\Microsoft\Boot\BCD" -PathType Leaf)) { $r.Uefi = "$L\EFI\Microsoft\Boot\BCD"; $used = $true }
+        if (-not $r.Bios -and (Test-Path -LiteralPath "$L\Boot\BCD" -PathType Leaf)) { $r.Bios = "$L\Boot\BCD"; $used = $true }
+        if ($new) {
+            $q = [pscustomobject]@{ Part = [int]$p.PartitionNumber; Letter = $L }
+            if ($used) { $r.Opened.Add($q) } else { Close-PeStores ([pscustomobject]@{ Disk = $Disk; Uefi = $null; Bios = $null; Opened = @($q) }) }
+        }
+    }
+    foreach ($s in @($r.Uefi, $r.Bios)) {
+        if (-not $s) { continue }
+        $out = (& "$env:windir\System32\bcdedit.exe" /store $s /enum '{bootmgr}' /v 2>&1 | Out-String)
+        if ($LASTEXITCODE -eq 0 -and $out -match '(?m)^timeout\s+(\d+)') { $r.Timeout = [int]$Matches[1]; break }
+    }
+    return $r
+}
+$ClosePeStores = {
+    param($S)
+    if (-not $S) { return }
+    # bcdedit's log files next to the stores
+    foreach ($sf in @($S.Uefi, $S.Bios)) { if ($sf) { Remove-Item "$sf.*" -Force -ErrorAction SilentlyContinue } }
+    foreach ($q in @($S.Opened)) {
+        try { Remove-PartitionAccessPath -DiskNumber $S.Disk -PartitionNumber $q.Part -AccessPath "$($q.Letter)\" -ErrorAction Stop }
+        catch {
+            $f = Join-Path $env:TEMP ('w10sd_dp_{0}.txt' -f [guid]::NewGuid().ToString('N'))
+            [IO.File]::WriteAllLines($f, [string[]]@("select disk $($S.Disk)", "select partition $($q.Part)", "remove letter=$($q.Letter[0])", 'exit'))
+            try { [void](& "$env:windir\System32\diskpart.exe" /s $f 2>&1) } finally { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+        }
+    }
+}
+${function:Open-PeStores} = $OpenPeStores
+${function:Close-PeStores} = $ClosePeStores
+
 $WorkerCommon = {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference    = 'SilentlyContinue'
@@ -16322,8 +17880,11 @@ $WorkerProcess = {
     # kept next to it (bios.img, uefi.img), as many WinPE ISOs have no etfsboot.com / efisys.bin among their files.
     function Write-WbsId([string]$Main, $BootPart, $MainPart, [string]$Layout, [string]$Kind) {
         try {
+            # only these files go: the WinPE entries of the boot menu are kept in the same folder
             $dir = Join-Path $Main 'WinBoot'
-            if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+            foreach ($n in 'WinBoot.id', 'bios.img', 'uefi.img', 'extras') {
+                if (Test-Path -LiteralPath "$dir\$n") { Remove-Item -LiteralPath "$dir\$n" -Recurse -Force }
+            }
             $di = [IO.Directory]::CreateDirectory($dir)
             $dk = Get-Disk -Number ([int]$Prm.Disk)
             $did = '{0:X8}' -f [uint32]$dk.Signature
@@ -16580,6 +18141,16 @@ $WorkerProcess = {
             if (!(Test-Path -LiteralPath "$boot\bootmgr") -and (Test-Path -LiteralPath "$root\bootmgr")) {
                 Copy-Item -LiteralPath "$root\bootmgr" -Destination "$boot\bootmgr" -Force
             }
+            # Windows Memory Diagnostic of a menu whose memory test program the image does not have (Windows 11 26H2 comes
+            # without \Windows\Boot\PCAT\memtest.exe): bcdboot puts it on the menu anyway, where it does not start
+            foreach ($mt in @(@("$boot\Boot\BCD", "$boot\Boot\memtest.exe", 'BIOS'), @("$boot\EFI\Microsoft\Boot\BCD", "$boot\EFI\Microsoft\Boot\memtest.efi", 'UEFI'))) {
+                if (-not (Test-Path -LiteralPath $mt[0]) -or (Test-Path -LiteralPath $mt[1])) { continue }
+                $st = "/store `"$($mt[0])`" "
+                [void](Invoke-Native "$env:windir\System32\bcdedit.exe" ($st + '/toolsdisplayorder {memdiag} /remove'))
+                $r = Invoke-Native "$env:windir\System32\bcdedit.exe" ($st + '/delete {memdiag} /f')
+                if ($r.Code -eq 0) { Log (T 'logNoMemtest' $mt[2]) } else { Log ([string]$r.Out).Trim() }
+                Remove-Item "$($mt[0]).*" -Force -ErrorAction SilentlyContinue
+            }
 
             Set-Step (T 'stUnattend') 100
             if ($Prm.OfflineXml) {
@@ -16625,7 +18196,7 @@ $WorkerProcess = {
                                            'set id=c12a7328-f81f-11d2-ba4b-00a0c93ec93b override', 'exit')
             }
         }
-        # an empty drive gets no \WinBoot\WinBoot.id: its content is the user's, USB -> ISO does not take it
+        # an empty drive gets no WinBoot.id: its content is the user's, USB -> ISO does not take it
         if ($kind -ne 'empty') { Write-WbsId $main $bp $mp $layout $kind }
         # what every extra ISO brought, so "Add / remove ISOs" can take it off again
         if ($kind -ne 'empty' -and $layout -ne 'wtg' -and $Prm.Extras -and @($Prm.Extras).Count) { $null = Write-XpManifests $main $Prm.Extras $xc $xIds }
@@ -16679,12 +18250,13 @@ $WorkerIso = {
         foreach ($r in $roots) {
             $len = $r.Length + 1
             foreach ($top in @(Get-ChildItem -LiteralPath "$r\" -Force)) {
-                if ($top.Name -in 'System Volume Information', '$RECYCLE.BIN', 'WinBoot') { continue }
+                if ($top.Name -in 'System Volume Information', '$RECYCLE.BIN') { continue }
                 $fl = @($top)
                 if ($top.PSIsContainer) { $fl = @(Get-ChildItem -LiteralPath $top.FullName -Recurse -File -Force) }
                 foreach ($f in $fl) {
                     Check-Cancel
                     $rel = $f.FullName.Substring($len)
+                    if ($rel -match '^WinBoot\\(WinBoot\.id|bios\.img|uefi\.img|extras\\)') { continue }
                     if ($map.ContainsKey($rel)) { $dup++; continue }
                     $map[$rel] = $f; $total += $f.Length
                     if ($f.Length -ge 4GB) { $big = $true }
@@ -17025,7 +18597,7 @@ $WorkerManage = {
         if ($biosRel) { Remove-Item "$menuRoot\$biosRel.*" -Force -ErrorAction SilentlyContinue }
         Remove-Item "$uefiBcd.*" -Force -ErrorAction SilentlyContinue
 
-        # --- the list of extra ISOs in \WinBoot\WinBoot.id (USB -> ISO shows it): ISOs put on with v2 (no record), then the others
+        # --- the list of extra ISOs in WinBoot.id (USB -> ISO shows it): ISOs put on with v2 (no record), then the others
         $idf = Join-Path $main 'WinBoot\WinBoot.id'
         if (Test-Path -LiteralPath $idf) {
             $now = @(foreach ($f in @(Get-ChildItem -LiteralPath $mdir -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue)) { Read-XpManifest $f.FullName }) | Sort-Object Order, Added
@@ -17058,12 +18630,29 @@ $WorkerRestore = {
         $D = [int]$Prm.Disk
         Set-Step (T 'stRestore')
         try { Stop-Service ShellHWDetection -Force -ErrorAction Stop; $hwStopped = $true } catch {}
-        Invoke-Diskpart @("select disk $D", 'attributes disk clear readonly noerr', 'online disk noerr', 'clean', 'convert mbr',
-                          'create partition primary', "format fs=$($Prm.FS.ToLowerInvariant()) label=`"$($Prm.Label)`" quick", 'assign', 'rescan', 'exit')
-        $letter = ''
+        # FAT32 over 32 GB: Windows does not format it, so the partition is made empty (type 0C, FAT32 LBA) and
+        # WinBoot Studio writes the file system itself
+        $big = $Prm.FS -eq 'FAT32' -and [double](Get-Disk -Number $D).Size -gt 32GB
+        $lines = @("select disk $D", 'attributes disk clear readonly noerr', 'online disk noerr', 'clean', 'convert mbr')
+        if ($big) { $lines += @('create partition primary id=0c', 'assign') }
+        else { $lines += @('create partition primary', "format fs=$($Prm.FS.ToLowerInvariant()) label=`"$($Prm.Label)`" quick", 'assign') }
+        Invoke-Diskpart ($lines + @('rescan', 'exit'))
+        $letter = ''; $p = @()
         for ($i = 0; $i -lt 20 -and -not $letter; $i++) {
             $p = @(Get-Partition -DiskNumber $D -ErrorAction SilentlyContinue | Sort-Object Offset | Select-Object -Last 1)
             if ($p.Count -and [int]$p[0].DriveLetter -ne 0) { $letter = "$($p[0].DriveLetter):" } else { Start-Sleep -Milliseconds 250 }
+        }
+        if ($big) {
+            if (-not $letter) { throw (T 'errNoLetter') }
+            $bps = [int](Get-Disk -Number $D).LogicalSectorSize; if ($bps -le 0) { $bps = 512 }
+            $r = [W10SD.Fat32]::Format("\\.\$letter", [int64]$p[0].Size, [int64]($p[0].Offset / $bps), $bps, $Prm.Label)
+            Log (T 'logRsFat32' $r)
+            # the volume is mounted again with the new file system on its next use
+            for ($i = 0; $i -lt 20; $i++) {
+                $v = Get-Volume -DriveLetter $letter[0] -ErrorAction SilentlyContinue
+                if ($v -and [string]$v.FileSystemType -eq 'FAT32') { break }
+                [void](Test-Path -LiteralPath "$letter\"); Start-Sleep -Milliseconds 250
+            }
         }
         Log (T 'stRsDone' $letter)
         $sync.DoneText = T 'stRsDone' $letter
@@ -17076,12 +18665,369 @@ $WorkerRestore = {
     }
 }
 
+# capacity and write test of a USB drive: the drive is erased, written (all of it or 512-1023 samples of 1 MB spread
+# over it) and read back. A drive that shows more space than it has either fails past its real end or writes there over
+# its beginning; the sectors tell where they were written, so the real size can be worked out. At the end the drive
+# gets one partition again: the whole drive, or only the part that worked.
+$WorkerTest = {
+    $Prm = $sync.Params
+    $hwStopped = $false; $h = $null
+
+    function Format-Bytes([double]$B) {
+        if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }
+        return ('{0:N0} MB' -f ($B / 1MB))
+    }
+
+    try {
+        $D = [int]$Prm.Disk
+        Set-Step (T 'stTsClean')
+        try { Stop-Service ShellHWDetection -Force -ErrorAction Stop; $hwStopped = $true } catch {}
+        Invoke-Diskpart @("select disk $D", 'attributes disk clear readonly noerr', 'online disk noerr', 'clean', 'rescan', 'exit')
+        $size = [double](Get-Disk -Number $D).Size
+        $chunk = 4MB; if (-not $Prm.Full) { $chunk = 1MB }
+        $last = [math]::Floor($size / $chunk) * $chunk - $chunk
+        if ($Prm.Full) { $n = [int64]($last / $chunk) + 1; $offs = { param($i) [int64]$i * $chunk } }
+        else {
+            # 512 to 1023 samples on a power-of-two grid: a drive that writes past its real end over its beginning
+            # (its real size a multiple of a large power of two, as flash chips are) lands on another sample
+            $grid = [int64]1MB; while ($size / ($grid * 2) -ge 512) { $grid *= 2 }
+            $n = [int64][math]::Floor($size / $grid); $offs = { param($i) [int64]$i * $grid }
+        }
+        $seed = [int64](Get-Random -Minimum 1 -Maximum ([int64]::MaxValue))
+        $bad = New-Object System.Collections.Generic.List[object]
+        $h = [W10SD.RawDisk]::OpenTest($D)
+        Log (T 'logTsInfo' (Format-Bytes $size) $n (Format-Bytes ($n * $chunk)))
+
+        # write, then read: a drive that writes past its real end over its beginning only shows it when all is written
+        foreach ($pass in 'write', 'read') {
+            $t0 = Get-Date; $mb = 0.0
+            $step = T 'stTsWrite'; if ($pass -eq 'read') { $step = T 'stTsRead' }
+            Set-Step $step ([double]@{ write = 0; read = 50 }[$pass])
+            for ($i = 0; $i -lt $n; $i++) {
+                Check-Cancel
+                $o = & $offs $i
+                try {
+                    if ($pass -eq 'write') { [W10SD.RawDisk]::TestWrite($h, $o, $chunk, $seed) }
+                    else {
+                        $r = [W10SD.RawDisk]::TestRead($h, $o, $chunk, $seed)
+                        if ($r -ne -1) { $bad.Add([pscustomobject]@{ Off = $o; From = $r }) }
+                    }
+                } catch {
+                    # a write or read that fails: that place does not work
+                    $bad.Add([pscustomobject]@{ Off = $o; From = -2 })
+                    if ($pass -eq 'write') { Log (T 'logTsIoErr' (Format-Bytes $o) $_.Exception.InnerException.Message) }
+                }
+                $mb += $chunk / 1MB
+                if ($i % 8 -eq 0 -or $i -eq $n - 1) {
+                    $pct = ($i + 1) / $n * 50; if ($pass -eq 'read') { $pct += 50 }
+                    $sec = [math]::Max(0.1, ((Get-Date) - $t0).TotalSeconds)
+                    $sync.Status = '{0}  {1} / {2}' -f $step, (Format-Bytes (($i + 1) * $chunk)), (Format-Bytes ($n * $chunk)); $sync.Percent = $pct
+                    $sync.Detail = '{0:N1} MB/s' -f ($mb / $sec)
+                }
+            }
+            Log ('{0}: {1:N1} MB/s' -f $step, ($mb / [math]::Max(0.1, ((Get-Date) - $t0).TotalSeconds)))
+        }
+        $h.Dispose(); $h = $null
+        [W10SD.RawDisk]::TestEnd()
+
+        # the part that works: up to the first place that failed, or (data written further on came back here) the
+        # distance between the two places, the real size of the drive
+        $good = $size
+        foreach ($b in $bad) {
+            $g = $b.Off
+            if ($b.From -gt $b.Off) { $g = $b.From - $b.Off }
+            if ($g -lt $good) { $good = $g }
+        }
+        $label = 'USB'
+        if ($bad.Count) {
+            Log (T 'logTsBad' $bad.Count (Format-Bytes $good))
+            $mbUse = [int64][math]::Floor($good / 1MB) - 1
+            $lines = @("select disk $D", 'clean', 'convert mbr')
+            if ($mbUse -ge 64) {
+                $fs = 'exfat'; if ($good -le 32GB) { $fs = 'fat32' }
+                $lines += @("create partition primary size=$mbUse", "format fs=$fs label=`"$label`" quick", 'assign')
+            }
+            Invoke-Diskpart ($lines + @('rescan', 'exit'))
+            $msg = T 'stTsBad' (Format-Bytes $size) (Format-Bytes $good)
+            if ($mbUse -lt 64) { $msg = T 'stTsDead' (Format-Bytes $size) }
+            $sync.DoneText = $msg; $sync.DoneWarn = $true; $sync.DoneMsg = $msg
+        } else {
+            $fs = 'exfat'; if ($size -le 32GB) { $fs = 'fat32' }
+            Invoke-Diskpart @("select disk $D", 'clean', 'convert mbr', 'create partition primary', "format fs=$fs label=`"$label`" quick", 'assign', 'rescan', 'exit')
+            $k = 'stTsOk'; if (-not $Prm.Full) { $k = 'stTsOkQuick' }
+            $sync.DoneText = T $k (Format-Bytes $size); $sync.DoneMsg = $sync.DoneText
+        }
+        Log $sync.DoneText
+        $sync.Result = 'ok'
+    } catch {
+        if ($sync.Cancel -or $_.Exception.Message -eq 'WTG_CANCELLED') {
+            $sync.Result = 'cancel'; Log (T 'stCancelled'); Log (T 'logTsCancel')
+        } else {
+            $sync.Result = 'error'; $sync.Error = $_.Exception.Message; Log ('ERROR: ' + $_.Exception.Message)
+        }
+    } finally {
+        if ($h) { $h.Dispose() }
+        [W10SD.RawDisk]::TestEnd()
+        if ($hwStopped) { Start-Service ShellHWDetection -ErrorAction SilentlyContinue }
+        $sync.Done = $true
+    }
+}
+
+# WinPE in the boot menu of this PC: a WIM, or the WIM entries of a WinPE ISO / extracted ISO folder, are started from a
+# partition the boot manager can read. A WIM alone goes to \WinBoot; the files of an ISO go to the root of the partition
+# at the same paths as in the ISO (without its own boot files), so a WinPE that looks for its folders on the drives (e.g.
+# \SSTR of Sergei Strelec) finds them. \WinBoot (hidden) holds boot.sdi and one record per source (<id>.lst: its boot
+# entries, the files it brought, and files it needs that were already there from another source), so it can be removed
+# again without touching anything else. The system BCD store is backed up before it is changed.
+$WorkerPeBoot = {
+    $Prm = $sync.Params
+    $exe = "$env:windir\System32\bcdedit.exe"
+    $made = New-Object System.Collections.Generic.List[string]
+    $copied = New-Object System.Collections.Generic.List[string]
+    $src = $null; $man = $null; $ps = $null
+    # '' : the store of this PC; '/store "<path>" ' : the store of another disk
+    $pre = ''
+    function Get-Guid([string]$s) { if ($s -match '\{[0-9a-fA-F-]{36}\}') { return $Matches[0] }; throw (T 'errPbBcd' $s.Trim()) }
+    function Invoke-Bcd([string]$a) {
+        $r = Invoke-Native $exe ($pre + $a)
+        if ($r.Code -ne 0) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
+        return [string]$r.Out
+    }
+    function Format-Bytes([double]$B) { if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }; return ('{0:N0} MB' -f ($B / 1MB)) }
+    try {
+        $L = $Prm.Letter; $dir = "$L\WinBoot"
+        Set-Step (T 'stPbCopy')
+        # the boot menus written: this PC's, or the UEFI and BIOS ones of the chosen disk (found before anything is copied)
+        $stores = @([pscustomobject]@{ Fw = $Prm.Fw; Path = ''; Kind = '' })
+        if ($Prm.Target -eq 'disk') {
+            $ps = Open-PeStores ([int]$Prm.Disk)
+            $stores = @(foreach ($fw in 'uefi', 'bios') {
+                $sp = $ps.Uefi; if ($fw -eq 'bios') { $sp = $ps.Bios }
+                if ($sp -and @($Prm.Entries | Where-Object { $_.Fw -eq $fw }).Count) { [pscustomobject]@{ Fw = $fw; Path = $sp; Kind = "$fw." } }
+            })
+            if (-not $stores.Count) { throw (T 'errPbStore') }
+        }
+        if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        try { (Get-Item -LiteralPath $dir -Force).Attributes = 'Directory, Hidden, System' } catch {}
+
+        # what the other sources on this partition brought or use (records in \WinBootPE: added with an earlier version)
+        $owned = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+        foreach ($f in @(foreach ($q in $dir, "$L\WinBootPE") { Get-ChildItem -LiteralPath $q -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue })) {
+            $m = Read-XpManifest $f.FullName
+            foreach ($x in @($m.Files) + @($m.Shared)) { [void]$owned.Add($x.Rel) }
+        }
+
+        # --- the files: rel path -> source file
+        $jobs = New-Object System.Collections.Generic.List[object]
+        $shared = New-Object System.Collections.Generic.List[string]
+        $ents = @($Prm.Entries)
+        if ($Prm.Mode -eq 'wim') {
+            $jobs.Add([pscustomobject]@{ File = (Get-Item -LiteralPath $Prm.Wim -Force); Dest = "$dir\$($Prm.File)"; Rel = "WinBoot\$($Prm.File)" })
+        } else {
+            $src = Mount-Source $Prm.Src (-not [bool]$Prm.IsDir)
+            $root = $src.Root.TrimEnd('\')
+            $skipTop = 'bootmgr', 'bootmgr.efi', 'autorun.inf', 'boot', 'efi', '[BOOT]', 'System Volume Information', '$RECYCLE.BIN', 'WinBoot', 'WinBootPE'
+            $skip = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+            foreach ($w in @($Prm.Skip)) { [void]$skip.Add(([string]$w).TrimStart('\')) }
+            # the WIMs of the chosen entries are copied even when they are in a folder left out (\boot\boot.wim)
+            $want = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+            foreach ($e in @($Prm.Entries)) { [void]$want.Add(([string]$e.Wim).TrimStart('\')) }
+            $cand = New-Object System.Collections.Generic.List[object]
+            foreach ($top in @(Get-ChildItem -LiteralPath "$root\" -Force)) {
+                $out = $skipTop -contains $top.Name
+                $fl = @($top); if ($top.PSIsContainer) { $fl = @(Get-ChildItem -LiteralPath $top.FullName -Recurse -File -Force) }
+                foreach ($f in $fl) {
+                    Check-Cancel
+                    $rel = $f.FullName.Substring($root.Length + 1)
+                    if ($skip.Contains($rel) -or ($out -and -not $want.Contains($rel))) { continue }
+                    $cand.Add([pscustomobject]@{ File = $f; Rel = $rel })
+                }
+            }
+            # nothing but the chosen WIMs (and loose root files like autorun.ico or readme.txt): there are no folders for
+            # the WinPE to look for, so the WIMs go to \WinBoot like a single WIM and nothing is put at the root
+            $extra = @($cand | Where-Object { -not $want.Contains($_.Rel) -and ($_.Rel.Contains('\') -or $_.Rel -notmatch '\.(ico|txt|htm|html|url|nfo|md|pdf)$') })
+            if (-not $extra.Count) {
+                $base = ($Prm.Name -creplace '[^A-Za-z0-9_.-]', '_').Trim('_.'); if (-not $base) { $base = 'winpe' }
+                $map = @{}
+                foreach ($w in $want) {
+                    $fi = @($cand | Where-Object { $_.Rel -ieq $w })[0]
+                    if (-not $fi) { continue }
+                    $b = $base
+                    if ($want.Count -gt 1) { $b = $base + '_' + ([IO.Path]::GetFileNameWithoutExtension($w) -creplace '[^A-Za-z0-9_.-]', '_') }
+                    $fn = "$b.wim"; $k = 2
+                    while ((Test-Path -LiteralPath "$dir\$fn") -or @($map.Values) -contains $fn) { $fn = $b + '_' + $k + '.wim'; $k++ }
+                    $map[$w.ToLowerInvariant()] = $fn
+                    $jobs.Add([pscustomobject]@{ File = $fi.File; Dest = "$dir\$fn"; Rel = "WinBoot\$fn" })
+                }
+                $ents = @(foreach ($e in $ents) {
+                    $n = $map[([string]$e.Wim).TrimStart('\').ToLowerInvariant()]
+                    if ($n) { $e = $e.PSObject.Copy(); $e.Wim = "WinBoot\$n" }
+                    $e
+                })
+                $cand.Clear()
+            }
+            $conflict = New-Object System.Collections.Generic.List[string]
+            foreach ($c in $cand) {
+                $f = $c.File; $rel = $c.Rel
+                $dest = "$L\$rel"
+                if (Test-Path -LiteralPath $dest) {
+                    # already there from another source of ours, the same file: used, not copied again
+                    if ($owned.Contains($rel) -and (Get-Item -LiteralPath $dest -Force).Length -eq $f.Length) { $shared.Add($rel); continue }
+                    $conflict.Add($rel); continue
+                }
+                $jobs.Add([pscustomobject]@{ File = $f; Dest = $dest; Rel = $rel })
+            }
+            if ($conflict.Count) {
+                $shown = @($conflict | Select-Object -First 8 | ForEach-Object { "$L\$_" }) -join "`n"
+                if ($conflict.Count -gt 8) { $shown += "`n..." }
+                throw (T 'errPbConflict' $shown)
+            }
+        }
+        $need = [double](@($jobs | ForEach-Object { $_.File.Length }) | Measure-Object -Sum).Sum
+        $free = [double](Get-Volume -DriveLetter $L[0]).SizeRemaining
+        if ($free -lt $need + 64MB) { throw (T 'errPbSpace' $L (Format-Bytes $need)) }
+        Log (T 'logPbFiles' $jobs.Count (Format-Bytes $need) $shared.Count)
+
+        foreach ($j in $jobs) { $copied.Add($j.Dest) }
+        Copy-WithProgress $jobs.ToArray()
+        if (-not (Test-Path -LiteralPath "$dir\boot.sdi")) { Copy-Item -LiteralPath $Prm.Sdi -Destination "$dir\boot.sdi" -Force }
+        Check-Cancel
+
+        # DOS tools of Sergei Strelec (\SSTR\DOS\<name>.mbr: GRUB4DOS that starts <name>.iso / .img / .ima of the same
+        # folder): on the Tools list of a BIOS menu, which starts them like a boot sector. Names and order from its menu.lst.
+        $tools = @()
+        if ($Prm.Mode -ne 'wim') {
+            $have = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+            foreach ($x in @($jobs | ForEach-Object { $_.Rel }) + @($shared)) { [void]$have.Add($x) }
+            $names = @{}; $order = @{}; $i = 0
+            # culture-invariant in themselves (I <-> i also when the casing fix at the top of the file is not in effect)
+            $ro = [Text.RegularExpressions.RegexOptions]'IgnoreCase, CultureInvariant'
+            $rx = @{ title = [regex]::new('^\s*i?f?title\s+\[if exist /SSTR/DOS/([^/\]]+)\.\w+\]\s*(.+?)\s*$', $ro)
+                     mbr = [regex]::new('^SSTR\\DOS\\([^\\]+)\.mbr$', $ro) }
+            if (Test-Path -LiteralPath "$root\SSTR\menu.lst") {
+                foreach ($ml in [IO.File]::ReadAllLines("$root\SSTR\menu.lst", [Text.Encoding]::Default)) {
+                    $mm = $rx.title.Match($ml)
+                    if ($mm.Success) {
+                        $k = $mm.Groups[1].Value.ToLowerInvariant()
+                        if (-not $names.ContainsKey($k)) { $names[$k] = $mm.Groups[2].Value; $order[$k] = $i++ }
+                    }
+                }
+            }
+            $tools = @(foreach ($x in $have) {
+                $mm = $rx.mbr.Match($x); if (-not $mm.Success) { continue }
+                $b = $mm.Groups[1].Value; $k = $b.ToLowerInvariant()
+                # only with the image it starts
+                $img = [regex]::new('^SSTR\\DOS\\' + [regex]::Escape($b) + '\.(iso|img|ima)$', $ro)
+                if (-not @($have | Where-Object { $img.IsMatch($_) }).Count) { continue }
+                $n = $b; $o = 999
+                if ($names.ContainsKey($k)) { $n = $names[$k]; $o = $order[$k] }
+                [pscustomobject]@{ Name = $n.Replace('"', "'"); Path = '\' + $x; Order = $o }
+            }) | Sort-Object Order, Name
+        }
+
+        # --- the boot menu
+        Set-Step (T 'stPbBcd') 96
+        $bdir = Join-Path $env:ProgramData 'WinBoot Studio'
+        if (-not (Test-Path -LiteralPath $bdir)) { New-Item -ItemType Directory -Path $bdir -Force | Out-Null }
+        $ids = New-Object System.Collections.Generic.List[string]
+        foreach ($st in $stores) {
+            $pre = ''
+            if ($st.Path) {
+                # another disk's store is not in use: a copy of the file is its backup
+                $bak = Join-Path $bdir ('BCD_disk{0}_{1}_{2:yyyyMMdd_HHmmss}.bak' -f $Prm.Disk, $st.Fw, (Get-Date))
+                Copy-Item -LiteralPath $st.Path -Destination $bak -Force
+                $pre = "/store `"$($st.Path)`" "
+            } else {
+                $bak = Join-Path $bdir ('BCD_{0:yyyyMMdd_HHmmss}.bak' -f (Get-Date))
+                [void](Invoke-Bcd "/export `"$bak`"")
+            }
+            Log (T 'logPbBackup' $bak)
+            foreach ($e in @($ents | Where-Object { $_.Fw -eq $st.Fw })) {
+                $nm =([string]$e.Name).Replace('"', "'")
+                $dev = Get-Guid (Invoke-Bcd "/create /d `"$nm`" /device"); $made.Add("$pre|$dev")
+                # another disk: its partition as a partition of that disk (hd_partition). With partition= a disk attached
+                # from a VHD file is stored as "inside the file C:\...\x.vhdx of this PC", which the PC starting it does not
+                # have. The RAM disk of the entry can only be given by drive letter: it gets this partition afterwards (BcdFix).
+                $sdiDev = "partition=$L"; if ($st.Path) { $sdiDev = "hd_partition=$L" }
+                [void](Invoke-Bcd "/set $dev ramdisksdidevice $sdiDev")
+                [void](Invoke-Bcd "/set $dev ramdisksdipath \WinBoot\boot.sdi")
+                $os = Get-Guid (Invoke-Bcd "/create /d `"$nm`" /application osloader"); $made.Add("$pre|$os")
+                $rd = "ramdisk=[$L]\$(([string]$e.Wim).TrimStart('\')),$dev"
+                [void](Invoke-Bcd "/set $os device $rd")
+                [void](Invoke-Bcd "/set $os osdevice $rd")
+                [void](Invoke-Bcd "/set $os path $($e.Path)")
+                [void](Invoke-Bcd "/set $os systemroot $($e.SysRoot)")
+                [void](Invoke-Bcd "/set $os winpe yes")
+                [void](Invoke-Bcd "/set $os detecthal yes")
+                # the entry's own start settings from the ISO (e.g. the "Native (Old PC)" entries of Sergei Strelec)
+                foreach ($o in @($e.Opts)) { if ($o.Name -notin 'winpe', 'detecthal') { [void](Invoke-Native $exe "$pre/set $os $($o.Name) $($o.Value)") } }
+                [void](Invoke-Bcd "/displayorder $os /addlast")
+                $ids.Add("$($st.Kind)os|$os"); $ids.Add("$($st.Kind)dev|$dev")
+                Log (T 'logPbAdded' $nm $os ("$L\" + ([string]$e.Wim).TrimStart('\')))
+            }
+            if ($st.Fw -eq 'bios' -and @($tools).Count) {
+                $tdev = "partition=$L"; if ($st.Path) { $tdev = "hd_partition=$L" }
+                foreach ($t in $tools) {
+                    $tid = Get-Guid (Invoke-Bcd "/create /d `"$($t.Name)`" /application bootsector"); $made.Add("$pre|$tid")
+                    [void](Invoke-Bcd "/set $tid device $tdev")
+                    [void](Invoke-Bcd "/set $tid path `"$($t.Path)`"")
+                    [void](Invoke-Bcd "/toolsdisplayorder $tid /addlast")
+                    $ids.Add("$($st.Kind)tool|$tid")
+                }
+                Log (T 'logPbTools' @($tools).Count (@($tools | ForEach-Object { $_.Name }) -join ', '))
+            }
+            # a disk attached from a VHD file: bcdedit wrote the WIM's partition as "inside the VHD file of this PC"
+            if ($st.Path) {
+                $n = [W10SD.BcdFix]::PlainRamdisks($st.Path)
+                if ($n) { Log (T 'logPbPlain' $st.Fw.ToUpperInvariant() $n) }
+            }
+            if ($null -ne $Prm.Timeout) { [void](Invoke-Bcd "/timeout $([int]$Prm.Timeout)") }
+            # another disk's menu as text (Legacy): the boot manager shows it itself, before Windows starts, so it is
+            # there on the first start of a Windows To Go too (the graphical one is drawn by the Windows being started)
+            if ($st.Path) {
+                $r = Invoke-Native $exe "$pre/set {default} bootmenupolicy Legacy"
+                if ($r.Code -eq 0) { Log (T 'logPbLegacy' $st.Fw.ToUpperInvariant()) } else { Log ([string]$r.Out).Trim() }
+            }
+        }
+        $pre = ''
+
+        # --- the record
+        $man = "$dir\$($Prm.Id).lst"
+        $lines = New-Object System.Collections.Generic.List[string]
+        $lines.Add("Name=$($Prm.Name)"); $lines.Add("Source=$($Prm.Src)$($Prm.Wim)"); $lines.Add(('Added={0:yyyy-MM-dd HH:mm:ss}' -f (Get-Date)))
+        foreach ($i in $ids) { $lines.Add("Bcd=$i") }
+        foreach ($j in $jobs) { $lines.Add("File=main|$($j.Rel)") }
+        foreach ($s in $shared) { $lines.Add("Shared=main|$s") }
+        [IO.File]::WriteAllLines($man, [string[]]$lines, (New-Object System.Text.UTF8Encoding $false))
+        $made.Clear(); $copied.Clear()
+        $sync.DoneText = T 'stPbDone' $Prm.Name; $sync.DoneMsg = $sync.DoneText
+        $sync.Result = 'ok'
+    } catch {
+        # what was made is taken back: the boot entries and the copied files
+        foreach ($g in @($made)) { $a = $g.Split([char[]]'|', 2); [void](Invoke-Native $exe "$($a[0])/delete $($a[1]) /f") }
+        foreach ($f in @($copied)) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue } }
+        # and the folders that were made for them and are empty now
+        $dirs = @($copied | ForEach-Object { $p = [IO.Path]::GetDirectoryName($_); while ($p -and $p.Length -gt 3) { $p; $p = [IO.Path]::GetDirectoryName($p) } } | Sort-Object -Unique | Sort-Object Length -Descending)
+        foreach ($p in $dirs) { if ((Test-Path -LiteralPath $p) -and -not @(Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue).Count) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue } }
+        if ($sync.Cancel -or $_.Exception.Message -eq 'WTG_CANCELLED') {
+            $sync.Result = 'cancel'; Log (T 'stCancelled')
+        } else {
+            $sync.Result = 'error'; $sync.Error = $_.Exception.Message; Log ('ERROR: ' + $_.Exception.Message)
+        }
+    } finally {
+        if ($src) { Dismount-Source $src }
+        if ($ps) { Close-PeStores $ps }
+        $sync.Done = $true
+    }
+}
+
+
 function Start-Worker([scriptblock]$Script, [hashtable]$Params, [scriptblock]$OnDone) {
     $str = $Lang.en.Clone()
     foreach ($k in $Lang[$App.Lang].Keys) { $str[$k] = $Lang[$App.Lang][$k] }
     $sync.Str = $str; $sync.Params = $Params; $sync.Culture = [Threading.Thread]::CurrentThread.CurrentCulture
     $sync.Done = $false; $sync.Cancel = $false; $sync.Result = $null; $sync.Error = $null
-    $sync.Percent = -1; $sync.Status = ''; $sync.Detail = ''; $sync.Proc = $null; $sync.Scan = $null; $sync.DoneText = $null; $sync.DoneWarn = $false
+    $sync.Percent = -1; $sync.Status = ''; $sync.Detail = ''; $sync.Proc = $null; $sync.Scan = $null; $sync.DoneText = $null; $sync.DoneWarn = $false; $sync.DoneMsg = $null
 
     $rs = [runspacefactory]::CreateRunspace()
     $rs.ApartmentState = 'STA'; $rs.ThreadOptions = 'ReuseThread'
@@ -17090,7 +19036,9 @@ function Start-Worker([scriptblock]$Script, [hashtable]$Params, [scriptblock]$On
     $ps = [powershell]::Create()
     $ps.Runspace = $rs
     [void]$ps.AddScript($WorkerCommon.ToString() + "`r`nfunction Find-BiosBcd {" + $FindBiosBcd.ToString() + "}`r`n" +
-                        "function Read-XpManifest {" + $ReadXpManifest.ToString() + "}`r`n" + $WorkerLib.ToString() + "`r`n" + $Script.ToString())
+                        "function Read-XpManifest {" + $ReadXpManifest.ToString() + "}`r`n" +
+                        "function Open-PeStores {" + $OpenPeStores.ToString() + "}`r`nfunction Close-PeStores {" + $ClosePeStores.ToString() + "}`r`n" +
+                        $WorkerLib.ToString() + "`r`n" + $Script.ToString())
     $App.Worker   = @{ PS = $ps; RS = $rs; Handle = $ps.BeginInvoke() }
     $App.OnDone   = $OnDone
     $App.JobStart = Get-Date
@@ -17192,7 +19140,7 @@ function Get-TargetDisks {
 
 #region ---------------------------------------------------------------- Main window
 $Form = New-Object W10SD.AppForm
-$Form.Title = 'WinBoot Studio'
+$Form.Title = "$AppName  $AppVerText"
 $Form.MinimizeBox = $true
 $Form.SubtitleRight = 516
 $Form.SetDesignSize(800, 682)
@@ -17285,7 +19233,8 @@ foreach ($code in @($Lang.Keys | Sort-Object { $Lang[$_].langName })) {
 
 # --- tools menu (texts: Apply-Language, from the Tag)
 $ToolsMenu = [W10SD.DarkColors]::NewMenu()
-foreach ($it in @(@('mnuManage', { Start-Manage }), @('mnuRestore', { Start-Restore }), @('mnuUnattend', { [void](Show-UnattendBuilder $Form) }))) {
+foreach ($it in @(@('mnuManage', { Start-Manage }), @('mnuRestore', { Start-Restore }), @('mnuUnattend', { [void](Show-UnattendBuilder $Form) }),
+                  @('mnuHash', { Show-HashDialog }), @('mnuTest', { Start-Test }), @('mnuPeBoot', { Start-PeBoot }))) {
     $mi = New-Object System.Windows.Forms.ToolStripMenuItem
     $mi.Tag = $it[0]
     $mi.ForeColor = [W10SD.Theme]::Text
@@ -17486,7 +19435,7 @@ function Request-Cancel {
 }
 
 function Apply-Language {
-    $Form.Text = "$AppName  v$AppVersion"
+    $Form.Text = "$AppName  $AppVerText"
     $Form.Subtitle = T 'subtitle'
     $btnLang.Text = $Lang[$App.Lang].langName + '  ' + [char]0x25BE
     $btnAbout.Text = T 'btnAbout'
@@ -18901,8 +20850,46 @@ function Show-XpDialog {
 }
 #endregion
 
+# the help text is written with line breaks inside sentences; the box wraps it itself (its width and font differ by
+# language), so a sentence broken over lines is joined again. A line that ends a sentence (. : ! ? ...), a blank line
+# and a line starting with "- " or "12. " start a new paragraph; each paragraph keeps its indent, and its wrapped
+# lines start under its text, not under the "- " or "12. ".
+function Set-HelpText($Box, [string]$Text) {
+    $paras = [System.Collections.Generic.List[object]]::new()
+    $cur = $null
+    foreach ($ln in ($Text -replace "`r", '') -split "`n") {
+        $t = $ln.TrimEnd()
+        if (-not $t) { $cur = $null; $paras.Add([pscustomobject]@{ Ind = 0; Mark = 0; Text = '' }); continue }
+        $body = $t.TrimStart(); $ind = $t.Length - $body.Length
+        $mk = [regex]::Match($body, '^(-|\d+\.)\s+')
+        if ($cur -and -not $mk.Success -and $cur.Text -notmatch '[.:!?)。：！？]$') {
+            # Chinese and the like are not written with spaces between words
+            $sp = ' '; if ($cur.Text -match '[　-鿿＀-￯]$' -or $body -match '^[　-鿿＀-￯]') { $sp = '' }
+            $cur.Text += $sp + $body
+            continue
+        }
+        $cur = [pscustomobject]@{ Ind = $ind; Mark = $mk.Length; Text = $body }
+        $paras.Add($cur)
+    }
+    $Box.Text = ($paras | ForEach-Object { $_.Text }) -join "`n"
+    # pixels of n characters of the box's font (spaces for the indent, the marker itself for the hanging part)
+    $px = { param([string]$s) if (-not $s) { return 0 }
+        [System.Windows.Forms.TextRenderer]::MeasureText("|$s|", $Box.Font, [System.Drawing.Size]::Empty, 'NoPadding').Width -
+        [System.Windows.Forms.TextRenderer]::MeasureText('||', $Box.Font, [System.Drawing.Size]::Empty, 'NoPadding').Width }
+    $pos = 0
+    foreach ($p in $paras) {
+        if ($p.Text) {
+            $Box.Select($pos, $p.Text.Length)
+            $Box.SelectionIndent = & $px (' ' * $p.Ind)
+            $Box.SelectionHangingIndent = & $px $p.Text.Substring(0, $p.Mark)
+        }
+        $pos += $p.Text.Length + 1
+    }
+    $Box.Select(0, 0)
+}
+
 function Show-About {
-    $d = New-Dialog $AppName ("v$AppVersion") 640 600
+    $d = New-Dialog $AppName $AppVerText 640 600
     $card = New-Ctl 'Card' $d 20 80 600 444
     $links = @(
         @('erturk-dev.netlify.app', 'https://erturk-dev.netlify.app/'),
@@ -18956,9 +20943,9 @@ function Show-About {
     $help = New-Object System.Windows.Forms.RichTextBox
     $help.ReadOnly = $true; $help.BorderStyle = 'None'; $help.DetectUrls = $false
     $help.BackColor = [W10SD.Theme]::Field; $help.ForeColor = [W10SD.Theme]::Text; $help.Font = [W10SD.Theme]::Small
-    $help.Text = T 'helpText'
     [W10SD.Glass]::DarkScroll($help)
     Place $help 18 ($y + 52) 564 (444 - $y - 52 - 16)
+    Set-HelpText $help (T 'helpText')
     $card.Controls.Add($help)
     $ok = New-Ctl 'FlatButton' $d 500 540 120 38; $ok.Text = T 'btnCloseDlg'; $ok.Primary = $true
     $ctx = @{ d = $d }
@@ -19056,7 +21043,7 @@ $OnScanDone = {
 # \WinBoot\WinBoot.id of a disk (written by WinBoot Studio as the last step of preparing it), checked against the disk:
 # Ok = $true and Id, or Ok = $false and Err (the reason)
 function Read-WbsId([int]$Disk, [string]$WtgKey = 'errIsoWtg') {
-    $r = [pscustomobject]@{ Ok = $false; Err = (T 'errIsoNotWbs'); Id = $null; Root = $null }
+    $r = [pscustomobject]@{ Ok = $false; Err = (T 'errIsoNotWbs'); Id = $null; Root = $null; Dir = $null }
     $parts = @(Get-Partition -DiskNumber $Disk -ErrorAction SilentlyContinue)
     $id = $null; $host_ = $null
     foreach ($p in $parts) {
@@ -19069,7 +21056,7 @@ function Read-WbsId([int]$Disk, [string]$WtgKey = 'errIsoWtg') {
                 $k = $l.IndexOf('='); if ($k -gt 0) { $id[$l.Substring(0, $k).Trim()] = $l.Substring($k + 1).Trim() }
             }
         } catch { $id = $null; continue }
-        $host_ = $p; break
+        $host_ = $p; $r.Dir = "$($p.DriveLetter):\WinBoot"; break
     }
     if (-not $id -or -not $id.Mode -or -not $id.MainOffset) { return $r }
     if ($id.Mode -eq 'wtg') { $r.Err = T $WtgKey; return $r }
@@ -19317,7 +21304,7 @@ function Show-ManageDialog {
         if ($i -ge 0 -and $i -lt @($ctx.defKeys).Count) { $ctx.defSel = $ctx.defKeys[$i] }
     }.GetNewClosure())
 
-    # the drive: made by WinBoot Studio, not Windows To Go; its extra ISOs from the records (\WinBoot\extras) and, for
+    # the drive: made by WinBoot Studio, not Windows To Go; its extra ISOs from the records (extras) and, for
     # ISOs put on with v2 (no record, can not be taken off), from WinBoot.id
     $ctx.check = {
         # the new ISOs stay when another drive is chosen
@@ -19332,7 +21319,7 @@ function Show-ManageDialog {
             if (-not $c.Ok) { $ctx.info.ForeColor = [W10SD.Theme]::Danger; $ctx.info.Text = $c.Err }
             else {
                 $id = $c.Id
-                $mans = @(foreach ($f in @(Get-ChildItem -LiteralPath "$($c.Root)\WinBoot\extras" -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue)) {
+                $mans = @(foreach ($f in @(Get-ChildItem -LiteralPath "$($c.Dir)\extras" -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue)) {
                     try { Read-XpManifest $f.FullName } catch {}
                 }) | Sort-Object Order, Added
                 $old = New-Object System.Collections.Generic.List[string]
@@ -19522,11 +21509,11 @@ function Show-RestoreDialog {
         if ($i -lt 0 -or $i -ge $App.Devices.Count) { $ctx.info.Text = ''; return }
         $dv = $App.Devices[$i]
         $t = T 'rsOther'
-        # any \WinBoot\WinBoot.id (also of a Windows To Go drive or one changed afterwards)
+        # any WinBoot.id (also of a Windows To Go drive or one changed afterwards)
         try { $c = Read-WbsId $dv.Number; if ($c.Ok -or $c.Err -ne (T 'errIsoNotWbs')) { $t = T 'rsWbs' } } catch {}
         $p = T 'noParts'; if ($dv.Parts.Count) { $p = $dv.Parts -join '  ·  ' }
         $ctx.info.Text = $t + "`n" + (T 'lblParts') + ' ' + $p
-        # FAT32 only up to 32 GB (the format tools of Windows)
+        # FAT32 is offered first up to 32 GB; over that it is written by WinBoot Studio (files up to 4 GB)
         if ($dv.Size -le 32GB) { $ctx.seg.SelectedIndex = 0 } else { $ctx.seg.SelectedIndex = 1 }
     }.GetNewClosure()
     $dd.add_Changed({ & $ctx.check }.GetNewClosure())
@@ -19535,7 +21522,11 @@ function Show-RestoreDialog {
         if ($i -lt 0 -or $i -ge $App.Devices.Count) { return }
         $dv = $App.Devices[$i]
         $fs = @('FAT32', 'exFAT', 'NTFS')[$ctx.seg.SelectedIndex]
-        if ($fs -eq 'FAT32' -and $dv.Size -gt 32GB) { [void][W10SD.Dialogs]::Msg($ctx.d, (T 'errTitle'), (T 'errRsFat32'), [string[]]@((T 'btnOK')), 0, 2, 0); return }
+        # FAT32 up to 2 TB (2^32 sectors of 512 bytes); over 32 GB one more word on the 4 GB file limit
+        if ($fs -eq 'FAT32' -and $dv.Size -ge 2TB) { [void][W10SD.Dialogs]::Msg($ctx.d, (T 'errTitle'), (T 'errRsFat32'), [string[]]@((T 'btnOK')), 0, 2, 0); return }
+        if ($fs -eq 'FAT32' -and $dv.Size -gt 32GB) {
+            if ([W10SD.Dialogs]::Msg($ctx.d, (T 'warnTitle'), (T 'askRsFat32'), [string[]]@((T 'btnYes'), (T 'btnNo')), 0, 1, 1) -ne 0) { return }
+        }
         # characters a volume label can not have; FAT32: 11 characters, exFAT: 15
         $lb = $ctx.fl.Text.Trim() -replace '["*?/\\|<>:]', ''
         if ($fs -eq 'FAT32') { $lb = $lb -replace '[.,;+=\[\]]', '' }
@@ -19566,6 +21557,574 @@ function Start-Restore {
     Set-Busy $true
     Set-Status (T 'stRestore')
     Start-Worker $WorkerRestore $r $OnProcessDone
+}
+#endregion
+
+#region ---------------------------------------------------------------- Checksums of a file
+# MD5, SHA-1 and SHA-256 in one read of the file (in a runspace of its own, so the window stays usable), and a field
+# for a published value that is compared with all three
+function Show-HashDialog {
+    $d = New-Dialog (T 'hsTitle') (T 'hsSub') 640 548
+    $c = New-Caption $d 24 80 592; $c.Text = T 'hsFile'
+    $ff = New-Ctl 'Field' $d 24 100 460 34; $ff.ReadOnly = $true
+    $br = New-Ctl 'FlatButton' $d 492 100 124 34; $br.Text = T 'btnBrowse'
+    $gb = New-Ctl 'GlowBar' $d 24 146 592 8
+    $st = New-Text $d 24 160 592 20 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim)
+    $ctx = @{ d = $d; ff = $ff; gb = $gb; st = $st; f = @(); hs = $null; ps = $null; rs = $null; h = $null; path = '' }
+    $y = 192
+    foreach ($a in 'MD5', 'SHA-1', 'SHA-256') {
+        $cp = New-Caption $d 24 $y 592; $cp.Text = $a
+        $fl = New-Ctl 'Field' $d 24 ($y + 20) 592 34; $fl.ReadOnly = $true; $fl.Box.Font = [W10SD.Theme]::Mono
+        $ctx.f += $fl; $y += 62
+    }
+    $cc = New-Caption $d 24 $y 592; $cc.Text = T 'hsCompare'
+    $ctx.cmp = New-Ctl 'Field' $d 24 ($y + 20) 592 34; $ctx.cmp.Box.Font = [W10SD.Theme]::Mono; $ctx.cmp.MaxLength = 200
+    $ctx.res = New-Text $d 24 ($y + 60) 592 20 ([W10SD.Theme]::Body) ([W10SD.Theme]::Dim)
+    $ctx.calc = New-Ctl 'FlatButton' $d 368 490 120 38; $ctx.calc.Text = T 'hsCalc'; $ctx.calc.Primary = $true
+    $cl = New-Ctl 'FlatButton' $d 496 490 120 38; $cl.Text = T 'btnCloseDlg'
+
+    $ctx.compare = {
+        $v = ($ctx.cmp.Text -replace '[\s:-]', '').ToLowerInvariant()
+        $ctx.res.Text = ''
+        if (-not $v -or -not $ctx.f[0].Text) { return }
+        $i = [array]::IndexOf([string[]]@($ctx.f | ForEach-Object { $_.Text }), $v)
+        if ($i -ge 0) { $ctx.res.ForeColor = [W10SD.Theme]::Ok; $an = @('MD5', 'SHA-1', 'SHA-256')[$i]; $ctx.res.Text = T 'hsMatch' $an }
+        else { $ctx.res.ForeColor = [W10SD.Theme]::Danger; $ctx.res.Text = T 'hsNoMatch' }
+    }.GetNewClosure()
+    $ctx.stop = {
+        if ($ctx.hs) { $ctx.hs.Cancel = $true }
+        $ctx.timer.Stop()
+        if ($ctx.ps) { try { [void]$ctx.ps.EndInvoke($ctx.h) } catch {}; $ctx.ps.Dispose(); $ctx.rs.Close(); $ctx.rs.Dispose() }
+        $ctx.ps = $null; $ctx.hs = $null
+        $ctx.gb.Marquee = $false
+        $ctx.calc.Enabled = [bool]$ctx.path; $ctx.calc.Text = T 'hsCalc'
+    }.GetNewClosure()
+    $ctx.timer = New-Object System.Windows.Forms.Timer -Property @{ Interval = 150 }
+    $ctx.timer.Add_Tick({
+        $hs = $ctx.hs; if (-not $hs) { return }
+        $ctx.gb.Marquee = $false; $ctx.gb.Value = $hs.Pct
+        $ctx.st.Text = '{0:N0}%   {1:N0} MB/s' -f $hs.Pct, $hs.Speed
+        if (-not $hs.Done) { return }
+        $err = $hs.Err; $res = $hs.Res
+        & $ctx.stop
+        if ($err) { $ctx.st.ForeColor = [W10SD.Theme]::Danger; $ctx.st.Text = $err; return }
+        for ($i = 0; $i -lt 3; $i++) { $ctx.f[$i].Text = $res[$i] }
+        $ctx.st.ForeColor = [W10SD.Theme]::Dim; $ctx.st.Text = T 'hsDone' $hs.Secs
+        & $ctx.compare
+    }.GetNewClosure())
+    $ctx.start = {
+        if ($ctx.ps) { & $ctx.stop; $ctx.st.Text = ''; $ctx.gb.Value = 0; return }
+        foreach ($x in $ctx.f) { $x.Text = '' }
+        $ctx.res.Text = ''; $ctx.st.ForeColor = [W10SD.Theme]::Dim; $ctx.st.Text = ''
+        $ctx.hs = [hashtable]::Synchronized(@{ Pct = 0.0; Speed = 0.0; Done = $false; Cancel = $false; Res = $null; Err = $null; Secs = 0 })
+        $ctx.rs = [runspacefactory]::CreateRunspace(); $ctx.rs.Open()
+        $ctx.ps = [powershell]::Create(); $ctx.ps.Runspace = $ctx.rs
+        [void]$ctx.ps.AddScript({
+            param($hs, $path)
+            $fs = $null; $al = @()
+            try {
+                $al = @([Security.Cryptography.MD5]::Create(), [Security.Cryptography.SHA1]::Create(), [Security.Cryptography.SHA256]::Create())
+                $fs = New-Object IO.FileStream($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read, 1MB, [IO.FileOptions]::SequentialScan)
+                $buf = New-Object byte[] (4MB); $tot = [double][math]::Max(1, $fs.Length); $done = 0.0; $t0 = Get-Date
+                while (($n = $fs.Read($buf, 0, $buf.Length)) -gt 0) {
+                    if ($hs.Cancel) { return }
+                    foreach ($a in $al) { [void]$a.TransformBlock($buf, 0, $n, $null, 0) }
+                    $done += $n; $hs.Pct = $done / $tot * 100
+                    $hs.Speed = $done / 1MB / [math]::Max(0.1, ((Get-Date) - $t0).TotalSeconds)
+                }
+                foreach ($a in $al) { [void]$a.TransformFinalBlock((New-Object byte[] 0), 0, 0) }
+                $hs.Res = @($al | ForEach-Object { [BitConverter]::ToString($_.Hash).Replace('-', '').ToLowerInvariant() })
+                $hs.Secs = [int]((Get-Date) - $t0).TotalSeconds
+            } catch { $hs.Err = $_.Exception.Message }
+            finally { if ($fs) { $fs.Dispose() }; foreach ($a in $al) { $a.Dispose() }; $hs.Done = $true }
+        }).AddArgument($ctx.hs).AddArgument($ctx.path)
+        $ctx.h = $ctx.ps.BeginInvoke()
+        $ctx.gb.Marquee = $true; $ctx.calc.Text = T 'btnCancelDlg'
+        $ctx.timer.Start()
+    }.GetNewClosure()
+    $ctx.pick = {
+        param([string]$p)
+        if ($ctx.ps) { & $ctx.stop }
+        $ctx.path = $p; $ctx.ff.Text = $p
+        foreach ($x in $ctx.f) { $x.Text = '' }
+        $ctx.res.Text = ''; $ctx.gb.Value = 0
+        $ctx.st.ForeColor = [W10SD.Theme]::Dim; $ctx.st.Text = Format-Size (Get-Item -LiteralPath $p -Force).Length
+        $ctx.calc.Enabled = $true
+    }.GetNewClosure()
+    $br.Add_Click({
+        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Filter = ((T 'fltHash') + ' (*.iso;*.wim;*.esd;*.img;*.vhd;*.vhdx)|*.iso;*.wim;*.esd;*.img;*.vhd;*.vhdx|* (*.*)|*.*') }
+        if ($ctx.path) { $f.InitialDirectory = [IO.Path]::GetDirectoryName($ctx.path) }
+        if ($f.ShowDialog($ctx.d) -eq 'OK') { & $ctx.pick $f.FileName; & $ctx.start }
+    }.GetNewClosure())
+    $ctx.calc.Add_Click({ & $ctx.start }.GetNewClosure())
+    $ctx.cmp.Box.add_TextChanged({ & $ctx.compare }.GetNewClosure())
+    $cl.Add_Click({ $ctx.d.Close() }.GetNewClosure())
+    $d.Add_FormClosing({ & $ctx.stop }.GetNewClosure())
+    $d.Add_KeyDown({ param($o, $e) if ($e.KeyCode -eq 'Escape') { $ctx.d.Close() } }.GetNewClosure())
+    $ctx.calc.Enabled = $false
+    # the image of the main window, when it is a file
+    if ($App.ImagePath -and (Test-Path -LiteralPath $App.ImagePath -PathType Leaf)) { & $ctx.pick $App.ImagePath }
+    [void]$d.ShowDialog($Form)
+    $ctx.timer.Dispose()
+    $d.Dispose()
+}
+#endregion
+
+#region ---------------------------------------------------------------- Capacity and write test of a USB drive
+function Show-TestDialog {
+    $d = New-Dialog (T 'tsTitle') (T 'tsSub') 600 382
+    $capDev = New-Caption $d 24 80 552; $capDev.Text = T 'lblDevice'
+    $dd = New-Ctl 'DropField' $d 24 100 552 34
+    $info = New-Text $d 24 140 552 40 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim)
+    $capM = New-Caption $d 24 192 552; $capM.Text = T 'tsMode'
+    $seg = New-Ctl 'Segmented' $d 24 212 552 34; $seg.SetOptions([string[]]@((T 'tsQuick'), (T 'tsFull')))
+    $note = New-Text $d 24 256 552 60 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim)
+    $ok = New-Ctl 'FlatButton' $d 456 324 120 38; $ok.Text = T 'btnTsStart'; $ok.Primary = $true
+    $cn = New-Ctl 'FlatButton' $d 328 324 120 38; $cn.Text = T 'btnCancelDlg'
+    $ctx = @{ d = $d; dd = $dd; info = $info; seg = $seg; note = $note; r = $null }
+    $ctx.check = {
+        $i = $ctx.dd.SelectedIndex
+        $nk = @('tsNoteQuick', 'tsNoteFull')[$ctx.seg.SelectedIndex]; $ctx.note.Text = T $nk
+        if ($i -lt 0 -or $i -ge $App.Devices.Count) { $ctx.info.Text = ''; return }
+        $dv = $App.Devices[$i]
+        $p = T 'noParts'; if ($dv.Parts.Count) { $p = $dv.Parts -join '  ·  ' }
+        $ctx.info.Text = (T 'lblParts') + ' ' + $p
+    }.GetNewClosure()
+    $dd.add_Changed({ & $ctx.check }.GetNewClosure())
+    $seg.add_Changed({ & $ctx.check }.GetNewClosure())
+    $ok.Add_Click({
+        $i = $ctx.dd.SelectedIndex
+        if ($i -lt 0 -or $i -ge $App.Devices.Count) { return }
+        $dv = $App.Devices[$i]
+        $ctx.r = @{ Disk = $dv.Number; Display = $dv.Display; Full = ($ctx.seg.SelectedIndex -eq 1); Dev = $dv }
+        $ctx.d.Close()
+    }.GetNewClosure())
+    $cn.Add_Click({ $ctx.d.Close() }.GetNewClosure())
+    $d.Add_KeyDown({ param($o, $e) if ($e.KeyCode -eq 'Escape') { $ctx.d.Close() } }.GetNewClosure())
+    $dd.Placeholder = T 'devNoneItem'
+    $dd.SetItems([string[]]@($App.Devices | ForEach-Object { $_.Display }), [math]::Max(0, $dropDevice.SelectedIndex))
+    & $ctx.check
+    [void]$d.ShowDialog($Form)
+    $d.Dispose()
+    return $ctx.r
+}
+
+function Start-Test {
+    if ($App.Busy) { return }
+    $r = Show-TestDialog
+    if (-not $r) { return }
+    if ((Show-Msg (T 'warnErase' (Get-EraseText $r.Dev)) 'warn' 'OKCancel' (T 'btnContinue')) -ne 'OK') { return }
+    $r.Remove('Dev')
+    $m = T 'tsQuick'; if ($r.Full) { $m = T 'tsFull' }
+    Write-Log '------------------------------------------------------------'
+    Write-Log (T 'logTsStart' $r.Display $m)
+    Set-Busy $true
+    Set-Status (T 'stTsClean')
+    Start-Worker $WorkerTest $r $OnProcessDone
+}
+#endregion
+
+#region ---------------------------------------------------------------- WinPE in the boot menu of this PC
+function Get-PeBootFw {
+    if ($env:firmware_type -eq 'UEFI') { return 'uefi' }
+    if ($env:firmware_type -eq 'Legacy') { return 'bios' }
+    try { if ((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control' -Name PEFirmwareType -ErrorAction Stop).PEFirmwareType -eq 2) { return 'uefi' } } catch {}
+    return 'bios'
+}
+
+function Get-PeBootHostArch {
+    if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { return 'arm64' }
+    if ($env:PROCESSOR_ARCHITECTURE -eq 'x86' -and -not $env:PROCESSOR_ARCHITEW6432) { return 'x86' }
+    return 'amd64'
+}
+
+# UEFI starts only its own architecture; BIOS on a 64-bit PC starts 32-bit WinPE too
+function Test-PeBootArch([string]$Arch, [string]$Fw, [string]$HostArch = '') {
+    $h = $HostArch; if (-not $h) { $h = Get-PeBootHostArch }
+    return ($Arch -eq $h -or ($Fw -eq 'bios' -and $h -eq 'amd64' -and $Arch -eq 'x86'))
+}
+
+# the architecture of a Windows on another disk (its kernel's PE header): its boot manager is the same one
+function Get-PeBootWinArch([string]$Root) {
+    try {
+        $fs = [IO.File]::OpenRead("$Root\Windows\System32\ntoskrnl.exe")
+        try { $h = New-Object byte[] 1024; [void]$fs.Read($h, 0, 1024) } finally { $fs.Dispose() }
+        $pe = [BitConverter]::ToInt32($h, 0x3C)
+        if ($pe -gt 0 -and $pe -lt 1018) {
+            switch ([int][BitConverter]::ToUInt16($h, $pe + 4)) { 0x8664 { return 'amd64' } 0x14C { return 'x86' } 0xAA64 { return 'arm64' } }
+        }
+    } catch {}
+    return 'amd64'
+}
+
+# where WinPE can be added: the boot menu of this PC, or of another disk with Windows on it (a Windows To Go drive,
+# an attached VHD); the stores of a disk are looked at when it is chosen
+function Get-PeBootTargets {
+    $fw = Get-PeBootFw
+    $t = @([pscustomobject]@{ Kind = 'pc'; Disk = -1; Fws = @($fw); Arch = (Get-PeBootHostArch); Win = ''; Display = (T 'pbThisPc' $fw.ToUpperInvariant()) })
+    foreach ($d in @(Get-Disk -ErrorAction SilentlyContinue | Sort-Object Number)) {
+        if ($d.IsBoot -or $d.IsSystem -or -not $d.Size) { continue }
+        $win = $null
+        foreach ($p in @(Get-Partition -DiskNumber $d.Number -ErrorAction SilentlyContinue | Sort-Object Offset)) {
+            if ([int]$p.DriveLetter -eq 0) { continue }
+            $L = "$($p.DriveLetter):"
+            if ((Test-Path -LiteralPath "$L\Windows\System32\winload.efi") -or (Test-Path -LiteralPath "$L\Windows\System32\winload.exe")) { $win = $L; break }
+        }
+        if (-not $win) { continue }
+        $model = ([string]$d.FriendlyName).Trim()
+        $t += [pscustomobject]@{ Kind = 'disk'; Disk = [int]$d.Number; Fws = @(); Arch = (Get-PeBootWinArch $win); Win = $win
+                                 Display = ('{0} {1}  ·  {2}  ·  {3}  ·  Windows {4}' -f (T 'disk'), $d.Number, $model, (Format-Size $d.Size), $win) }
+    }
+    return $t
+}
+
+function Get-PeBootTimeout {
+    $bm = @(Get-BcdBlocks (& "$env:windir\System32\bcdedit.exe" /enum '{bootmgr}' /v 2>$null))
+    if ($bm.Count -and $bm[0].ContainsKey('timeout')) { return [int]@($bm[0]['timeout'])[0] }
+    return $null
+}
+
+# partitions the boot manager can read: NTFS or FAT32, not encrypted with BitLocker; on an internal disk for this PC's
+# menu, on the disk itself for another disk's menu
+function Get-PeBootParts([int]$Disk = -1) {
+    $enc = @{}
+    try {
+        foreach ($v in @(Get-CimInstance -Namespace 'root\cimv2\Security\MicrosoftVolumeEncryption' -ClassName Win32_EncryptableVolume -ErrorAction Stop)) {
+            if ($v.DriveLetter -and [int]$v.ConversionStatus -ne 0) { $enc[([string]$v.DriveLetter).ToUpperInvariant()] = $true }
+        }
+    } catch {}
+    $ok = @(); $locked = @()
+    foreach ($p in @(Get-Partition -ErrorAction SilentlyContinue | Where-Object { [int]$_.DriveLetter -ne 0 } | Sort-Object DriveLetter)) {
+        $L = "$($p.DriveLetter):"
+        if ($Disk -ge 0) {
+            if ([int]$p.DiskNumber -ne $Disk) { continue }
+        } else {
+            $dk = Get-Disk -Number $p.DiskNumber -ErrorAction SilentlyContinue
+            if (-not $dk -or [string]$dk.BusType -in 'USB', 'SD', 'MMC' -or [string]$dk.BusType -match 'Virtual|File Backed') { continue }
+        }
+        $v = $null; try { $v = $p | Get-Volume -ErrorAction Stop } catch {}
+        if (-not $v -or [string]$v.FileSystemType -notin 'NTFS', 'FAT32') { continue }
+        if ($enc[$L]) { $locked += $L; continue }
+        $lb = ([string]$v.FileSystemLabel).Trim(); if ($lb) { $lb = "  $lb" }
+        $ok += [pscustomobject]@{ Letter = $L; Free = [double]$v.SizeRemaining
+                                  Display = '{0}{1}  ·  {2}  ·  {3}' -f $L, $lb, $v.FileSystemType, (T 'pbFree' (Format-Size $v.SizeRemaining)) }
+    }
+    return @{ Ok = $ok; Locked = $locked }
+}
+
+# the sources added with WinBoot Studio: one record (\WinBoot\<id>.lst; \WinBootPE\ with an earlier version) per source on the partitions. Bcd kinds
+# os / dev: this PC's menu; uefi.os, bios.dev ...: the menus of the disk the record is on.
+function Get-PeBootGroups {
+    foreach ($v in @(Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter -and $_.DriveType -in 'Fixed', 'Removable' } | Sort-Object DriveLetter)) {
+        $dirs = @("$($v.DriveLetter):\WinBoot", "$($v.DriveLetter):\WinBootPE" | Where-Object { Test-Path -LiteralPath $_ })
+        if (-not $dirs.Count) { continue }
+        $dn = -1; try { $dn = [int](Get-Partition -DriveLetter $v.DriveLetter -ErrorAction Stop).DiskNumber } catch {}
+        foreach ($f in @(foreach ($dir in $dirs) { Get-ChildItem -LiteralPath $dir -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue })) {
+            $m = Read-XpManifest $f.FullName
+            $m | Add-Member -NotePropertyName Letter -NotePropertyValue "$($v.DriveLetter):" -Force
+            $m | Add-Member -NotePropertyName Disk -NotePropertyValue $dn -Force
+            $m | Add-Member -NotePropertyName OnDisk -NotePropertyValue ([bool]@($m.Bcd | Where-Object { $_.Fw.Contains('.') }).Count) -Force
+            $m
+        }
+    }
+}
+
+# what is known of a WIM: the image the boot manager starts (boot index of the header), its architecture and name;
+# Err when it can not be started from the boot menu of this PC
+function Get-PeBootWim([string]$Path, $Tg) {
+    $r = [pscustomobject]@{ Path = $Path; Size = 0.0; Index = 0; Arch = ''; Name = ''; Err = $null; Fws = @() }
+    try {
+        $fs = [IO.File]::OpenRead($Path)
+        try { $hd = New-Object byte[] 124; [void]$fs.Read($hd, 0, 124); $r.Size = [double]$fs.Length } finally { $fs.Dispose() }
+        if ([Text.Encoding]::ASCII.GetString($hd, 0, 5) -ne 'MSWIM') { $r.Err = T 'errPbWim'; return $r }
+        $r.Index = [int][BitConverter]::ToUInt32($hd, 0x78)
+        if ($r.Index -lt 1) { $r.Err = T 'errPbBoot'; return $r }
+        $im = Get-WindowsImage -ImagePath $Path -Index $r.Index -ErrorAction Stop
+        $r.Arch = switch ([int]$im.Architecture) { 0 { 'x86' } 9 { 'amd64' } 12 { 'arm64' } default { '?' } }
+        $r.Name = [string]$im.ImageName
+    } catch { $r.Err = $_.Exception.Message; return $r }
+    # the menus (firmwares) of the target that can start it
+    $r.Fws = @($Tg.Fws | Where-Object { Test-PeBootArch $r.Arch $_ $Tg.Arch })
+    if (-not $r.Fws.Count) {
+        $fs = (@($Tg.Fws) -join ' + ').ToUpperInvariant()
+        if ($Tg.Kind -eq 'pc') { $r.Err = T 'errPbArch' $r.Arch $Tg.Arch $fs } else { $r.Err = T 'errPbArchD' $r.Arch $Tg.Arch $fs }
+    }
+    return $r
+}
+
+# a source taken off: its boot entries, and the files it brought or used that no other source uses (a file it shared
+# with a source removed before it goes with the last one), then the folders left empty
+function Remove-PeBootGroup($m) {
+    $exe = "$env:windir\System32\bcdedit.exe"
+    $bdir = Join-Path $env:ProgramData 'WinBoot Studio'
+    if (-not (Test-Path -LiteralPath $bdir)) { New-Item -ItemType Directory -Path $bdir -Force | Out-Null }
+    if ($m.OnDisk) {
+        # the menus of the disk the record is on
+        $ps = Open-PeStores $m.Disk
+        try {
+            foreach ($fw in 'uefi', 'bios') {
+                $sp = $ps.Uefi; if ($fw -eq 'bios') { $sp = $ps.Bios }
+                $bs = @($m.Bcd | Where-Object { $_.Fw -like "$fw.*" })
+                if (-not $sp -or -not $bs.Count) { continue }
+                $bak = Join-Path $bdir ('BCD_disk{0}_{1}_{2:yyyyMMdd_HHmmss}.bak' -f $m.Disk, $fw, (Get-Date))
+                Copy-Item -LiteralPath $sp -Destination $bak -Force
+                Write-Log (T 'logPbBackup' $bak)
+                foreach ($kind in 'tool', 'os', 'dev') { foreach ($b in @($bs | Where-Object { $_.Fw -eq "$fw.$kind" })) { [void](& $exe /store $sp /delete $b.Id /f 2>&1) } }
+            }
+        } finally { Close-PeStores $ps }
+    } else {
+        $bak = Join-Path $bdir ('BCD_{0:yyyyMMdd_HHmmss}.bak' -f (Get-Date))
+        $o = & $exe /export $bak 2>&1
+        if ($LASTEXITCODE -ne 0) { throw (T 'errPbBcd' ([string]($o -join ' ')).Trim()) }
+        Write-Log (T 'logPbBackup' $bak)
+        # entries first, then their RAM disk devices; one that is gone already (removed by hand) is no error
+        foreach ($kind in 'tool', 'os', 'dev') { foreach ($b in @($m.Bcd | Where-Object { $_.Fw -eq $kind })) { [void](& $exe /delete $b.Id /f 2>&1) } }
+    }
+    # the folder of the record (\WinBoot; \WinBootPE when it was added with an earlier version)
+    $L = $m.Letter; $dir = [IO.Path]::GetDirectoryName($m.Path)
+    $keep = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($f in @(foreach ($q in "$L\WinBoot", "$L\WinBootPE") { Get-ChildItem -LiteralPath $q -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue })) {
+        if ($f.FullName -ieq $m.Path) { continue }
+        $o2 = Read-XpManifest $f.FullName
+        foreach ($x in @($o2.Files) + @($o2.Shared)) { [void]$keep.Add($x.Rel) }
+    }
+    $dirs = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($x in @($m.Files) + @($m.Shared)) {
+        if ($keep.Contains($x.Rel)) { continue }
+        $p = "$L\$($x.Rel)"
+        if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
+        $q = [IO.Path]::GetDirectoryName($p); while ($q -and $q.Length -gt 3) { [void]$dirs.Add($q); $q = [IO.Path]::GetDirectoryName($q) }
+    }
+    foreach ($q in @($dirs | Sort-Object Length -Descending)) {
+        if ($q -ieq $dir) { continue }
+        if ((Test-Path -LiteralPath $q) -and -not @(Get-ChildItem -LiteralPath $q -Force -ErrorAction SilentlyContinue).Count) { Remove-Item -LiteralPath $q -Force -ErrorAction SilentlyContinue }
+    }
+    Remove-Item -LiteralPath $m.Path -Force -ErrorAction SilentlyContinue
+    # the last one: boot.sdi goes too, and the folder when nothing else is in it (WinBoot.id of the drive stays)
+    if (-not @(Get-ChildItem -LiteralPath $dir -Filter '*.lst' -File -Force -ErrorAction SilentlyContinue).Count) {
+        Remove-Item -LiteralPath "$dir\boot.sdi" -Force -ErrorAction SilentlyContinue
+        if (-not @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue).Count) { Remove-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue }
+    }
+    Write-Log (T 'logPbRemoved' $m.Name)
+}
+
+function Show-PeBootDialog {
+    $max = 5
+    $d = New-Dialog (T 'pbTitle') (T 'pbSub') 700 720
+    $cg = New-Caption $d 24 80 652; $cg.Text = T 'pbTarget'
+    $gd = New-Ctl 'DropField' $d 24 100 652 34
+    $card = New-Ctl 'Card' $d 20 146 660 244
+    $cap = New-Caption $card 18 14 624; $cap.Text = T 'pbList'
+    $ctx = @{ d = $d; gd = $gd; tgs = @(Get-PeBootTargets); tg = $null; rows = @(); list = @(); src = $null; parts = $null; r = $null; max = $max }
+    $d.Tag = $ctx
+    for ($i = 0; $i -lt $max; $i++) {
+        $y = 42 + $i * 38
+        $nm = New-Text $card 18 ($y + 7) 380 20 ([W10SD.Theme]::Body) ([W10SD.Theme]::Text); $nm.AutoEllipsis = $true
+        $inf = New-Text $card 404 ($y + 8) 192 20 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim); $inf.AutoEllipsis = $true
+        $rm = New-Ctl 'FlatButton' $card 604 $y 38 32; $rm.Font = [W10SD.Theme]::Icon; $rm.Text = [string][char]0xE74D; $rm.Tag = $i
+        $ctx.rows += , @{ nm = $nm; inf = $inf; rm = $rm }
+    }
+    $ctx.none = New-Text $card 18 48 624 40 ([W10SD.Theme]::Body) ([W10SD.Theme]::Dim); $ctx.none.Text = T 'pbNone'
+    $cw = New-Caption $d 24 406 652; $cw.Text = T 'pbWim'
+    $ctx.wf = New-Ctl 'Field' $d 24 426 470 34; $ctx.wf.ReadOnly = $true
+    $br = New-Ctl 'FlatButton' $d 502 426 124 34; $br.Text = T 'btnBrowse'
+    $bd = New-Ctl 'FlatButton' $d 634 426 42 34; $bd.Font = [W10SD.Theme]::Icon; $bd.Text = [string][char]0xE8B7
+    $ToolTip.SetToolTip($bd, (T 'xpPickDir'))
+    $ctx.wi = New-Text $d 24 466 652 38 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim)
+    $cn1 = New-Caption $d 24 510 220; $cn1.Text = T 'pbName'
+    $cp1 = New-Caption $d 254 510 296; $cp1.Text = T 'pbPart'
+    $ct1 = New-Caption $d 560 510 116; $ct1.Text = T 'pbTimeout'
+    $ctx.nf = New-Ctl 'Field' $d 24 530 220 34; $ctx.nf.MaxLength = 60
+    $ctx.pd = New-Ctl 'DropField' $d 254 530 296 34
+    $ctx.tf = New-Ctl 'Field' $d 560 530 116 34; $ctx.tf.MaxLength = 3
+    $ctx.pn = New-Text $d 24 570 652 86 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim)
+    $ctx.add = New-Ctl 'FlatButton' $d 560 662 120 38; $ctx.add.Text = T 'pbAdd'; $ctx.add.Primary = $true
+    $cl = New-Ctl 'FlatButton' $d 432 662 120 38; $cl.Text = T 'btnCloseDlg'
+
+    $ctx.ready = { [bool]($ctx.tg -and -not $ctx.tg.Err -and $ctx.src -and -not $ctx.src.Err -and $ctx.parts.Ok.Count -and $ctx.list.Count -lt $ctx.max) }.GetNewClosure()
+    # the records of the chosen menu: this PC's, or those on the chosen disk
+    $ctx.load = {
+        $tg = $ctx.tg
+        $ctx.list = @(Get-PeBootGroups | Where-Object { if ($tg.Kind -eq 'pc') { -not $_.OnDisk } else { $_.OnDisk -and $_.Disk -eq $tg.Disk } })
+        for ($i = 0; $i -lt $ctx.max; $i++) {
+            $r = $ctx.rows[$i]; $on = $i -lt $ctx.list.Count
+            $r.nm.Visible = $on; $r.inf.Visible = $on; $r.rm.Visible = $on
+            if ($on) {
+                $m = $ctx.list[$i]
+                # entries in the menu that has the most of them (a disk's UEFI and BIOS menus get the same ones)
+                $n = [int](@($m.Bcd | Where-Object { $_.Fw -match '(^|\.)os$' } | Group-Object Fw | ForEach-Object { $_.Count }) | Measure-Object -Maximum).Maximum
+                $r.nm.Text = $m.Name; $r.inf.Text = T 'pbRowInfo' $n $m.Letter
+            }
+        }
+        $ctx.none.Visible = -not $ctx.list.Count
+        $ctx.add.Enabled = & $ctx.ready
+    }.GetNewClosure()
+    $ctx.check = {
+        $s = $ctx.src
+        $ctx.add.Enabled = & $ctx.ready
+        if ($ctx.tg.Err) { $ctx.wi.ForeColor = [W10SD.Theme]::Danger; $ctx.wi.Text = $ctx.tg.Err; return }
+        # nothing chosen yet: what the two buttons are for
+        if (-not $s) { $ctx.wi.ForeColor = [W10SD.Theme]::Dim; $ctx.wi.Text = T 'pbSrcHint'; return }
+        if ($s.Err) { $ctx.wi.ForeColor = [W10SD.Theme]::Danger; $ctx.wi.Text = $s.Err; return }
+        $ctx.wi.ForeColor = [W10SD.Theme]::Dim; $ctx.wi.Text = $s.Info
+    }.GetNewClosure()
+    # a WIM: copied to \WinBoot; an ISO or folder: its WIM entries the chosen menu can start are chosen
+    $ctx.pick = {
+        param([string]$p)
+        $tg = $ctx.tg
+        $ctx.d.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+        try {
+            $s = [pscustomobject]@{ Mode = 'wim'; Path = $p; IsDir = $false; Err = $null; Info = ''; Name = ''; Size = 0.0; Entries = @(); Skip = @(); Wim = $null }
+            if (-not (Test-Path -LiteralPath $p -PathType Container) -and [IO.Path]::GetExtension($p) -ieq '.wim') {
+                $w = Get-PeBootWim $p $tg
+                $s.Err = $w.Err; $s.Wim = $w; $s.Size = $w.Size; $s.Name = [IO.Path]::GetFileNameWithoutExtension($p)
+                if (-not $w.Err) { $s.Info = T 'pbWimInfo' $w.Name $w.Arch (Format-Size $w.Size) $w.Index }
+            } else {
+                $s.Mode = 'iso'; $s.IsDir = Test-Path -LiteralPath $p -PathType Container
+                $x = $null
+                try { $x = Get-XpInfo $p } catch { $s.Err = $_.Exception.Message }
+                if ($x) {
+                    $s.Name = $x.Name
+                    $fit = @($x.Entries | Where-Object { @($tg.Fws) -contains $_.Fw -and (Test-PeBootArch $_.Arch $_.Fw $tg.Arch) })
+                    $fs = (@($tg.Fws) -join ' + ').ToUpperInvariant()
+                    if ($x.IsWin) { $s.Err = T 'errPbWin' }
+                    elseif (-not $fit.Count) { if ($tg.Kind -eq 'pc') { $s.Err = T 'errPbNoEnt' $fs $tg.Arch } else { $s.Err = T 'errPbNoEntD' $fs $tg.Arch } }
+                    else {
+                        $off = Show-XpPickDialog ([pscustomobject]@{ Name = $x.Name; Entries = $fit; Tools = @(); Off = [string[]]@() }) $ctx.d
+                        if ($null -eq $off) { return }
+                        $on = @(for ($i = 0; $i -lt $fit.Count; $i++) { if ($off -notcontains "e$i") { $fit[$i] } })
+                        if (-not $on.Count) { return }
+                        # the WIM files of the entries left out are not copied (unless a chosen entry uses the same file)
+                        $use = @($on | ForEach-Object { $_.Wim.TrimStart('\').ToLowerInvariant() })
+                        $s.Skip = @($x.Entries | ForEach-Object { $_.Wim.TrimStart('\') } | Where-Object { $use -notcontains $_.ToLowerInvariant() } | Sort-Object -Unique)
+                        $s.Entries = $on; $s.Size = $x.Total
+                        $s.Info = T 'pbIsoInfo' $x.Name $on.Count (Format-Size $x.Total)
+                    }
+                }
+            }
+            $ctx.src = $s
+            $ctx.wf.Text = $p
+            $ctx.nf.Text = $s.Name
+        } finally { $ctx.d.Cursor = [System.Windows.Forms.Cursors]::Default }
+        & $ctx.check
+    }.GetNewClosure()
+    # another menu chosen: its partitions, wait and records; a disk's stores are looked for now (its EFI system
+    # partition gets a letter for a moment)
+    $ctx.target = {
+        $i = $gd.SelectedIndex; if ($i -lt 0) { $i = 0 }
+        $tg = $ctx.tgs[$i]
+        $tg | Add-Member -NotePropertyName Err -NotePropertyValue $null -Force
+        $tg | Add-Member -NotePropertyName Timeout -NotePropertyValue $null -Force
+        $ctx.d.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+        try {
+            if ($tg.Kind -eq 'pc') { $tg.Timeout = Get-PeBootTimeout }
+            else {
+                $st = $null
+                try {
+                    $st = Open-PeStores $tg.Disk
+                    $tg.Fws = @(@('uefi', $st.Uefi), @('bios', $st.Bios) | Where-Object { $_[1] } | ForEach-Object { $_[0] })
+                    $tg.Timeout = $st.Timeout
+                } catch { $tg.Err = $_.Exception.Message } finally { Close-PeStores $st }
+                if (-not $tg.Err -and -not $tg.Fws.Count) { $tg.Err = T 'errPbStore' }
+            }
+            $ctx.tg = $tg
+            $ctx.parts = Get-PeBootParts $tg.Disk
+            $ctx.pd.Placeholder = T 'pbNoPart'
+            # a disk's own Windows partition is chosen first (not its small boot partition)
+            $pi = 0; $ok = @($ctx.parts.Ok)
+            for ($k = 0; $k -lt $ok.Count; $k++) { if ($tg.Win -and $ok[$k].Letter -eq $tg.Win) { $pi = $k } }
+            $ctx.pd.SetItems([string[]]@($ok | ForEach-Object { $_.Display }), $pi)
+            $n = T 'pbNote'
+            if ($ctx.parts.Locked.Count) { $n = (T 'pbLocked' ($ctx.parts.Locked -join ', ')) + "`n" + $n }
+            $ctx.pn.Text = $n
+            if ($tg.Timeout -and $tg.Timeout -ge 5) { $ctx.tf.Text = [string]$tg.Timeout } else { $ctx.tf.Text = '10' }
+        } finally { $ctx.d.Cursor = [System.Windows.Forms.Cursors]::Default }
+        & $ctx.load
+        # what the source has for this menu is read again
+        $p = $ctx.wf.Text; $ctx.src = $null
+        if ($p -and -not $tg.Err -and (Test-Path -LiteralPath $p)) { & $ctx.pick $p } else { if (-not $p) { $ctx.nf.Text = '' }; & $ctx.check }
+    }.GetNewClosure()
+    foreach ($r in $ctx.rows) {
+        $r.rm.Add_Click({
+            param($o, $e)
+            $m = $ctx.list[[int]$o.Tag]
+            if ([W10SD.Dialogs]::Msg($ctx.d, (T 'warnTitle'), (T 'askPbRemove' $m.Name), [string[]]@((T 'btnNo'), (T 'btnYes')), 1, 1, 0) -ne 1) { return }
+            $ctx.d.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+            $ok = $false
+            try { Remove-PeBootGroup $m; $ok = $true } catch { [void][W10SD.Dialogs]::Msg($ctx.d, (T 'errTitle'), $_.Exception.Message, [string[]]@((T 'btnOK')), 0, 2, 0) }
+            finally { $ctx.d.Cursor = [System.Windows.Forms.Cursors]::Default }
+            # said in a window too, not only in the log
+            if ($ok) { [void][W10SD.Dialogs]::Msg($ctx.d, $AppName, (T 'msgPbRemoved' $m.Name), [string[]]@((T 'btnOK')), 0, 0, 0) }
+            & $ctx.load
+        }.GetNewClosure())
+    }
+    $gd.add_Changed({ & $ctx.target }.GetNewClosure())
+    $br.Add_Click({
+        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Filter = ((T 'fltPe') + ' (*.wim;*.iso)|*.wim;*.iso') }
+        if ($f.ShowDialog($ctx.d) -eq 'OK') { & $ctx.pick $f.FileName }
+    }.GetNewClosure())
+    $bd.Add_Click({ $p = Select-Folder (T 'xpPickDir') $ctx.d; if ($p) { & $ctx.pick $p } }.GetNewClosure())
+    $ctx.add.Add_Click({
+        $s = $ctx.src; $tg = $ctx.tg; if (-not $s -or $s.Err -or -not $tg -or $tg.Err) { return }
+        $i = $ctx.pd.SelectedIndex; if ($i -lt 0 -or $i -ge $ctx.parts.Ok.Count) { return }
+        $pt = $ctx.parts.Ok[$i]
+        $msg = { param($t) [void][W10SD.Dialogs]::Msg($ctx.d, (T 'errTitle'), $t, [string[]]@((T 'btnOK')), 0, 2, 0) }
+        if ($pt.Free -lt $s.Size + 64MB) { & $msg (T 'errPbSpace' $pt.Letter (Format-Size $s.Size)); return }
+        # boot.sdi of this PC's Windows; for another disk's Windows its own one is taken when it has it
+        $sdis = @("$env:windir\Boot\DVD\EFI\boot.sdi", "$env:windir\Boot\DVD\PCAT\boot.sdi")
+        if ($tg.Win) { $sdis = @("$($tg.Win)\Windows\Boot\DVD\EFI\boot.sdi", "$($tg.Win)\Windows\Boot\DVD\PCAT\boot.sdi") + $sdis }
+        $sdi = $sdis | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if (-not $sdi) { & $msg (T 'errPbSdi'); return }
+        $nm = ($ctx.nf.Text -replace '["\r\n]', '').Trim(); if (-not $nm) { $nm = $s.Name }
+        $to = $null; $t = $ctx.tf.Text.Trim()
+        if ($t) { $v = 0; if (-not [int]::TryParse($t, [ref]$v) -or $v -lt 0 -or $v -gt 999) { & $msg (T 'errXpTimeout'); return }; $to = $v }
+        $id = [guid]::NewGuid().ToString('N').Substring(0, 12)
+        $r = @{ Mode = $s.Mode; Target = $tg.Kind; Disk = $tg.Disk; Letter = $pt.Letter; Name = $nm; Fw = @($tg.Fws)[0]; Timeout = $to; Sdi = $sdi; Id = $id
+                Src = ''; Wim = ''; IsDir = $s.IsDir; Skip = @($s.Skip) }
+        if ($s.Mode -eq 'wim') {
+            # a file name the BCD path can hold, not taken yet
+            $base = ([IO.Path]::GetFileNameWithoutExtension($s.Path) -creplace '[^A-Za-z0-9_.-]', '_').Trim('_.'); if (-not $base) { $base = 'winpe' }
+            $fn = "$base.wim"; $k = 2
+            while (Test-Path -LiteralPath "$($pt.Letter)\WinBoot\$fn") { $fn = "${base}_$k.wim"; $k++ }
+            $r.Wim = $s.Path; $r.File = $fn
+            # one entry for each menu that can start it
+            $r.Entries = @(foreach ($fw in @($s.Wim.Fws)) {
+                $ld = '\windows\system32\boot\winload.exe'; if ($fw -eq 'uefi') { $ld = '\windows\system32\boot\winload.efi' }
+                [pscustomobject]@{ Name = $nm; Fw = $fw; Wim = "WinBoot\$fn"; Path = $ld; SysRoot = '\windows'; Opts = @() }
+            })
+        } else {
+            $r.Src = $s.Path
+            # one chosen entry per menu: the name of the field; more: the names they have in the ISO
+            $many = [int](@($s.Entries | Group-Object Fw | ForEach-Object { $_.Count }) | Measure-Object -Maximum).Maximum -gt 1
+            $r.Entries = @(foreach ($e in $s.Entries) {
+                $en = $nm
+                if ($many) { $en = Get-XpCleanName $e.Desc; if (-not $en) { $en = "$nm ($([IO.Path]::GetFileNameWithoutExtension($e.Wim)))" } }
+                $sr = $e.SysRoot; if (-not $sr) { $sr = '\windows' }
+                [pscustomobject]@{ Name = $en; Fw = $e.Fw; Wim = $e.Wim; Path = $e.Path; SysRoot = $sr; Opts = @($e.Opts) }
+            })
+        }
+        $ctx.r = $r
+        $ctx.d.Close()
+    }.GetNewClosure())
+    $cl.Add_Click({ $ctx.d.Close() }.GetNewClosure())
+    $d.Add_KeyDown({ param($o, $e) if ($e.KeyCode -eq 'Escape') { $ctx.d.Close() } }.GetNewClosure())
+
+    $gd.SetItems([string[]]@($ctx.tgs | ForEach-Object { $_.Display }), 0)
+    & $ctx.target
+    [void]$d.ShowDialog($Form)
+    $d.Dispose()
+    return $ctx.r
+}
+
+function Start-PeBoot {
+    if ($App.Busy) { return }
+    $r = Show-PeBootDialog
+    if (-not $r) { return }
+    Write-Log '------------------------------------------------------------'
+    Write-Log (T 'logPbStart' $r.Name ($r.Src + $r.Wim) $r.Letter)
+    Set-Busy $true
+    Set-Status (T 'stPbCopy')
+    Start-Worker $WorkerPeBoot $r $OnProcessDone
 }
 #endregion
 
@@ -19728,6 +22287,7 @@ $OnProcessDone = {
             $col = [W10SD.Theme]::Ok; if ($sync.DoneWarn) { $col = [W10SD.Theme]::Warn }
             Set-Status $txt $col
             $lblTime.Text = $elapsed
+            if ($sync.DoneMsg) { $k = 'info'; if ($sync.DoneWarn) { $k = 'warn' }; [void](Show-Msg ([string]$sync.DoneMsg) $k) }
         }
         'cancel' {
             $bar.Value = 0

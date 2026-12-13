@@ -5,6 +5,20 @@
 
 ## Sürüm geçmişi
 
+### v4.0
+
+#### Yeni özellikler
+
+- **Araçlar menüsü:**
+  - **ISO sağlama toplamı:** Bir dosyanın MD5, SHA-1 ve SHA-256 değerleri tek okumada hesaplanır; yayınlanan değer yapıştırılırsa hangisiyle eşleştiği gösterilir.
+  - **Kapasite ve yazma testi:** USB sürücü silinip yazılır ve geri okunur; olduğundan büyük görünen sahte bellekler ve yazılamayan alanlar bulunur. Hızlı (örnekleme) ve tam (her sektör) test seçilebilir. Sahte bellekte gerçek kapasite hesaplanır ve sürücü yalnızca çalışan alan kadar biçimlendirilir.
+  - **Önyükleme menüsüne WinPE ekleme:** Bir WinPE WIM dosyası, WinPE ISO'su ya da açılmış ISO klasörü disk biçimlendirmeden bu bilgisayarın ya da Windows olan başka bir diskin (Windows To Go sürücüsü, VHD) Windows Önyükleme Yöneticisi'ne eklenir ve RAM'den başlatılır. Başka bir diskte o diskin kendi UEFI ve BIOS menülerine yazılır ve menü, Windows açılmadan önce gösterilmesi için metin (Legacy) görünümüne alınır. VHD olarak bağlı bir diskte girdiler bu bilgisayardaki VHD dosyasını değil diskin kendi bölümünü gösterir, böylece disk sanal makinede de açılır. ISO'dan eklenecek girdiler seçilir. Sergei Strelec'in DOS araçları (MemTest86+, MHDD, Victoria…) BIOS menüsünün Araçlar bölümüne eklenir. ISO'da seçilen WIM'lerden başka dosya yoksa WIM'ler `\WinBoot` klasörüne konur; başka klasörleri de varsa ISO'nun dosyaları bölümün köküne aynı yerlerine kopyalanır (kendi klasörlerini sürücülerde arayan WinPE'ler için, Sergei Strelec gibi), var olan yabancı dosyaların üzerine yazılmaz. Kopyalanan dosyalar gizli `\WinBoot` klasöründeki kayıt dosyasında tutulur ve kaldırırken yalnızca onlar silinir. WIM'in önyükleme imajı, mimarisi ve hedef bölümün BitLocker durumu denetlenir; BCD her değişiklikten önce yedeklenir. Eklenen girdiler aynı pencereden kaldırılabilir.
+
+#### İyileştirmeler
+
+- **32 GB üstünde FAT32:** "Sürücüyü normale döndür" penceresinde FAT32 artık 2 TB'a kadar seçilebilir. Windows 32 GB üstünde FAT32 biçimlendirmediği için dosya sistemini WinBoot Studio kendisi yazar; başlamadan önce FAT32'de tek dosyanın 4 GB'tan büyük olamayacağı hatırlatılır.
+- Hakkında penceresindeki "Nasıl kullanılır" metni yeni araçlara göre güncellendi.
+
 ### v3.0
 
 #### Yeni özellikler
@@ -77,6 +91,20 @@
 <summary><b>🇬🇧 English</b></summary>
 
 ## Version history
+
+### v4.0
+
+#### New features
+
+- **Tools menu:**
+  - **ISO checksum:** MD5, SHA-1 and SHA-256 of a file are calculated in one read; paste a published value and the window shows which one it matches.
+  - **Capacity and write test:** the USB drive is erased, written and read back, to find drives that show more space than they have and areas that can not be written. Quick (samples) or full (every sector). For a fake drive the real capacity is worked out and only the part that works is formatted.
+  - **WinPE in the boot menu:** a WinPE WIM, a WinPE ISO or an extracted ISO folder is added to the Windows Boot Manager of this PC or of another disk with Windows (a Windows To Go drive, a VHD) without formatting any disk, and started in RAM. On another disk, its own UEFI and BIOS menus are written, and the menu is set to the text (Legacy) look so it is shown before Windows starts. On a disk attached as a VHD, the entries point to the partition on the disk itself, not to the VHD file on this PC, so the disk starts in a virtual machine too. The entries of an ISO are chosen. The DOS tools of Sergei Strelec (MemTest86+, MHDD, Victoria…) go on the Tools list of the BIOS menu. If the ISO has nothing but the chosen WIMs, the WIMs go to `\WinBoot`; if it has other folders too, its files are copied to the root of the partition at the same paths (for WinPEs that search the drives for their folders, like Sergei Strelec), and existing files of others are never overwritten. The copied files are kept in a record in the hidden `\WinBoot` folder, and only those are deleted on removal. The boot image and architecture of the WIM and the BitLocker state of the target partition are checked; the BCD is backed up before each change. Added entries can be removed in the same window.
+
+#### Improvements
+
+- **FAT32 over 32 GB:** in the "Restore a USB drive" window FAT32 can now be chosen for drives up to 2 TB. Windows does not format FAT32 over 32 GB, so WinBoot Studio writes the file system itself; before it starts you are reminded that a single file on FAT32 cannot be larger than 4 GB.
+- The "How to use" text in the About window covers the new tools.
 
 ### v3.0
 
