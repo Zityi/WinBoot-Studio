@@ -1,6 +1,6 @@
 <# : hybrid batch + powershell script
 @set "WTG_SCRIPT=%~f0"&set "WTG_ARGS=%*"
-@powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$t=[IO.File]::ReadAllText($env:WTG_SCRIPT,[Text.Encoding]::UTF8);$i=$t.IndexOf('#'+'>');$ok=$false;if($i -ge 0){$b=$t.Substring($i+2).Replace([string][char]13+[char]10,[string][char]10).Replace([string][char]13,[string][char]10);$h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($b))).Replace('-','').ToLowerInvariant();$ok=($h -eq 'cc3f61752c4d012db3b923e838f97ede4f15907efc3c999934f082699b742a11')};if(-not $ok){$ms=@{'en'='WinBoot-Studio.bat has been modified or corrupted.\n\nFor safety, the program did not start. Please download the original release again.';'de'='WinBoot-Studio.bat wurde ver\u00e4ndert oder besch\u00e4digt.\n\nAus Sicherheitsgr\u00fcnden wurde das Programm nicht gestartet. Bitte laden Sie die Originalversion erneut herunter.';'es'='WinBoot-Studio.bat ha sido modificado o est\u00e1 da\u00f1ado.\n\nPor seguridad, el programa no se inici\u00f3. Descargue de nuevo la versi\u00f3n original.';'fr'='WinBoot-Studio.bat a \u00e9t\u00e9 modifi\u00e9 ou endommag\u00e9.\n\nPar s\u00e9curit\u00e9, le programme n''a pas d\u00e9marr\u00e9. Veuillez ret\u00e9l\u00e9charger la version originale.';'hu'='A WinBoot-Studio.bat m\u00f3dos\u00edtva lett vagy megs\u00e9r\u00fclt.\n\nBiztons\u00e1gi okokb\u00f3l a program nem indult el. K\u00e9rj\u00fck, t\u00f6ltse le \u00fajra az eredeti verzi\u00f3t.';'it'='WinBoot-Studio.bat \u00e8 stato modificato o danneggiato.\n\nPer sicurezza il programma non \u00e8 stato avviato. Scarica nuovamente la versione originale.';'ko'='WinBoot-Studio.bat \ud30c\uc77c\uc774 \uc218\uc815\ub418\uc5c8\uac70\ub098 \uc190\uc0c1\ub418\uc5c8\uc2b5\ub2c8\ub2e4.\n\n\uc548\uc804\uc744 \uc704\ud574 \ud504\ub85c\uadf8\ub7a8\uc774 \uc2dc\uc791\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4. \uc6d0\ubcf8 \ub9b4\ub9ac\uc2a4\ub97c \ub2e4\uc2dc \ub2e4\uc6b4\ub85c\ub4dc\ud558\uc138\uc694.';'nl'='WinBoot-Studio.bat is gewijzigd of beschadigd.\n\nUit veiligheidsoverwegingen is het programma niet gestart. Download de originele versie opnieuw.';'ru'='\u0424\u0430\u0439\u043b WinBoot-Studio.bat \u0431\u044b\u043b \u0438\u0437\u043c\u0435\u043d\u0451\u043d \u0438\u043b\u0438 \u043f\u043e\u0432\u0440\u0435\u0436\u0434\u0451\u043d.\n\n\u0412 \u0446\u0435\u043b\u044f\u0445 \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0430 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u0430. \u041f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430, \u0441\u043a\u0430\u0447\u0430\u0439\u0442\u0435 \u043e\u0440\u0438\u0433\u0438\u043d\u0430\u043b\u044c\u043d\u0443\u044e \u0432\u0435\u0440\u0441\u0438\u044e \u0437\u0430\u043d\u043e\u0432\u043e.';'tr'='WinBoot-Studio.bat dosyas\u0131 de\u011fi\u015ftirilmi\u015f veya bozulmu\u015f.\n\nG\u00fcvenlik nedeniyle program ba\u015flat\u0131lmad\u0131. L\u00fctfen orijinal s\u00fcr\u00fcm\u00fc yeniden indirin.';'uk'='\u0424\u0430\u0439\u043b WinBoot-Studio.bat \u0431\u0443\u043b\u043e \u0437\u043c\u0456\u043d\u0435\u043d\u043e \u0430\u0431\u043e \u043f\u043e\u0448\u043a\u043e\u0434\u0436\u0435\u043d\u043e.\n\n\u0417 \u043c\u0456\u0440\u043a\u0443\u0432\u0430\u043d\u044c \u0431\u0435\u0437\u043f\u0435\u043a\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u0443 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u043e. \u0411\u0443\u0434\u044c \u043b\u0430\u0441\u043a\u0430, \u0437\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0442\u0435 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u044c\u043d\u0443 \u0432\u0435\u0440\u0441\u0456\u044e \u0437\u043d\u043e\u0432\u0443.';'zh-tw'='WinBoot-Studio.bat \u5df2\u88ab\u4fee\u6539\u6216\u640d\u6bc0\u3002\n\n\u57fa\u65bc\u5b89\u5168\u8003\u91cf\uff0c\u7a0b\u5f0f\u672a\u555f\u52d5\u3002\u8acb\u91cd\u65b0\u4e0b\u8f09\u539f\u59cb\u7248\u672c\u3002'};$sl=[string](Get-ItemProperty 'HKCU:\Software\abdullah-erturk\WinBootStudio' -Name Language -EA 0).Language;$u=Get-UICulture;$m=$null;foreach($c in $sl.ToLowerInvariant(),$u.Name.ToLowerInvariant(),$u.TwoLetterISOLanguageName.ToLowerInvariant()){if($c -and $ms.ContainsKey($c)){$m=$ms[$c];break}};if(-not $m){$m=$ms['en']};Add-Type -AssemblyName System.Windows.Forms,System.Drawing;[Windows.Forms.Application]::EnableVisualStyles();$url='https://github.com/abdullah-erturk/WinBoot-Studio';$f=New-Object Windows.Forms.Form -Property @{Text='WinBoot Studio';StartPosition='CenterScreen';FormBorderStyle='FixedDialog';MaximizeBox=$false;MinimizeBox=$false;ShowIcon=$false;TopMost=$true;Font=(New-Object Drawing.Font('Segoe UI',9.5))};$pb=New-Object Windows.Forms.PictureBox -Property @{Image=[Drawing.SystemIcons]::Error.ToBitmap();Location='20,22';Size='36,36';SizeMode='Zoom'};$lb=New-Object Windows.Forms.Label -Property @{Text=[regex]::Unescape($m);Location='70,20';AutoSize=$true;MaximumSize='390,0'};$f.Controls.AddRange(@($pb,$lb));$y=[Math]::Max(68,$lb.Bottom+12);$lk=New-Object Windows.Forms.LinkLabel -Property @{Text=$url;Location=('70,'+$y);AutoSize=$true};$lk.Add_LinkClicked({Start-Process $url});$by=$y+34;$bt=New-Object Windows.Forms.Button -Property @{Text='OK';DialogResult='OK';Location=('372,'+$by);Size='88,28'};$f.ClientSize=('480,'+($by+44));$f.AcceptButton=$bt;$f.CancelButton=$bt;$f.Controls.AddRange(@($lk,$bt));[void]$f.ShowDialog();exit 1};iex $t"&exit /b
+@powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$t=[IO.File]::ReadAllText($env:WTG_SCRIPT,[Text.Encoding]::UTF8);$i=$t.IndexOf('#'+'>');$ok=$false;if($i -ge 0){$b=$t.Substring($i+2).Replace([string][char]13+[char]10,[string][char]10).Replace([string][char]13,[string][char]10);$h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($b))).Replace('-','').ToLowerInvariant();$ok=($h -eq '2bdfdf2f9885a32da556b8acf74df72dbe6cb6e5314592f5b42575f66623f050')};if(-not $ok){$ms=@{'en'='WinBoot-Studio.bat has been modified or corrupted.\n\nFor safety, the program did not start. Please download the original release again.';'de'='WinBoot-Studio.bat wurde ver\u00e4ndert oder besch\u00e4digt.\n\nAus Sicherheitsgr\u00fcnden wurde das Programm nicht gestartet. Bitte laden Sie die Originalversion erneut herunter.';'es'='WinBoot-Studio.bat ha sido modificado o est\u00e1 da\u00f1ado.\n\nPor seguridad, el programa no se inici\u00f3. Descargue de nuevo la versi\u00f3n original.';'fr'='WinBoot-Studio.bat a \u00e9t\u00e9 modifi\u00e9 ou endommag\u00e9.\n\nPar s\u00e9curit\u00e9, le programme n''a pas d\u00e9marr\u00e9. Veuillez ret\u00e9l\u00e9charger la version originale.';'hu'='A WinBoot-Studio.bat m\u00f3dos\u00edtva lett vagy megs\u00e9r\u00fclt.\n\nBiztons\u00e1gi okokb\u00f3l a program nem indult el. K\u00e9rj\u00fck, t\u00f6ltse le \u00fajra az eredeti verzi\u00f3t.';'it'='WinBoot-Studio.bat \u00e8 stato modificato o danneggiato.\n\nPer sicurezza il programma non \u00e8 stato avviato. Scarica nuovamente la versione originale.';'ko'='WinBoot-Studio.bat \ud30c\uc77c\uc774 \uc218\uc815\ub418\uc5c8\uac70\ub098 \uc190\uc0c1\ub418\uc5c8\uc2b5\ub2c8\ub2e4.\n\n\uc548\uc804\uc744 \uc704\ud574 \ud504\ub85c\uadf8\ub7a8\uc774 \uc2dc\uc791\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4. \uc6d0\ubcf8 \ub9b4\ub9ac\uc2a4\ub97c \ub2e4\uc2dc \ub2e4\uc6b4\ub85c\ub4dc\ud558\uc138\uc694.';'nl'='WinBoot-Studio.bat is gewijzigd of beschadigd.\n\nUit veiligheidsoverwegingen is het programma niet gestart. Download de originele versie opnieuw.';'ru'='\u0424\u0430\u0439\u043b WinBoot-Studio.bat \u0431\u044b\u043b \u0438\u0437\u043c\u0435\u043d\u0451\u043d \u0438\u043b\u0438 \u043f\u043e\u0432\u0440\u0435\u0436\u0434\u0451\u043d.\n\n\u0412 \u0446\u0435\u043b\u044f\u0445 \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0430 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u0430. \u041f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430, \u0441\u043a\u0430\u0447\u0430\u0439\u0442\u0435 \u043e\u0440\u0438\u0433\u0438\u043d\u0430\u043b\u044c\u043d\u0443\u044e \u0432\u0435\u0440\u0441\u0438\u044e \u0437\u0430\u043d\u043e\u0432\u043e.';'tr'='WinBoot-Studio.bat dosyas\u0131 de\u011fi\u015ftirilmi\u015f veya bozulmu\u015f.\n\nG\u00fcvenlik nedeniyle program ba\u015flat\u0131lmad\u0131. L\u00fctfen orijinal s\u00fcr\u00fcm\u00fc yeniden indirin.';'uk'='\u0424\u0430\u0439\u043b WinBoot-Studio.bat \u0431\u0443\u043b\u043e \u0437\u043c\u0456\u043d\u0435\u043d\u043e \u0430\u0431\u043e \u043f\u043e\u0448\u043a\u043e\u0434\u0436\u0435\u043d\u043e.\n\n\u0417 \u043c\u0456\u0440\u043a\u0443\u0432\u0430\u043d\u044c \u0431\u0435\u0437\u043f\u0435\u043a\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u0443 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u043e. \u0411\u0443\u0434\u044c \u043b\u0430\u0441\u043a\u0430, \u0437\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0442\u0435 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u044c\u043d\u0443 \u0432\u0435\u0440\u0441\u0456\u044e \u0437\u043d\u043e\u0432\u0443.';'zh-tw'='WinBoot-Studio.bat \u5df2\u88ab\u4fee\u6539\u6216\u640d\u6bc0\u3002\n\n\u57fa\u65bc\u5b89\u5168\u8003\u91cf\uff0c\u7a0b\u5f0f\u672a\u555f\u52d5\u3002\u8acb\u91cd\u65b0\u4e0b\u8f09\u539f\u59cb\u7248\u672c\u3002'};$sl=[string](Get-ItemProperty 'HKCU:\Software\abdullah-erturk\WinBootStudio' -Name Language -EA 0).Language;$u=Get-UICulture;$m=$null;foreach($c in $sl.ToLowerInvariant(),$u.Name.ToLowerInvariant(),$u.TwoLetterISOLanguageName.ToLowerInvariant()){if($c -and $ms.ContainsKey($c)){$m=$ms[$c];break}};if(-not $m){$m=$ms['en']};Add-Type -AssemblyName System.Windows.Forms,System.Drawing;[Windows.Forms.Application]::EnableVisualStyles();$url='https://github.com/abdullah-erturk/WinBoot-Studio';$f=New-Object Windows.Forms.Form -Property @{Text='WinBoot Studio';StartPosition='CenterScreen';FormBorderStyle='FixedDialog';MaximizeBox=$false;MinimizeBox=$false;ShowIcon=$false;TopMost=$true;Font=(New-Object Drawing.Font('Segoe UI',9.5))};$pb=New-Object Windows.Forms.PictureBox -Property @{Image=[Drawing.SystemIcons]::Error.ToBitmap();Location='20,22';Size='36,36';SizeMode='Zoom'};$lb=New-Object Windows.Forms.Label -Property @{Text=[regex]::Unescape($m);Location='70,20';AutoSize=$true;MaximumSize='390,0'};$f.Controls.AddRange(@($pb,$lb));$y=[Math]::Max(68,$lb.Bottom+12);$lk=New-Object Windows.Forms.LinkLabel -Property @{Text=$url;Location=('70,'+$y);AutoSize=$true};$lk.Add_LinkClicked({Start-Process $url});$by=$y+34;$bt=New-Object Windows.Forms.Button -Property @{Text='OK';DialogResult='OK';Location=('372,'+$by);Size='88,28'};$f.ClientSize=('480,'+($by+44));$f.AcceptButton=$bt;$f.CancelButton=$bt;$f.Controls.AddRange(@($lk,$bt));[void]$f.ShowDialog();exit 1};iex $t"&exit /b
 
 #   WinBoot Studio - bootable USB for Windows Setup, WinPE and Windows To Go (multilingual)
 #   https://github.com/abdullah-erturk/
@@ -486,8 +486,12 @@ Boot/EFI auto-created (standalone WinPE only)'
     btnMgApply = 'Apply'
     errMgNothing = 'Nothing to change.'
     errMgWtg = 'ISOs cannot be added to or removed from a Windows To Go drive.'
+    errMgChanged = 'The partitions of this drive were changed after WinBoot Studio prepared it; ISO/WIM files cannot be added or removed.'
     errMgNoBcd = 'No boot menu (BCD) was found on this drive.'
     errMgSpace = 'Not enough free space on {0}: {1:N2} GB needed, {2:N2} GB free.'
+    errMgBootSpace = 'Not enough free space on the FAT32 boot partition ({0}): {1:N2} GB needed, {2:N2} GB free.
+
+To add large ISO/WIM files later, prepare the USB drive with the UEFI:NTFS partition layout instead of FAT32 + NTFS.'
     warnMgRemove = 'These ISOs and their files will be removed from the drive:
 
 {0}
@@ -1036,8 +1040,12 @@ Boot/EFI automatisch (nur eigenständige WinPE)'
     btnMgApply = 'Übernehmen'
     errMgNothing = 'Es gibt nichts zu ändern.'
     errMgWtg = 'Auf einem Windows To Go-Laufwerk können keine ISOs hinzugefügt oder entfernt werden.'
+    errMgChanged = 'Die Partitionen dieses Laufwerks wurden nach der Vorbereitung durch WinBoot Studio geändert; ISO/WIM-Dateien können nicht hinzugefügt oder entfernt werden.'
     errMgNoBcd = 'Auf diesem Laufwerk wurde kein Startmenü (BCD) gefunden.'
     errMgSpace = 'Nicht genug freier Speicher auf {0}: {1:N2} GB benötigt, {2:N2} GB frei.'
+    errMgBootSpace = 'Nicht genug freier Speicher auf der FAT32-Startpartition ({0}): {1:N2} GB benötigt, {2:N2} GB frei.
+
+Um später große ISO/WIM-Dateien hinzuzufügen, bereiten Sie den USB-Stick statt mit FAT32 + NTFS mit dem Partitionslayout UEFI:NTFS vor.'
     warnMgRemove = 'Diese ISOs und ihre Dateien werden vom Laufwerk entfernt:
 
 {0}
@@ -1596,8 +1604,12 @@ Boot/EFI automático (solo WinPE independiente)'
     btnMgApply = 'Aplicar'
     errMgNothing = 'No hay nada que cambiar.'
     errMgWtg = 'No se pueden añadir ni quitar ISO en una unidad Windows To Go.'
+    errMgChanged = 'Las particiones de esta unidad se modificaron después de que WinBoot Studio la preparara; no se pueden añadir ni quitar archivos ISO/WIM.'
     errMgNoBcd = 'No se encontró ningún menú de arranque (BCD) en esta unidad.'
     errMgSpace = 'No hay suficiente espacio libre en {0}: se necesitan {1:N2} GB, hay {2:N2} GB libres.'
+    errMgBootSpace = 'No hay suficiente espacio libre en la partición de arranque FAT32 ({0}): se necesitan {1:N2} GB, hay {2:N2} GB libres.
+
+Para añadir archivos ISO/WIM grandes más adelante, prepare el USB con el diseño UEFI:NTFS en lugar de FAT32 + NTFS.'
     warnMgRemove = 'Estas ISO y sus archivos se quitarán de la unidad:
 
 {0}
@@ -2149,8 +2161,12 @@ Boot/EFI automatique (WinPE autonome uniquement)'
     btnMgApply = 'Appliquer'
     errMgNothing = 'Il n''y a rien à modifier.'
     errMgWtg = 'Impossible d''ajouter ou de retirer des ISO sur un lecteur Windows To Go.'
+    errMgChanged = 'Les partitions de ce lecteur ont été modifiées après sa préparation par WinBoot Studio ; impossible d''ajouter ou de retirer des ISO/WIM.'
     errMgNoBcd = 'Aucun menu de démarrage (BCD) n''a été trouvé sur ce lecteur.'
     errMgSpace = 'Espace libre insuffisant sur {0} : {1:N2} Go nécessaires, {2:N2} Go libres.'
+    errMgBootSpace = 'Espace libre insuffisant sur la partition de démarrage FAT32 ({0}) : {1:N2} Go nécessaires, {2:N2} Go libres.
+
+Pour ajouter de gros fichiers ISO/WIM par la suite, préparez la clé USB avec le schéma UEFI:NTFS au lieu de FAT32 + NTFS.'
     warnMgRemove = 'Ces ISO et leurs fichiers seront retirés du lecteur :
 
 {0}
@@ -2702,8 +2718,12 @@ Boot/EFI automatikus (csak önálló WinPE)'
     btnMgApply = 'Alkalmaz'
     errMgNothing = 'Nincs mit módosítani.'
     errMgWtg = 'Windows To Go meghajtóhoz nem lehet ISO-t hozzáadni vagy onnan eltávolítani.'
+    errMgChanged = 'A meghajtó partíciói megváltoztak, miután a WinBoot Studio előkészítette; ISO/WIM fájlok nem adhatók hozzá és nem távolíthatók el.'
     errMgNoBcd = 'Ezen a meghajtón nem található rendszerindító menü (BCD).'
     errMgSpace = 'Nincs elég szabad hely itt: {0}: {1:N2} GB szükséges, {2:N2} GB szabad.'
+    errMgBootSpace = 'Nincs elég szabad hely a FAT32 rendszerindító partíción ({0}): {1:N2} GB szükséges, {2:N2} GB szabad.
+
+Ha később nagy ISO/WIM fájlokat szeretne hozzáadni, készítse elő az USB-meghajtót FAT32 + NTFS helyett UEFI:NTFS elrendezéssel.'
     warnMgRemove = 'Ezek az ISO-k és fájljaik törlődnek a meghajtóról:
 
 {0}
@@ -3256,8 +3276,12 @@ Boot/EFI automatico (solo WinPE autonomo)'
     btnMgApply = 'Applica'
     errMgNothing = 'Non c''è niente da cambiare.'
     errMgWtg = 'Non è possibile aggiungere o rimuovere ISO su un''unità Windows To Go.'
+    errMgChanged = 'Le partizioni di questa unità sono cambiate dopo la preparazione con WinBoot Studio; non è possibile aggiungere o rimuovere ISO/WIM.'
     errMgNoBcd = 'Su questa unità non è stato trovato nessun menu di avvio (BCD).'
     errMgSpace = 'Spazio libero insufficiente su {0}: servono {1:N2} GB, liberi {2:N2} GB.'
+    errMgBootSpace = 'Spazio libero insufficiente sulla partizione di avvio FAT32 ({0}): servono {1:N2} GB, liberi {2:N2} GB.
+
+Per aggiungere file ISO/WIM grandi in seguito, prepara la chiavetta USB con lo schema UEFI:NTFS anziché FAT32 + NTFS.'
     warnMgRemove = 'Queste ISO e i loro file verranno rimossi dall''unità:
 
 {0}
@@ -3811,8 +3835,12 @@ Boot/EFI 자동 생성 (독립형 WinPE 전용)'
     btnMgApply = '적용'
     errMgNothing = '변경할 내용이 없습니다.'
     errMgWtg = 'Windows To Go 드라이브에는 ISO를 추가하거나 제거할 수 없습니다.'
+    errMgChanged = 'WinBoot Studio로 드라이브를 준비한 후 파티션이 변경되어 ISO/WIM을 추가하거나 제거할 수 없습니다.'
     errMgNoBcd = '이 드라이브에서 부팅 메뉴(BCD)를 찾지 못했습니다.'
     errMgSpace = '{0}에 여유 공간이 부족합니다: {1:N2} GB 필요, {2:N2} GB 남음.'
+    errMgBootSpace = 'FAT32 부팅 파티션({0})에 여유 공간이 부족합니다: {1:N2} GB 필요, {2:N2} GB 남음.
+
+나중에 큰 ISO/WIM 파일을 추가하려면 USB를 FAT32 + NTFS 대신 UEFI:NTFS 파티션 구성으로 준비하세요.'
     warnMgRemove = '다음 ISO와 그 파일이 드라이브에서 제거됩니다:
 
 {0}
@@ -4360,8 +4388,12 @@ Boot/EFI automatisch (alleen losse WinPE)'
     btnMgApply = 'Toepassen'
     errMgNothing = 'Er is niets te wijzigen.'
     errMgWtg = 'Op een Windows To Go-schijf kunnen geen ISO''s worden toegevoegd of verwijderd.'
+    errMgChanged = 'De partities van deze schijf zijn gewijzigd na voorbereiding door WinBoot Studio; ISO/WIM-bestanden kunnen niet worden toegevoegd of verwijderd.'
     errMgNoBcd = 'Er is geen opstartmenu (BCD) op deze schijf gevonden.'
     errMgSpace = 'Niet genoeg vrije ruimte op {0}: {1:N2} GB nodig, {2:N2} GB vrij.'
+    errMgBootSpace = 'Niet genoeg vrije ruimte op de FAT32-opstartpartitie ({0}): {1:N2} GB nodig, {2:N2} GB vrij.
+
+Om later grote ISO/WIM-bestanden toe te voegen, maakt u de USB-stick aan met de indeling UEFI:NTFS in plaats van FAT32 + NTFS.'
     warnMgRemove = 'Deze ISO''s en hun bestanden worden van de schijf verwijderd:
 
 {0}
@@ -4913,8 +4945,12 @@ Boot/EFI автоматически (только автономный WinPE)'
     btnMgApply = 'Применить'
     errMgNothing = 'Изменять нечего.'
     errMgWtg = 'На накопителе Windows To Go нельзя добавлять или удалять ISO.'
+    errMgChanged = 'Разделы этого накопителя были изменены после подготовки в WinBoot Studio; добавлять или удалять ISO/WIM нельзя.'
     errMgNoBcd = 'На этом накопителе не найдено меню загрузки (BCD).'
     errMgSpace = 'Недостаточно свободного места на {0}: нужно {1:N2} ГБ, свободно {2:N2} ГБ.'
+    errMgBootSpace = 'Недостаточно свободного места на загрузочном разделе FAT32 ({0}): нужно {1:N2} ГБ, свободно {2:N2} ГБ.
+
+Чтобы добавлять крупные ISO/WIM позже, подготовьте USB-накопитель со схемой разделов UEFI:NTFS вместо FAT32 + NTFS.'
     warnMgRemove = 'Эти ISO и их файлы будут удалены с накопителя:
 
 {0}
@@ -5465,8 +5501,12 @@ Boot/EFI otomatik (yalnızca bağımsız WinPE)'
     btnMgApply = 'Uygula'
     errMgNothing = 'Değişecek bir şey yok.'
     errMgWtg = 'Windows To Go sürücüsüne ISO eklenemez veya çıkarılamaz.'
+    errMgChanged = 'Bu sürücünün bölümleri WinBoot Studio ile hazırlandıktan sonra değiştirilmiş; ISO/WIM eklenemez veya çıkarılamaz.'
     errMgNoBcd = 'Bu sürücüde önyükleme menüsü (BCD) bulunamadı.'
     errMgSpace = '{0} üzerinde yeterli boş alan yok: {1:N2} GB gerekli, {2:N2} GB boş.'
+    errMgBootSpace = 'FAT32 önyükleme bölümünde ({0}) yeterli boş alan yok: {1:N2} GB gerekli, {2:N2} GB boş.
+
+Sonradan büyük ISO/WIM dosyaları eklemek için USB sürücüyü FAT32 + NTFS yerine UEFI:NTFS bölüm yapısıyla hazırlayın.'
     warnMgRemove = 'Şu ISO''lar ve dosyaları sürücüden silinecek:
 
 {0}
@@ -6017,8 +6057,12 @@ Boot/EFI автоматично (лише автономний WinPE)'
     btnMgApply = 'Застосувати'
     errMgNothing = 'Змінювати нічого.'
     errMgWtg = 'На накопичувачі Windows To Go не можна додавати чи видаляти ISO.'
+    errMgChanged = 'Розділи цього накопичувача було змінено після підготовки у WinBoot Studio; додавати чи видаляти ISO/WIM неможливо.'
     errMgNoBcd = 'На цьому накопичувачі не знайдено меню завантаження (BCD).'
     errMgSpace = 'Недостатньо вільного місця на {0}: потрібно {1:N2} ГБ, вільно {2:N2} ГБ.'
+    errMgBootSpace = 'Недостатньо вільного місця на завантажувальному розділі FAT32 ({0}): потрібно {1:N2} ГБ, вільно {2:N2} ГБ.
+
+Щоб додавати великі ISO/WIM пізніше, підготуйте USB-накопичувач зі схемою розділів UEFI:NTFS замість FAT32 + NTFS.'
     warnMgRemove = 'Ці ISO та їхні файли буде видалено з накопичувача:
 
 {0}
@@ -6569,8 +6613,12 @@ ARD-* ：ARD- 加上 5 位隨機數字（ARD-*** ：3 位），每台電腦都�
     btnMgApply = '套用'
     errMgNothing = '沒有需要變更的項目。'
     errMgWtg = '無法在 Windows To Go 磁碟機上新增或移除 ISO。'
+    errMgChanged = '此磁碟機的磁碟分割在 WinBoot Studio 製作後已被變更，無法新增或移除 ISO/WIM。'
     errMgNoBcd = '在此磁碟機上找不到開機選單（BCD）。'
     errMgSpace = '{0} 的可用空間不足：需要 {1:N2} GB，可用 {2:N2} GB。'
+    errMgBootSpace = 'FAT32 開機磁碟分割（{0}）的可用空間不足：需要 {1:N2} GB，可用 {2:N2} GB。
+
+若要日後新增大型 ISO/WIM 檔案，請改用 UEFI:NTFS 磁碟分割配置（而非 FAT32 + NTFS）製作 USB 隨身碟。'
     warnMgRemove = '下列 ISO 及其檔案將從磁碟機中移除：
 
 {0}
@@ -18881,7 +18929,7 @@ $WorkerManage = {
             $off = $Prm.MainOffset; if ($k -eq 'boot') { $off = $Prm.BootOffset }
             if (-not $off) { continue }
             $p = $parts | Where-Object { [string]$_.Offset -eq $off } | Select-Object -First 1
-            if (-not $p) { throw (T 'errIsoChanged') }
+            if (-not $p) { throw (T 'errMgChanged') }
             $side[$k] = Open-Part $p
         }
         $main = $side.main
@@ -18967,7 +19015,10 @@ $WorkerManage = {
             }
             foreach ($root in @($need.Keys)) {
                 $free = [double](Get-Volume -DriveLetter $root[0]).SizeRemaining
-                if ($need[$root] + 32MB -gt $free) { throw (T 'errMgSpace' $root ($need[$root] / 1GB) ($free / 1GB)) }
+                if ($need[$root] + 32MB -gt $free) {
+                    if ($Prm.Layout -eq 'dual' -and $root -eq $side.boot) { throw (T 'errMgBootSpace' $root ($need[$root] / 1GB) ($free / 1GB)) }
+                    throw (T 'errMgSpace' $root ($need[$root] / 1GB) ($free / 1GB))
+                }
             }
             $jobs = [System.Collections.Generic.List[object]]::new()
             foreach ($p in $xc.Plan) { $jobs.Add([pscustomobject]@{ File = $p.File; Dest = (Join-Path $side[$p.Side] $p.Rel) }) }
@@ -21571,7 +21622,7 @@ $OnScanDone = {
 #region ---------------------------------------------------------------- USB -> ISO
 # \WinBoot\WinBoot.id of a disk (written by WinBoot Studio as the last step of preparing it), checked against the disk:
 # Ok = $true and Id, or Ok = $false and Err (the reason)
-function Read-WbsId([int]$Disk, [string]$WtgKey = 'errIsoWtg') {
+function Read-WbsId([int]$Disk, [string]$WtgKey = 'errIsoWtg', [string]$ChgKey = 'errIsoChanged') {
     $r = [pscustomobject]@{ Ok = $false; Err = (T 'errIsoNotWbs'); Id = $null; Root = $null; Dir = $null }
     $parts = @(Get-Partition -DiskNumber $Disk -ErrorAction SilentlyContinue)
     $id = $null; $host_ = $null
@@ -21594,7 +21645,7 @@ function Read-WbsId([int]$Disk, [string]$WtgKey = 'errIsoWtg') {
     if ([string]$dk.PartitionStyle -eq 'GPT') { $did = ([string]$dk.Guid).Trim('{}').ToUpperInvariant() }
     $offs = @($parts | ForEach-Object { [string]$_.Offset })
     if ($id.Disk -ne $did -or [string]$host_.Offset -ne $id.MainOffset -or ($id.BootOffset -and $offs -notcontains $id.BootOffset)) {
-        $r.Err = T 'errIsoChanged'; return $r
+        $r.Err = T $ChgKey; return $r
     }
     $r.Ok = $true; $r.Err = $null; $r.Id = $id; $r.Root = "$($host_.DriveLetter):"
     return $r
@@ -21843,7 +21894,7 @@ function Show-ManageDialog {
         $i = $ctx.dd.SelectedIndex
         if ($i -ge 0 -and $i -lt $App.Devices.Count) {
             $ctx.d.Cursor = 'WaitCursor'
-            try { $c = Read-WbsId $App.Devices[$i].Number 'errMgWtg' } catch { $c = [pscustomobject]@{ Ok = $false; Err = $_.Exception.Message; Id = $null } }
+            try { $c = Read-WbsId $App.Devices[$i].Number 'errMgWtg' 'errMgChanged' } catch { $c = [pscustomobject]@{ Ok = $false; Err = $_.Exception.Message; Id = $null } }
             $ctx.d.Cursor = 'Default'
             if (-not $c.Ok) { $ctx.info.ForeColor = [W10SD.Theme]::Danger; $ctx.info.Text = $c.Err }
             else {

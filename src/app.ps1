@@ -1839,7 +1839,7 @@ $WorkerManage = {
             $off = $Prm.MainOffset; if ($k -eq 'boot') { $off = $Prm.BootOffset }
             if (-not $off) { continue }
             $p = $parts | Where-Object { [string]$_.Offset -eq $off } | Select-Object -First 1
-            if (-not $p) { throw (T 'errIsoChanged') }
+            if (-not $p) { throw (T 'errMgChanged') }
             $side[$k] = Open-Part $p
         }
         $main = $side.main
@@ -1925,7 +1925,10 @@ $WorkerManage = {
             }
             foreach ($root in @($need.Keys)) {
                 $free = [double](Get-Volume -DriveLetter $root[0]).SizeRemaining
-                if ($need[$root] + 32MB -gt $free) { throw (T 'errMgSpace' $root ($need[$root] / 1GB) ($free / 1GB)) }
+                if ($need[$root] + 32MB -gt $free) {
+                    if ($Prm.Layout -eq 'dual' -and $root -eq $side.boot) { throw (T 'errMgBootSpace' $root ($need[$root] / 1GB) ($free / 1GB)) }
+                    throw (T 'errMgSpace' $root ($need[$root] / 1GB) ($free / 1GB))
+                }
             }
             $jobs = [System.Collections.Generic.List[object]]::new()
             foreach ($p in $xc.Plan) { $jobs.Add([pscustomobject]@{ File = $p.File; Dest = (Join-Path $side[$p.Side] $p.Rel) }) }
@@ -4529,7 +4532,7 @@ $OnScanDone = {
 #region ---------------------------------------------------------------- USB -> ISO
 # \WinBoot\WinBoot.id of a disk (written by WinBoot Studio as the last step of preparing it), checked against the disk:
 # Ok = $true and Id, or Ok = $false and Err (the reason)
-function Read-WbsId([int]$Disk, [string]$WtgKey = 'errIsoWtg') {
+function Read-WbsId([int]$Disk, [string]$WtgKey = 'errIsoWtg', [string]$ChgKey = 'errIsoChanged') {
     $r = [pscustomobject]@{ Ok = $false; Err = (T 'errIsoNotWbs'); Id = $null; Root = $null; Dir = $null }
     $parts = @(Get-Partition -DiskNumber $Disk -ErrorAction SilentlyContinue)
     $id = $null; $host_ = $null
@@ -4552,7 +4555,7 @@ function Read-WbsId([int]$Disk, [string]$WtgKey = 'errIsoWtg') {
     if ([string]$dk.PartitionStyle -eq 'GPT') { $did = ([string]$dk.Guid).Trim('{}').ToUpperInvariant() }
     $offs = @($parts | ForEach-Object { [string]$_.Offset })
     if ($id.Disk -ne $did -or [string]$host_.Offset -ne $id.MainOffset -or ($id.BootOffset -and $offs -notcontains $id.BootOffset)) {
-        $r.Err = T 'errIsoChanged'; return $r
+        $r.Err = T $ChgKey; return $r
     }
     $r.Ok = $true; $r.Err = $null; $r.Id = $id; $r.Root = "$($host_.DriveLetter):"
     return $r
@@ -4801,7 +4804,7 @@ function Show-ManageDialog {
         $i = $ctx.dd.SelectedIndex
         if ($i -ge 0 -and $i -lt $App.Devices.Count) {
             $ctx.d.Cursor = 'WaitCursor'
-            try { $c = Read-WbsId $App.Devices[$i].Number 'errMgWtg' } catch { $c = [pscustomobject]@{ Ok = $false; Err = $_.Exception.Message; Id = $null } }
+            try { $c = Read-WbsId $App.Devices[$i].Number 'errMgWtg' 'errMgChanged' } catch { $c = [pscustomobject]@{ Ok = $false; Err = $_.Exception.Message; Id = $null } }
             $ctx.d.Cursor = 'Default'
             if (-not $c.Ok) { $ctx.info.ForeColor = [W10SD.Theme]::Danger; $ctx.info.Text = $c.Err }
             else {
