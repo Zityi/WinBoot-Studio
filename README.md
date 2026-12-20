@@ -2,7 +2,7 @@
 
 # WinBoot Studio
 
-![Version](https://img.shields.io/badge/version-4.0-6366F1?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-5.0-6366F1?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=for-the-badge&logo=windows11&logoColor=white)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE?style=for-the-badge&logo=powershell&logoColor=white)
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.x-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
@@ -22,9 +22,9 @@
 
 ## Download Link / İndirme Bağlantısı:
 
-[![Release](https://img.shields.io/badge/Release-v4.0-6366F1.svg?style=flat)](https://github.com/abdullah-erturk/WinBoot-Studio/archive/refs/heads/main.zip)
+[![Release](https://img.shields.io/badge/Release-v5.0-6366F1.svg?style=flat)](https://github.com/abdullah-erturk/WinBoot-Studio/archive/refs/heads/main.zip)
 
-> v1, v2 ve v3 dosyaları [`(old)`](old) klasöründedir. / The v1, v2 and v3 files are in the [`(old)`]((old)) folder.
+> v1, v2, v3 ve v4 dosyaları [`old`](old) klasöründedir. / The v1, v2, v3 and v4 files are in the [`old`](old) folder.
 
 <details>
 <summary><b>🇹🇷 Türkçe</b></summary>
@@ -33,17 +33,18 @@
 
 ## Nedir?
 
-WinBoot Studio, Windows kurulum ISO'larını, WinPE / kurtarma ISO'larını ve taşınabilir Windows'u (Windows To Go) USB belleğe yazan, tek dosyadan oluşan bir araçtır. Kurulum gerektirmez: `WinBoot-Studio.bat` dosyasını çalıştırmanız yeterlidir. Yönetici izni gerekir; yönetici olarak başlatılmazsa bu izni kendisi ister.
+WinBoot Studio, Windows kurulum ISO'larını, WinPE / kurtarma ISO'larını, tek başına WinPE `.wim` dosyalarını ve taşınabilir Windows'u (Windows To Go) USB belleğe yazan, tek dosyadan oluşan bir araçtır. Kurulum gerektirmez: `WinBoot-Studio.bat` dosyasını çalıştırmanız yeterlidir. Yönetici izni gerekir; yönetici olarak başlatılmazsa bu izni kendisi ister.
 
 ## Özellikler
 
 - **Tek dosya:** Arayüz, dil dosyaları, `auto.cmd` ve UEFI:NTFS önyükleme imajı `WinBoot-Studio.bat` dosyasının içine gömülüdür. İnternet bağlantısı gerekmez.
-- **Üç tür imaj:**
-  - Windows kurulum ISO'su (Windows 10 / 11)
+- **Dört tür imaj:**
+  - Windows kurulum ISO'su (Windows 7 / 8 / 10 / 11)
   - WinPE / önyüklenebilir ISO'lar (Hiren's, Strelec, kurtarma araçları vb.)
-  - Çıkarılmış bir kurulum klasöründeki `install.wim` / `install.esd`
+  - Tek başına WinPE `.wim` dosyaları (ISO gerekmez; Microsoft imzalı `\boot` ve `\efi` önyükleme dosyaları ile BIOS/UEFI BCD depoları sistemden otomatik oluşturulur. Yanlış seçimleri önlemek için Windows Kurulum `boot.wim` dosyaları ile harici klasör gerektiren paketlerin — ör. Strelec, Hiren's — WIM dosyaları tek başına kabul edilmez)
+  - Çıkarılmış bir Windows kurulum klasörünün `\sources\` dizinindeki `install.wim` / `install.esd` *(tek başına kabul edilmez; program dosyanın ait olduğu kurulum klasörünün tamamını önyükleme dosyalarıyla birlikte açar)*
 - **Klasörden kaynak:** ISO yerine açılmış bir ISO klasörü de seçilebilir (**Gözat...** düğmesinin yanındaki klasör düğmesi). Kendi klasör yapısı, önyükleyici dosyaları ve ayarlarıyla gelen ya da değiştirilmiş önyükleme ortamları (ör. Sergei Strelec) için kullanışlıdır. Ek ISO'lar da klasör olabilir.
-- **Sürükle-bırak:** ISO dosyası, `install.wim` / `install.esd` ya da klasör pencereye sürüklenerek seçilir. Ek ISO pencereleri de sürüklenen dosyaları alır.
+- **Sürükle-bırak:** ISO dosyası, tek başına WinPE `.wim`, `install.wim` / `install.esd` ya da klasör pencereye sürüklenerek seçilir. Ek ISO/WIM pencereleri de sürüklenen dosyaları alır.
 - **İmaj türü otomatik algılanır.** Program uygun modu ve bölüm yapısını kendisi seçer.
 - **Üç bölüm yapısı**, üçü de Güvenli Önyükleme destekler:
 
@@ -57,7 +58,7 @@ WinBoot Studio, Windows kurulum ISO'larını, WinPE / kurtarma ISO'larını ve t
 - **Boş UEFI:NTFS sürücü:** İmaj seçmeden yalnızca önyükleme altyapısı hazırlanır: gizli UEFI:NTFS bölümü ve boş bir NTFS (ya da exFAT) bölümü. Kendi dosyalarınızı, önyükleme ortamlarınızı ve araçlarınızı sonradan bu bölüme kopyalarsınız. UEFI:NTFS, NTFS bölümündeki `\efi\boot\bootx64.efi` dosyasını başlatır. MBR seçildiğinde bölüm etkin yapılır ve `\bootmgr` dosyasını yükleyen BIOS önyükleme kodu da yazılır, böylece `bootmgr` kopyalandığında sürücü BIOS'ta da açılır.
 
   ![Boş UEFI:NTFS sürücü](images/tr_empty.png)
-- **Windows To Go:** Windows doğrudan USB'ye kurulur ve USB'den çalışır. Birden fazla sürüm varsa sürüm seçilir.
+- **Windows To Go:** Windows 8 / 8.1 / 10 / 11 doğrudan USB'ye kurulur ve USB'den çalışır. Birden fazla sürüm varsa sürüm seçilir. Güncel Windows 11 sürümlerinde eski Windows 8 / 10 LTSC imajları hazırlanırken oluşabilen `bcdboot` hataları imajın kendi `bcdboot.exe` aracıyla otomatik olarak aşılır. Windows 7 / Vista, Windows To Go desteklemediği için işlem başlamadan önce uyarılır (önyüklenebilir kurulum USB'si olarak desteklenir).
 - **Windows kurulum seçenekleri:**
   - Windows 11 TPM 2.0, Güvenli Önyükleme ve RAM gereksinimlerini kaldırma. Anahtarlar hem `boot.wim` içindeki kayıt defterine (DISM ile) hem de `AutoUnattend.xml` dosyasına yazılır. Yerinde yükseltme için `auto.cmd` eklenir.
   - Çevrimiçi Microsoft hesabı gereksinimini kaldırma. Kurulum yerel hesap adını ve parolayı kendisi sorar, böylece aynı USB farklı bilgisayarlarda farklı adlarla kullanılabilir.
@@ -67,7 +68,7 @@ WinBoot Studio, Windows kurulum ISO'larını, WinPE / kurtarma ISO'larını ve t
   - Kendi `AutoUnattend.xml` dosyanızı kullanma ya da **Oluştur...** ile uygulama içinden oluşturma (aşağıdaki AutoUnattend.xml oluşturucuya bakın).
 
   ![Windows kurulum seçenekleri](images/tr_options.png)
-- **Ek ISO'lar (WinPE / Windows):** Önyüklenebilir disk modunda aynı USB'ye başka WinPE ve Windows kurulum ISO'ları da eklenebilir (çoklu önyüklemeli USB). Her biri BIOS ve UEFI önyükleme menüsünde ayrı bir girdi olarak görünür.
+- **Ek ISO'lar (WinPE / Windows):** Önyüklenebilir disk modunda aynı USB'ye başka WinPE ISO'ları, tek başına WinPE `.wim` dosyaları ve Windows kurulum ISO'ları da eklenebilir (çoklu önyüklemeli USB). Her biri BIOS ve UEFI önyükleme menüsünde ayrı bir girdi olarak görünür.
   - Bir ISO'da birden fazla WinPE varsa (ör. Strelec'in WinPE 8 / 10 / 11 x86 / x64 sürümleri), menüye hangilerinin ekleneceği seçilir. Seçilmeyenlerin WIM dosyaları kopyalanmaz.
   - ISO'daki BIOS araçları (MemTest86+, Grub4Dos, MHDD, Victoria vb.) da BIOS önyükleme menüsüne eklenebilir.
   - Ana imajın menü adı, varsayılan girdi ve menü bekleme süresi (0–999 saniye) ayarlanabilir.
@@ -84,7 +85,7 @@ WinBoot Studio, Windows kurulum ISO'larını, WinPE / kurtarma ISO'larını ve t
 
   ![USB sürücüden ISO oluştur](images/tr_usb2iso.png)
 - **Araçlar menüsü:**
-  - **Hazır USB'ye ISO ekleme / çıkarma:** WinBoot Studio ile hazırlanmış bir USB'ye, sürücüyü biçimlendirmeden yeni ISO'lar eklenir ya da var olanlar çıkarılır. Pencerede ana imaj ve USB'deki ISO'lar önyükleme menüsündeki sırasıyla görünür:
+  - **Hazır USB'ye ISO/WIM ekleme / çıkarma:** WinBoot Studio ile hazırlanmış bir USB'ye, sürücüyü biçimlendirmeden yeni ISO veya tek başına WinPE `.wim` dosyaları eklenir ya da var olanlar çıkarılır. Pencerede ana imaj ve USB'deki ISO/WIM'ler önyükleme menüsündeki sırasıyla görünür:
     - X ile çıkarılacak ISO işaretlenir (geri alınabilir); oklarla menüdeki sıra değiştirilir.
     - USB'deki ISO'ların menü adları değiştirilebilir. Birden fazla girdisi olan ISO'larda girdinin geri kalanı korunur (ör. "Strelec - Win10" → "Sergei - Win10").
     - Varsayılan girdi ve menü bekleme süresi sonradan değiştirilebilir; pencere açılınca USB'deki mevcut değerler gösterilir.
@@ -125,7 +126,7 @@ WinBoot Studio, Windows kurulum ISO'larını, WinPE / kurtarma ISO'larını ve t
   - **Kapasite ve yazma testi:** USB sürücü silinir, yazılır ve geri okunur. Olduğundan büyük görünen sahte bellekleri ve yazılamayan alanları bulur. Her sektöre kendi konumu yazıldığı için, sonunu aşınca başa dönerek yazan sahte belleklerde gerçek kapasite de hesaplanır.
     - **Hızlı:** Sürücüye yayılmış en az 512 adet 1 MB'lık alan; birkaç dakika sürer, sahte belleklerin çoğunu bulur.
     - **Tam:** Her sektör; bozuk alanları da bulur ama uzun sürer (sürücüyü bir kez doldurma süresinin yaklaşık iki katı).
-    - Test bitince sürücü yeniden biçimlendirilir (32 GB'a kadar FAT32, üstü exFAT). Sorun bulunursa yalnızca çalışan alan kadar bölüm oluşturulur.
+    - Test bitince sürücü yeniden biçimlendirilir (32 GB'a kadar FAT32, üstü exFAT). Sorun bulunursa yalnızca çalışan alan kadar bölüm oluşturulur. Arızalı sürücülerde arka arkaya 16 gerçek G/Ç (I/O) hatası alınırsa test erken sonlandırılır.
   - **Önyükleme menüsüne WinPE ekleme:** Bir WinPE WIM dosyası, WinPE ISO'su ya da açılmış ISO klasörü disk biçimlendirmeden Windows Önyükleme Yöneticisi'ne eklenir ve açılışta RAM'den başlatılır:
     - **Hangi menü:** bu bilgisayarın önyükleme menüsü ya da Windows olan başka bir diskin (Windows To Go sürücüsü, bağlı bir VHD) kendi menüsü seçilir. Başka bir diskte, o diskin EFI / sistem bölümündeki UEFI (`\EFI\Microsoft\Boot\BCD`) ve BIOS (`\Boot\BCD`) menülerine yazılır; harfi olmayan bu bölüm işlem süresince geçici bir harf alır. Dosyalar aynı diskteki bir bölüme kopyalanır, böylece WinPE o disk hangi bilgisayarda açılırsa açılsın menüde olur. O diskin menüsü metin (Legacy) görünümüne alınır: mavi grafik menüyü açılan Windows çizdiği için Windows To Go'nun ilk açılışında görünmeyebilir; siyah metin menüyü ise önyükleme yöneticisi Windows açılmadan önce kendisi gösterir. UEFI / BIOS önyüklemesi değişmez. Disk bu bilgisayara VHD olarak bağlıysa girdiler bu bilgisayardaki VHD dosyasını değil diskin kendi bölümünü gösterir; disk sanal makinede ya da başka bir bilgisayarda açıldığında da WinPE bulunur.
     - **DOS araçları (BIOS):** ISO'da Sergei Strelec'in DOS araçları varsa (`\SSTR\DOS\*.mbr` ve imajları: MemTest86+, MHDD, Victoria ve diğerleri), BIOS menüsünün Araçlar (Tools) bölümüne `menu.lst`'teki adlarıyla eklenir. Yalnızca BIOS'ta açıldıkları için UEFI menüsüne eklenmez.
@@ -141,26 +142,50 @@ WinBoot Studio, Windows kurulum ISO'larını, WinPE / kurtarma ISO'larını ve t
     > ⚠️ ISO / klasör desteği, açıldığında kendi klasörlerini sürücülerde arayan WinPE'ler içindir (Sergei Strelec gibi). Dosyalarını yalnızca kendi önyükleme ortamında (CD / USB) bekleyen ya da önyükleme menüsü Windows Önyükleme Yöneticisi ile WIM açmayan (yalnızca Grub4Dos / Syslinux kullanan) ISO'lar bu yolla çalışmaz.
 
     ![Önyükleme menüsüne WinPE ekleme](images/tr_peboot.png)
-- **Virüsten koruma engeli:** Bazı WinPE ISO'larındaki araçlar (parola sıfırlama, uzak masaüstü vb.) virüsten koruma tarafından engellenebilir. Bu dosyalar atlanıp günlüğe yazılır ve işlem devam eder; sonunda kaç dosyanın atlandığı bildirilir. Sürücü yine hazırlanır, yalnızca o araçlar eksik olur.
-- **Güvenlik:** Sistem ve önyükleme diskleri hiçbir zaman listelenmez. Yazmaya başlamadan önce silinecek disk ve tüm bölümleri gösterilir. Seçilen ISO dosyası hedef USB'nin kendisinde duruyorsa işlem başlatılmaz (USB silinince ISO da silineceği için).
+- **Virüsten koruma engeli:** Bazı WinPE ISO'larındaki araçlar (parola sıfırlama, uzak masaüstü vb.) virüs koruma programı tarafından engellenebilir. Bu dosyalar atlanıp günlüğe yazılır ve işlem devam eder; sonunda kaç dosyanın atlandığı bildirilir. Sürücü yine hazırlanır, yalnızca o araçlar eksik olur.
+- **Güvenlik:** Sistem ve önyükleme diskleri hiçbir zaman listelenmez. Yazmaya başlamadan önce silinecek disk ve tüm bölümleri gösterilir. Seçilen ISO dosyası hedef USB'nin kendisinde duruyorsa işlem başlatılmaz (USB silinince ISO da silineceği için). Ayrıca `WinBoot-Studio.bat` her açılışta kendi gövdesinin **SHA-256 bütünlük denetimini** yapar; dosya yanlışlıkla değiştirilmiş veya bozulmuşsa hiçbir işlem başlatmadan uyarı verip durur.
 - **Kullanım kolaylığı:** USB takılıp çıkarıldığında liste kendiliğinden yenilenir. İlerleme, kalan süre, iptal ve kaydedilebilir bir günlük penceresi vardır.
 - **Açık ve koyu tema:** Sağ üstteki güneş / ay simgesiyle tema değiştirilir; seçim bir sonraki açılışta da kullanılır.
 
   ![Açık tema](images/tr_main_light.png)
 - **Çoklu dil:** Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca, Felemenkçe, Rusça, Ukraynaca, Macarca, Korece ve Geleneksel Çince hazır; yeni diller kolayca eklenebilir (aşağıya bakın).
 
+## Karşılaştırma
+
+| Özellik | WinBoot Studio v5 | Rufus | balenaEtcher |
+| :--- | :---: | :---: | :---: |
+| **Platform** | Windows 10 / 11 | Windows 8+ | Windows, macOS, Linux |
+| **Dağıtım / boyut** | ~1,5 MB tek `.bat` (kurulumsuz) | ~1,5 MB tek `.exe` (yerel C) | ~150 MB+ (Electron) |
+| **Windows Kurulum USB (4 GB+ WIM & Secure Boot)** | ✅ | ✅ | ❌ |
+| **Windows 11 gereksinim atlatma (TPM / RAM / MSA)** | ✅ | ✅ | ❌ |
+| **Windows To Go** | ✅ | ✅ | ❌ |
+| **Çoklu önyüklemeli USB (birden fazla Windows / WinPE)** | ✅ | ❌ | ❌ |
+| **Hazır USB'ye biçimlendirmeden ISO/WIM ekle / çıkar** | ✅ | ❌ | ❌ |
+| **Tek başına WinPE `.wim` ve açılmış ISO klasörü** | ✅ | ❌ | ❌ |
+| **Yerleşik `AutoUnattend.xml` oluşturucu** *(uygulamalar, Wi-Fi, `winget`, tema)* | ✅ | ❌ *(temel seçenekler)* | ❌ |
+| **Sürücü entegrasyonu** *(`\$WinPEDriver$` / bu PC'nin sürücüleri)* | ✅ | ❌ | ❌ |
+| **USB → önyüklenebilir ISO oluşturma** | ✅ | ❌ *(yalnızca disk imajı)* | ❌ |
+| **PC / VHD önyükleme menüsüne (BCD) WinPE ekleme** | ✅ | ❌ | ❌ |
+| **32 GB üstü FAT32 biçimlendirme** | ✅ *(2 TB'a kadar)* | ✅ | ❌ |
+| **USB kapasite / yazma testi & sağlama toplamı** | ✅ *(Hızlı / Tam + MD5/SHA)* | ✅ *(Kötü blok + MD5/SHA)* | ⚠️ *(yalnızca yazma doğrulaması)* |
+| **Linux ISO, FreeDOS ve DD / `.img` ham yazma** | ❌ | ✅ | ✅ |
+| **Aynı anda birden fazla sürücüye yazma** | ❌ | ❌ | ✅ |
+| **Reklam / telemetri yok** | ✅ | ✅ | ❌ |
+
+> **Özet:** **WinBoot Studio**, tamamen Windows Kurulum, WinPE ve Windows To Go iş akışlarına odaklanır (çoklu önyükleme, tek başına `.wim`, sürücü ve `AutoUnattend.xml`, USB → ISO, BCD WinPE). **Rufus**, tek-imaj Windows ve Linux/DD yazımı için en hızlı yerel C aracıdır. **balenaEtcher** ise Linux ve Raspberry Pi / SD kart `.img` dosyaları için çok platformlu bir ham imaj yazıcısıdır.
+
 ## Kullanım
 
 1. USB belleği takın ve `WinBoot-Studio.bat` dosyasını çalıştırın.
-2. **Gözat...** ile ISO'yu (ya da `install.wim` / `install.esd`) seçin, klasör düğmesiyle açılmış bir ISO klasörü seçin ya da dosyayı pencereye sürükleyin. İmaj olmadan hazırlamak için **Boş UEFI:NTFS sürücü (imaj olmadan)** seçeneğini açın.
+2. **Gözat...** ile ISO'yu, tek başına WinPE `.wim` dosyasını (ya da `install.wim` / `install.esd`) seçin, klasör düğmesiyle açılmış bir ISO klasörü seçin ya da dosyayı pencereye sürükleyin. İmaj olmadan hazırlamak için **Boş UEFI:NTFS sürücü (imaj olmadan)** seçeneğini açın.
 3. **Hedef aygıt** listesinden USB'yi seçin. USB sabit diskler ve VHD/VHDX diskler ilgili anahtar açılınca listelenir.
 4. **Mod**, **Bölüm yapısı**, **Bölüm düzeni** ve diğer seçenekleri belirleyin. Emin değilseniz Otomatik ve MBR uygundur.
-5. İsterseniz **Ek ISO'lar (WinPE / Windows)** ile aynı USB'ye başka ISO'lar ekleyin.
+5. İsterseniz **Ek ISO'lar (WinPE / Windows)** ile aynı USB'ye başka ISO veya WinPE `.wim` dosyaları ekleyin.
 6. **BAŞLAT** düğmesine basın, Windows kurulum seçeneklerini işaretleyin ve silme uyarısını onaylayın.
 7. Hazırlanan USB'nin ISO kopyası için **USB → ISO** düğmesini kullanın (isteğe bağlı).
-8. Hazır bir USB'deki ISO'ları değiştirmek, USB'yi normale döndürmek ya da `AutoUnattend.xml` oluşturmak için **Araçlar** menüsünü kullanın.
+8. Hazır bir USB'deki ISO/WIM'leri değiştirmek, USB'yi normale döndürmek ya da `AutoUnattend.xml` oluşturmak için **Araçlar** menüsünü kullanın.
 
-> ⚠️ Seçilen diskteki **tüm bölümler ve veriler silinir.** (ISO ekleme / çıkarma sürücüyü silmez.)
+> ⚠️ Seçilen diskteki **tüm bölümler ve veriler silinir.** (ISO/WIM ekleme / çıkarma sürücüyü silmez.)
 
 Sürüm geçmişi için [CHANGELOG.md](CHANGELOG.md) dosyasına bakın.
 
@@ -193,7 +218,7 @@ Sürüm geçmişi için [CHANGELOG.md](CHANGELOG.md) dosyasına bakın.
 powershell -ExecutionPolicy Bypass -File src\build.ps1
 ```
 
-Derleme betiği şunları denetler: eksik çeviriler (İngilizce kullanılır ve listelenir), çeviride unutulan `{0}` yer tutucuları, bilinmeyen veya iki kez yazılmış anahtarlar, `uefi-ntfs.img` dosyasının SHA-256 değeri ve sonucun PowerShell sözdizimi. Hata varsa dosya yazılmaz.
+Derleme betiği şunları denetler: eksik çeviriler (İngilizce kullanılır ve listelenir), çeviride unutulan `{0}` yer tutucuları, bilinmeyen veya iki kez yazılmış anahtarlar, `uefi-ntfs.img` dosyasının SHA-256 değeri, sonucun PowerShell sözdizimi ve açılış bütünlük denetimi için betik gövdesinin SHA-256 özeti. Hata varsa dosya yazılmaz.
 
 ### Yeni dil eklemek
 
@@ -219,17 +244,18 @@ Kurallar her `.ini` dosyasının başında yazılıdır: `\n` yeni satırdır, b
 
 ## What is it?
 
-WinBoot Studio is a single-file tool that writes Windows Setup ISOs, WinPE / rescue ISOs and portable Windows (Windows To Go) to a USB drive. Nothing to install: just run `WinBoot-Studio.bat`. It needs administrator rights and asks for them by itself.
+WinBoot Studio is a single-file tool that writes Windows Setup ISOs, WinPE / rescue ISOs, standalone WinPE `.wim` files and portable Windows (Windows To Go) to a USB drive. Nothing to install: just run `WinBoot-Studio.bat`. It needs administrator rights and asks for them by itself.
 
 ## Features
 
 - **Single file:** the user interface, the language files, `auto.cmd` and the UEFI:NTFS boot image are all embedded in `WinBoot-Studio.bat`. No internet connection is needed.
-- **Three kinds of images:**
-  - Windows Setup ISOs (Windows 10 / 11)
+- **Four kinds of images:**
+  - Windows Setup ISOs (Windows 7 / 8 / 10 / 11)
   - WinPE / bootable ISOs (Hiren's, Strelec, rescue tools, ...)
-  - `install.wim` / `install.esd` from an extracted setup folder
+  - Standalone WinPE `.wim` files (no ISO needed; Microsoft-signed `\boot` and `\efi` boot files and BIOS/UEFI BCD stores are synthesized automatically from the host Windows. To prevent mistakes, Windows Setup `boot.wim` files and WIMs belonging to multi-folder toolkits such as Strelec or Hiren's are refused as standalone WIMs)
+  - `install.wim` / `install.esd` inside the `\sources\` folder of an extracted Windows Setup directory *(not accepted standalone; the app opens the entire parent setup folder with its boot files)*
 - **Folder sources:** an extracted ISO folder can be used instead of an ISO (the folder button next to **Browse...**). Useful for boot environments that come with their own folder structure, boot loader files and configuration, or that were modified (e.g. Sergei Strelec). Extra ISOs can be folders too.
-- **Drag and drop:** drop an ISO, `install.wim` / `install.esd` or a folder on the window to choose it. The extra ISO windows take dropped files as well.
+- **Drag and drop:** drop an ISO, standalone WinPE `.wim`, `install.wim` / `install.esd` or a folder on the window to choose it. The extra ISO/WIM windows take dropped files as well.
 - **The image type is detected automatically,** and the program picks a suitable mode and partition layout.
 - **Three partition layouts**, all of them work with Secure Boot:
 
@@ -243,7 +269,7 @@ WinBoot Studio is a single-file tool that writes Windows Setup ISOs, WinPE / res
 - **Empty UEFI:NTFS drive:** prepares only the boot structure, without an image: the hidden UEFI:NTFS partition and an empty NTFS (or exFAT) partition. You copy your own files, boot environments and tools to it afterwards. UEFI:NTFS starts `\efi\boot\bootx64.efi` on the NTFS partition. With MBR the partition is made active and BIOS boot code that loads `\bootmgr` is written too, so the drive also boots on BIOS once `bootmgr` is copied there.
 
   ![Empty UEFI:NTFS drive](https://github.com/abdullah-erturk/WinBoot-Studio/raw/main/images/en_empty.png)
-- **Windows To Go:** Windows is installed straight to the USB drive and runs from it. When the image has several editions, you choose one.
+- **Windows To Go:** Windows 8 / 8.1 / 10 / 11 is installed straight to the USB drive and runs from it. When the image has several editions, you choose one. `bcdboot` failures that can occur when writing older Windows 8 / 10 LTSC images on newer Windows 11 builds are handled automatically by retrying with the image's own `bcdboot.exe`. Windows 7 / Vista does not support Windows To Go and is refused upfront (still supported for bootable Setup USBs).
 - **Windows setup options:**
   - Remove the Windows 11 TPM 2.0, Secure Boot and RAM requirements. The keys are written both into the registry inside `boot.wim` (with DISM) and into `AutoUnattend.xml`. `auto.cmd` is added for in-place upgrades.
   - Remove the online Microsoft account requirement. Windows Setup asks for the local account name and password itself, so the same USB drive can be used on different PCs with different names.
@@ -253,7 +279,7 @@ WinBoot Studio is a single-file tool that writes Windows Setup ISOs, WinPE / res
   - Use your own `AutoUnattend.xml`, or make one inside the app with **Create...** (see the AutoUnattend.xml builder below).
 
   ![Windows setup options](https://github.com/abdullah-erturk/WinBoot-Studio/raw/main/images/en_options.png)
-- **Extra ISOs (WinPE / Windows):** in Bootable disk mode, more WinPE and Windows Setup ISOs can be put on the same USB drive (multiboot USB). Each one gets its own entry in the BIOS and UEFI boot menu.
+- **Extra ISOs (WinPE / Windows):** in Bootable disk mode, more WinPE ISOs, standalone WinPE `.wim` files and Windows Setup ISOs can be put on the same USB drive (multiboot USB). Each one gets its own entry in the BIOS and UEFI boot menu.
   - When an ISO holds several WinPEs (e.g. Strelec's WinPE 8 / 10 / 11 x86 / x64), you choose which of them go to the menu. The WIM files of the others are not copied.
   - The ISO's BIOS tools (MemTest86+, Grub4Dos, MHDD, Victoria, ...) can be added to the BIOS boot menu too.
   - The main image's menu name, the default entry and the menu timeout (0–999 seconds) can be set.
@@ -270,7 +296,7 @@ WinBoot Studio is a single-file tool that writes Windows Setup ISOs, WinPE / res
 
   ![Create an ISO from a USB drive](https://github.com/abdullah-erturk/WinBoot-Studio/raw/main/images/en_usb2iso.png)
 - **Tools menu:**
-  - **Add / remove ISOs on a prepared USB drive:** new ISOs can be added to a drive made with WinBoot Studio, or existing ones removed, without formatting it. The window lists the main image and the drive's ISOs in boot menu order:
+  - **Add / remove ISO/WIM on a prepared USB drive:** new ISOs or standalone WinPE `.wim` files can be added to a drive made with WinBoot Studio, or existing ones removed, without formatting it. The window lists the main image and the drive's ISOs/WIMs in boot menu order:
     - X marks an ISO to be removed (it can be undone); the arrows change the order in the menu.
     - The menu names of the ISOs on the drive can be changed. For ISOs with several entries the rest of the entry name is kept (e.g. "Strelec - Win10" → "Sergei - Win10").
     - The default entry and the menu timeout can be changed afterwards; the window shows the drive's current values.
@@ -311,7 +337,7 @@ WinBoot Studio is a single-file tool that writes Windows Setup ISOs, WinPE / res
   - **Capacity and write test:** the USB drive is erased, written and read back. It finds drives that show more space than they have, and areas that can not be written. Every sector gets its own position written into it, so for a fake drive that writes past its real end over its beginning, the real capacity is worked out too.
     - **Quick:** at least 512 places of 1 MB spread over the drive; takes a few minutes and finds most fake drives.
     - **Full:** every sector; also finds bad areas, but takes long (about twice the time it takes to fill the drive once).
-    - After the test the drive is formatted again (FAT32 up to 32 GB, exFAT above). If a problem is found, the partition only covers the part that works.
+    - After the test the drive is formatted again (FAT32 up to 32 GB, exFAT above). If a problem is found, the partition only covers the part that works. On failing drives, the test stops early after 16 consecutive real I/O errors.
   - **WinPE in the boot menu:** a WinPE WIM, a WinPE ISO or an extracted ISO folder is added to the Windows Boot Manager without formatting any disk, and started in RAM:
     - **Which menu:** the boot menu of this PC, or the own menu of another disk with Windows on it (a Windows To Go drive, an attached VHD). On another disk the UEFI (`\EFI\Microsoft\Boot\BCD`) and BIOS (`\Boot\BCD`) menus on its EFI / system partition are written; that partition has no letter and gets one only while the job runs. The files are copied to a partition of the same disk, so the WinPE is in the menu on whatever PC the disk is started. That disk's menu is set to the text (Legacy) look: the blue graphical menu is drawn by the Windows being started and may not show on the first start of a Windows To Go, while the black text menu is shown by the boot manager itself before Windows starts. UEFI / BIOS booting does not change. If the disk is attached to this PC as a VHD, the entries point to the partition on the disk itself, not to the VHD file on this PC, so the WinPE is found when the disk is started in a virtual machine or on another PC too.
     - **DOS tools (BIOS):** if the ISO has the DOS tools of Sergei Strelec (`\SSTR\DOS\*.mbr` with their images: MemTest86+, MHDD, Victoria and others), they are put on the Tools list of the BIOS menu, with the names from its `menu.lst`. They start only on BIOS, so the UEFI menu does not get them.
@@ -328,25 +354,49 @@ WinBoot Studio is a single-file tool that writes Windows Setup ISOs, WinPE / res
 
     ![Add WinPE to the boot menu](https://github.com/abdullah-erturk/WinBoot-Studio/raw/main/images/en_peboot.png)
 - **Antivirus blocks:** some tools on WinPE ISOs (password reset, remote desktop, ...) may be blocked by the antivirus. These files are skipped and written to the log, and the job goes on; the number of skipped files is shown at the end. The drive is still made; only those tools are missing.
-- **Safety:** system and boot disks are never listed. Before writing, the disk to be erased is shown with all of its partitions. If the selected ISO file is stored on the target USB drive itself, the job does not start (erasing the drive would delete the ISO too).
+- **Safety:** system and boot disks are never listed. Before writing, the disk to be erased is shown with all of its partitions. If the selected ISO file is stored on the target USB drive itself, the job does not start (erasing the drive would delete the ISO too). In addition, `WinBoot-Studio.bat` runs a **SHA-256 self-integrity check** on its script body at every launch and refuses to run with a clear warning if the file has been accidentally edited or corrupted.
 - **Convenience:** the device list refreshes itself when a USB drive is plugged in or removed. Progress, remaining time, cancel, and a log window that can be saved.
 - **Light and dark theme:** switch with the sun / moon icon at the top right; the choice is kept for the next start.
 
   ![Light theme](https://github.com/abdullah-erturk/WinBoot-Studio/raw/main/images/en_main_light.png)
 - **Multilingual:** English, Turkish, German, French, Spanish, Italian, Dutch, Russian, Ukrainian, Hungarian, Korean and Traditional Chinese included; new languages are easy to add (see below).
 
+## Comparison
+
+| Feature | WinBoot Studio v5 | Rufus | balenaEtcher |
+| :--- | :---: | :---: | :---: |
+| **Platform** | Windows 10 / 11 | Windows 8+ | Windows, macOS, Linux |
+| **Distribution / size** | ~1.5 MB single `.bat` (no install) | ~1.5 MB single `.exe` (native C) | ~150 MB+ (Electron) |
+| **Windows Setup USB (4 GB+ WIM & Secure Boot)** | ✅ | ✅ | ❌ |
+| **Windows 11 requirement bypass (TPM / RAM / MSA)** | ✅ | ✅ | ❌ |
+| **Windows To Go** | ✅ | ✅ | ❌ |
+| **Multiboot USB (multiple Windows / WinPE images)** | ✅ | ❌ | ❌ |
+| **Add / remove ISO/WIM on a prepared USB without formatting** | ✅ | ❌ | ❌ |
+| **Standalone WinPE `.wim` & extracted ISO folders** | ✅ | ❌ | ❌ |
+| **Built-in `AutoUnattend.xml` builder** *(apps, Wi-Fi, `winget`, theme)* | ✅ | ❌ *(basic options)* | ❌ |
+| **Driver integration** *(`\$WinPEDriver$` / drivers of this PC)* | ✅ | ❌ | ❌ |
+| **USB → bootable ISO creation** | ✅ | ❌ *(disk image only)* | ❌ |
+| **Add WinPE to PC / VHD boot menu (BCD)** | ✅ | ❌ | ❌ |
+| **FAT32 formatting over 32 GB** | ✅ *(up to 2 TB)* | ✅ | ❌ |
+| **USB capacity / write test & checksums** | ✅ *(Quick / Full + MD5/SHA)* | ✅ *(Bad blocks + MD5/SHA)* | ⚠️ *(post-flash verify only)* |
+| **Linux ISOs, FreeDOS & raw DD / `.img` flashing** | ❌ | ✅ | ✅ |
+| **Multi-drive simultaneous flashing** | ❌ | ❌ | ✅ |
+| **No ads / telemetry** | ✅ | ✅ | ❌ |
+
+> **Summary:** **WinBoot Studio** focuses entirely on Windows Setup, WinPE and Windows To Go workflows (multiboot, standalone `.wim`, drivers & `AutoUnattend.xml`, USB → ISO, BCD WinPE). **Rufus** is the fastest native C tool for single-image Windows and Linux/DD flashing. **balenaEtcher** is a cross-platform raw image flasher best suited for Linux and Raspberry Pi / SD card `.img` files.
+
 ## Usage
 
 1. Plug in the USB drive and run `WinBoot-Studio.bat`.
-2. Click **Browse...** and choose the ISO (or `install.wim` / `install.esd`), choose an extracted ISO folder with the folder button, or drop the file on the window. To prepare the drive without an image, turn on **Empty UEFI:NTFS drive (no image)**.
+2. Click **Browse...** and choose the ISO, a standalone WinPE `.wim` (or `install.wim` / `install.esd`), choose an extracted ISO folder with the folder button, or drop the file on the window. To prepare the drive without an image, turn on **Empty UEFI:NTFS drive (no image)**.
 3. Select the USB drive under **Target device**. USB hard drives and VHD/VHDX disks are listed when the matching switch is on.
 4. Choose **Mode**, **Partition layout**, **Partition scheme** and the other options. If unsure, Automatic and MBR are fine.
-5. Optionally, add more ISOs to the same USB drive with **Extra ISOs (WinPE / Windows)**.
+5. Optionally, add more ISOs or WinPE `.wim` files to the same USB drive with **Extra ISOs (WinPE / Windows)**.
 6. Click **START**, tick the Windows setup options you want and confirm the erase warning.
 7. To make an ISO copy of the prepared USB drive, use the **USB → ISO** button (optional).
-8. Use the **Tools** menu to change the ISOs on a prepared drive, restore a drive to a normal one, or create an `AutoUnattend.xml`.
+8. Use the **Tools** menu to change the ISO/WIMs on a prepared drive, restore a drive to a normal one, or create an `AutoUnattend.xml`.
 
-> ⚠️ **All partitions and data on the selected disk are erased.** (Adding / removing ISOs does not erase the drive.)
+> ⚠️ **All partitions and data on the selected disk are erased.** (Adding / removing ISO/WIMs does not erase the drive.)
 
 See [CHANGELOG.md](CHANGELOG.md) for the version history.
 
@@ -379,7 +429,7 @@ Double-click `src\drag-drop_build.ps1.bat`, or run:
 powershell -ExecutionPolicy Bypass -File src\build.ps1
 ```
 
-The build checks for missing translations (English is used and they are listed), `{0}` placeholders missing from a translation, unknown or duplicate keys, the SHA-256 of `uefi-ntfs.img`, and the PowerShell syntax of the result. Nothing is written if there is an error.
+The build checks for missing translations (English is used and they are listed), `{0}` placeholders missing from a translation, unknown or duplicate keys, the SHA-256 of `uefi-ntfs.img`, the PowerShell syntax of the result, and embeds the SHA-256 hash of the script body for launch-time integrity verification. Nothing is written if there is an error.
 
 ### Adding a language
 

@@ -158,8 +158,40 @@ try {
         if ($hits -ne 1) { throw "app.ps1: placeholder $k found $hits time(s), expected exactly once" }
         $outText = $outText.Replace($k, $parts[$k])
     }
-    $outText = $launcher.TrimEnd("`r", "`n") + "`n" + $outText
+    # Build pure-ASCII escaped hashtable of errIntegrity messages for all languages (safe for cmd.exe on any codepage)
+    $imParts = New-Object Collections.Generic.List[string]
+    foreach ($code in $langs.Keys) {
+        $raw = if ($langs[$code].Contains('errIntegrity')) { [string]$langs[$code]['errIntegrity'] } else { [string]$en['errIntegrity'] }
+        $eb = New-Object Text.StringBuilder
+        foreach ($ch in $raw.ToCharArray()) {
+            $cp = [int]$ch
+            if ($ch -eq '\')     { [void]$eb.Append('\\') }
+            elseif ($ch -eq "`n") { [void]$eb.Append('\n') }
+            elseif ($ch -eq "`r") { }
+            elseif ($ch -eq "'") { [void]$eb.Append("''") }
+            elseif ($ch -eq '"' -or $ch -eq '%' -or $cp -gt 127) { [void]$eb.Append(('\u{0:x4}' -f $cp)) }
+            else { [void]$eb.Append($ch) }
+        }
+        $imParts.Add("'$code'='$($eb.ToString())'")
+    }
+    $imLiteral = '@{' + ($imParts -join ';') + '}'
+
+    $bodyNorm = ("`n" + $outText) -replace "`r`n", "`n" -replace "`r", "`n"
+    $scriptSha = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($bodyNorm))).Replace('-', '').ToLowerInvariant()
+    if (([regex]::Matches($launcher, '@@SCRIPT_SHA256@@')).Count -ne 1) { throw 'launcher.bat: placeholder @@SCRIPT_SHA256@@ expected exactly once' }
+    if (([regex]::Matches($launcher, '@@INTEGRITY_MSGS@@')).Count -ne 1) { throw 'launcher.bat: placeholder @@INTEGRITY_MSGS@@ expected exactly once' }
+    $launcherOut = $launcher.TrimEnd("`r", "`n").Replace('@@SCRIPT_SHA256@@', $scriptSha).Replace('@@INTEGRITY_MSGS@@', $imLiteral)
+    $l3Len = ($launcherOut -split "`r?`n")[2].Length
+    if ($l3Len -gt 7500) { throw "launcher.bat line 3 is too long ($l3Len chars; cmd.exe limit is 8191)" }
+    $outText = $launcherOut + "`n" + $outText
     $outText = ($outText -replace "`r`n", "`n" -replace "`r", "`n") -replace "`n", "`r`n"
+
+    # Self-verify that the launcher's integrity check matches the assembled file
+    $mi = $outText.IndexOf('#>')
+    if ($mi -lt 0) { throw 'Internal error: launcher closing #> marker not found' }
+    $vb = $outText.Substring($mi + 2).Replace("`r`n", "`n").Replace("`r", "`n")
+    $vh = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($vb))).Replace('-', '').ToLowerInvariant()
+    if ($vh -ne $scriptSha) { throw "Internal error: self-check SHA-256 mismatch ($vh != $scriptSha)" }
 
     $tok = $null; $errs = $null
     [void][Management.Automation.Language.Parser]::ParseInput($outText, [ref]$tok, [ref]$errs)
@@ -171,6 +203,7 @@ try {
     Write-Host '[5/5] Writing'
     [IO.File]::WriteAllText($Out, $outText, (New-Object Text.UTF8Encoding $false))
     Write-Host ('  wrote   {0}  ({1:N0} bytes, version {2}, {3} language(s))' -f $Out, (Get-Item -LiteralPath $Out).Length, $verMatch.Groups[1].Value, $langs.Count)
+    Write-Host ('  sha256  {0}' -f $scriptSha)
     Write-Host
     if ($warnings) { Write-Host "Done with $warnings warning(s)." -ForegroundColor Yellow } else { Write-Host 'Done.' -ForegroundColor Green }
     Wait-IfDoubleClicked
