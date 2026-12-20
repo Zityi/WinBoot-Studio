@@ -5,6 +5,31 @@
 
 ## Sürüm geçmişi
 
+### v5.0
+
+#### Yeni özellikler
+
+- **Tek başına WinPE `.wim` desteği (ISO olmadan):** Tek dosyalı WinPE `.wim` imajları artık ISO dosyasına gerek kalmadan doğrudan ana imaj olarak, **Ek ISO'lar (WinPE / Windows)** penceresinde ve **Hazır USB'ye ISO/WIM ekle / çıkar** aracında seçilebilir ya da sürükle-bırak ile eklenebilir.
+  - Gerekli Microsoft imzalı `\boot` ve `\efi` önyükleme dosyaları ile BIOS / UEFI BCD depoları çalıştırılan Windows'tan otomatik üretilir (Güvenli Önyükleme ve **USB → ISO** ile tam uyumlu).
+  - WIM dosyasının özgün adı `sources\` altında korunur ve önyükleme menüsünde kullanıcının belirlediği ad gösterilir.
+  - Yanlış seçimleri engellemek için sıkı doğrulama eklendi: önyüklenebilir olmayan WIM'ler, Windows Kurulum `boot.wim` dosyaları ve harici klasörlere ihtiyaç duyan paketlerin içindeki WIM'ler (ör. Sergei Strelec, Hiren's, DLC, MediCat vb.) tek başına seçildiğinde reddedilir; kullanıcı ISO dosyasını veya klasörü seçmeye yönlendirilir.
+
+#### İyileştirmeler
+
+- **Otomatik SHA-256 bütünlük denetimi:** `build.ps1` derleme sırasında betik gövdesinin SHA-256 özetini `WinBoot-Studio.bat` içine gömer. Dosya her açılışta çalıştırılmadan önce doğrulanır; yanlışlıkla düzenlenmiş veya bozulmuşsa yönetici izni bile istenmeden 12 dilde destekli, orijinal sürümü indirmek için tıklanabilir GitHub bağlantısı içeren bir uyarı penceresiyle durdurulur.
+- **Windows To Go:** Windows 8 / 8.1 / 10 / 11 dışındaki desteklenmeyen eski sürümler (Windows 7 / Vista) için işlem başlamadan önce açık bir uyarı gösterilir (Windows 7 önyüklenebilir kurulum USB'si desteklenmeye devam eder).
+- **Kapasite ve yazma testi:** Arızalı USB sürücülerde arka arkaya 16 gerçek G/Ç (I/O) hatası alındığında test gereksiz beklemeden erken sonlandırılır ve yazılmamış alanlar okuma aşamasında atlanır.
+- **Arayüz metinleri:** 12 dilin tamamında ilgili düğme ve menü metinleri `ISO/WIM ekle...` ve `Hazır USB'ye ISO/WIM ekle / çıkar` olarak güncellendi.
+- Tüm uygulama ekran görüntüleri v5.0 arayüzüyle yüksek çözünürlükte yenilendi.
+- `README.md` dosyasına WinBoot Studio, Rufus ve balenaEtcher karşılaştırma tablosu eklendi.
+
+#### Düzeltmeler
+
+- **Windows To Go `bcdboot` hataları:** Yeni Windows 11 sürümlerinde eski Windows 8 / 10 LTSC imajlarıyla Windows To Go oluşturulurken ana sistemin `bcdboot.exe` aracının başarısız olması (ör. çıkış kodu 193) düzeltildi; bu durumda uygulanan Windows imajının kendi `Windows\System32\bcdboot.exe` aracıyla önyükleme dosyaları otomatik olarak yeniden oluşturulur.
+- **Önyükleme menüsü girdileri:** Tek başına WIM ile oluşturulan BCD depolarında `{ramdiskoptions}` açıklaması nedeniyle tüm menü girdilerinin `"Ramdisk Options"` adıyla görünmesi düzeltildi; her girdi artık kullanıcının verdiği menü adıyla görünür.
+- **Hata iletileri:** Bazı doğrulama uyarılarında parametrelerin `(System.Object[])` olarak görünmesine neden olan biçimlendirme hatası düzeltildi.
+- **Yüksek DPI düzeni:** **Ek ISO'lar (WinPE / Windows)** penceresindeki 3 satırlık ipucu metninin yüksek ölçeklendirmede alt satırının kırpılması düzeltildi.
+
 ### v4.0
 
 #### Yeni özellikler
@@ -91,6 +116,31 @@
 <summary><b>🇬🇧 English</b></summary>
 
 ## Version history
+
+### v5.0
+
+#### New features
+
+- **Standalone WinPE `.wim` support (no ISO needed):** Single-file WinPE `.wim` images can now be selected directly or dropped as the main image, in **Extra ISOs (WinPE / Windows)**, and in **Add or remove ISO/WIM** on a prepared USB drive without needing an ISO file.
+  - The required Microsoft-signed `\boot` and `\efi` boot files and BIOS / UEFI BCD stores are synthesized automatically from the host Windows (fully compatible with Secure Boot and **USB → ISO**).
+  - The original WIM filename is preserved under `sources\`, and the boot menu displays the name chosen by the user.
+  - Strict validation prevents user mistakes: non-bootable WIMs, Windows Setup `boot.wim` files, and WIMs from multi-folder suites that rely on external directories (such as Sergei Strelec, Hiren's, DLC, MediCat, etc.) are refused as standalone WIMs, guiding the user to pick the ISO or folder instead.
+
+#### Improvements
+
+- **Automatic SHA-256 self-integrity check:** `build.ps1` embeds the SHA-256 hash of the script body into `WinBoot-Studio.bat`. Every launch verifies the file before execution; if accidentally edited or corrupted, it stops before even requesting elevation and shows a localized warning (all 12 languages) with a clickable GitHub link to download the original release.
+- **Windows To Go:** Unsupported older versions (Windows 7 / Vista) are caught upfront with a clear message before partitioning starts (Windows 8 / 8.1 / 10 / 11 Windows To Go and Windows 7 bootable Setup USBs remain fully supported).
+- **Capacity and write test:** Stops early after 16 consecutive real I/O errors on failing USB drives and skips reading unwritten areas.
+- **UI wording:** Updated relevant buttons and menu entries across all 12 languages to **Add ISO/WIM...** and **Add or remove ISO/WIM**.
+- Refreshed all application screenshots in high resolution for v5.0.
+- Added a WinBoot Studio vs Rufus vs balenaEtcher comparison table to `README.md`.
+
+#### Fixes
+
+- **Windows To Go `bcdboot` failures:** Fixed `bcdboot.exe` failing (e.g. exit code 193) when creating Windows To Go drives from older Windows 8 / 10 LTSC images on newer Windows 11 builds by automatically retrying with the applied image's own `Windows\System32\bcdboot.exe`.
+- **Boot menu entry names:** Fixed all boot menu entries showing as `"Ramdisk Options"` when synthesizing BCD stores for standalone WIMs due to `{ramdiskoptions}` inheriting a description; each entry now displays the user-specified menu name.
+- **Error message formatting:** Fixed argument passing that caused `(System.Object[])` to appear in some validation warnings.
+- **High-DPI layout:** Fixed the bottom line of the 3-line hint text in **Extra ISOs (WinPE / Windows)** clipping at higher display scales.
 
 ### v4.0
 

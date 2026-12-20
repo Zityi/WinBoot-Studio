@@ -1,16 +1,16 @@
 <# : hybrid batch + powershell script
 @set "WTG_SCRIPT=%~f0"&set "WTG_ARGS=%*"
-@powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "iex ([IO.File]::ReadAllText($env:WTG_SCRIPT,[Text.Encoding]::UTF8))"&exit /b
+@powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$t=[IO.File]::ReadAllText($env:WTG_SCRIPT,[Text.Encoding]::UTF8);$i=$t.IndexOf('#'+'>');$ok=$false;if($i -ge 0){$b=$t.Substring($i+2).Replace([string][char]13+[char]10,[string][char]10).Replace([string][char]13,[string][char]10);$h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($b))).Replace('-','').ToLowerInvariant();$ok=($h -eq 'cc3f61752c4d012db3b923e838f97ede4f15907efc3c999934f082699b742a11')};if(-not $ok){$ms=@{'en'='WinBoot-Studio.bat has been modified or corrupted.\n\nFor safety, the program did not start. Please download the original release again.';'de'='WinBoot-Studio.bat wurde ver\u00e4ndert oder besch\u00e4digt.\n\nAus Sicherheitsgr\u00fcnden wurde das Programm nicht gestartet. Bitte laden Sie die Originalversion erneut herunter.';'es'='WinBoot-Studio.bat ha sido modificado o est\u00e1 da\u00f1ado.\n\nPor seguridad, el programa no se inici\u00f3. Descargue de nuevo la versi\u00f3n original.';'fr'='WinBoot-Studio.bat a \u00e9t\u00e9 modifi\u00e9 ou endommag\u00e9.\n\nPar s\u00e9curit\u00e9, le programme n''a pas d\u00e9marr\u00e9. Veuillez ret\u00e9l\u00e9charger la version originale.';'hu'='A WinBoot-Studio.bat m\u00f3dos\u00edtva lett vagy megs\u00e9r\u00fclt.\n\nBiztons\u00e1gi okokb\u00f3l a program nem indult el. K\u00e9rj\u00fck, t\u00f6ltse le \u00fajra az eredeti verzi\u00f3t.';'it'='WinBoot-Studio.bat \u00e8 stato modificato o danneggiato.\n\nPer sicurezza il programma non \u00e8 stato avviato. Scarica nuovamente la versione originale.';'ko'='WinBoot-Studio.bat \ud30c\uc77c\uc774 \uc218\uc815\ub418\uc5c8\uac70\ub098 \uc190\uc0c1\ub418\uc5c8\uc2b5\ub2c8\ub2e4.\n\n\uc548\uc804\uc744 \uc704\ud574 \ud504\ub85c\uadf8\ub7a8\uc774 \uc2dc\uc791\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4. \uc6d0\ubcf8 \ub9b4\ub9ac\uc2a4\ub97c \ub2e4\uc2dc \ub2e4\uc6b4\ub85c\ub4dc\ud558\uc138\uc694.';'nl'='WinBoot-Studio.bat is gewijzigd of beschadigd.\n\nUit veiligheidsoverwegingen is het programma niet gestart. Download de originele versie opnieuw.';'ru'='\u0424\u0430\u0439\u043b WinBoot-Studio.bat \u0431\u044b\u043b \u0438\u0437\u043c\u0435\u043d\u0451\u043d \u0438\u043b\u0438 \u043f\u043e\u0432\u0440\u0435\u0436\u0434\u0451\u043d.\n\n\u0412 \u0446\u0435\u043b\u044f\u0445 \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0430 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u0430. \u041f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430, \u0441\u043a\u0430\u0447\u0430\u0439\u0442\u0435 \u043e\u0440\u0438\u0433\u0438\u043d\u0430\u043b\u044c\u043d\u0443\u044e \u0432\u0435\u0440\u0441\u0438\u044e \u0437\u0430\u043d\u043e\u0432\u043e.';'tr'='WinBoot-Studio.bat dosyas\u0131 de\u011fi\u015ftirilmi\u015f veya bozulmu\u015f.\n\nG\u00fcvenlik nedeniyle program ba\u015flat\u0131lmad\u0131. L\u00fctfen orijinal s\u00fcr\u00fcm\u00fc yeniden indirin.';'uk'='\u0424\u0430\u0439\u043b WinBoot-Studio.bat \u0431\u0443\u043b\u043e \u0437\u043c\u0456\u043d\u0435\u043d\u043e \u0430\u0431\u043e \u043f\u043e\u0448\u043a\u043e\u0434\u0436\u0435\u043d\u043e.\n\n\u0417 \u043c\u0456\u0440\u043a\u0443\u0432\u0430\u043d\u044c \u0431\u0435\u0437\u043f\u0435\u043a\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u0443 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u043e. \u0411\u0443\u0434\u044c \u043b\u0430\u0441\u043a\u0430, \u0437\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0442\u0435 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u044c\u043d\u0443 \u0432\u0435\u0440\u0441\u0456\u044e \u0437\u043d\u043e\u0432\u0443.';'zh-tw'='WinBoot-Studio.bat \u5df2\u88ab\u4fee\u6539\u6216\u640d\u6bc0\u3002\n\n\u57fa\u65bc\u5b89\u5168\u8003\u91cf\uff0c\u7a0b\u5f0f\u672a\u555f\u52d5\u3002\u8acb\u91cd\u65b0\u4e0b\u8f09\u539f\u59cb\u7248\u672c\u3002'};$sl=[string](Get-ItemProperty 'HKCU:\Software\abdullah-erturk\WinBootStudio' -Name Language -EA 0).Language;$u=Get-UICulture;$m=$null;foreach($c in $sl.ToLowerInvariant(),$u.Name.ToLowerInvariant(),$u.TwoLetterISOLanguageName.ToLowerInvariant()){if($c -and $ms.ContainsKey($c)){$m=$ms[$c];break}};if(-not $m){$m=$ms['en']};Add-Type -AssemblyName System.Windows.Forms,System.Drawing;[Windows.Forms.Application]::EnableVisualStyles();$url='https://github.com/abdullah-erturk/WinBoot-Studio';$f=New-Object Windows.Forms.Form -Property @{Text='WinBoot Studio';StartPosition='CenterScreen';FormBorderStyle='FixedDialog';MaximizeBox=$false;MinimizeBox=$false;ShowIcon=$false;TopMost=$true;Font=(New-Object Drawing.Font('Segoe UI',9.5))};$pb=New-Object Windows.Forms.PictureBox -Property @{Image=[Drawing.SystemIcons]::Error.ToBitmap();Location='20,22';Size='36,36';SizeMode='Zoom'};$lb=New-Object Windows.Forms.Label -Property @{Text=[regex]::Unescape($m);Location='70,20';AutoSize=$true;MaximumSize='390,0'};$f.Controls.AddRange(@($pb,$lb));$y=[Math]::Max(68,$lb.Bottom+12);$lk=New-Object Windows.Forms.LinkLabel -Property @{Text=$url;Location=('70,'+$y);AutoSize=$true};$lk.Add_LinkClicked({Start-Process $url});$by=$y+34;$bt=New-Object Windows.Forms.Button -Property @{Text='OK';DialogResult='OK';Location=('372,'+$by);Size='88,28'};$f.ClientSize=('480,'+($by+44));$f.AcceptButton=$bt;$f.CancelButton=$bt;$f.Controls.AddRange(@($lk,$bt));[void]$f.ShowDialog();exit 1};iex $t"&exit /b
 
-#   WinBoot Studio - bootable USB for Windows Setup, WinPE and Windows To Go   (multilingual)
+#   WinBoot Studio - bootable USB for Windows Setup, WinPE and Windows To Go (multilingual)
 #   https://github.com/abdullah-erturk/
 #   https://erturk-dev.netlify.app
 #>
 
-#   WinBoot Studio - bootable USB for Windows Setup, WinPE and Windows To Go   (multilingual)
+#   WinBoot Studio - bootable USB for Windows Setup, WinPE and Windows To Go (multilingual)
 #   https://github.com/abdullah-erturk/
 #   https://erturk-dev.netlify.app
-#   Çalışmalarından faydalanılan kişiler / Based on the work of: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11)
+#   Çalışmalarından faydalanılan kişiler / Based on the work of: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11)
 #   auto.cmd: AveYo / lzw29107 (MediaCreationTool.bat)
 #   UEFI:NTFS boot image: (c) Pete Batard, GPLv2 or later - https://github.com/pbatard/uefi-ntfs
 #                         (from https://github.com/pbatard/rufus/tree/master/res/uefi; only the FAT volume label is changed at write time)
@@ -18,8 +18,8 @@
 #         (src\app.ps1, src\ui.cs, src\lang\*.ini, src\data\). It is UTF-8 (the launcher above reads it as UTF-8).
 
 $AppName    = 'WinBoot Studio'
-$AppVersion = '4.0'
-# shown in the window: 4.0 -> v4, 4.1 -> v4.1
+$AppVersion = '5.0'
+# shown in the window: 5.0 -> v5, 5.1 -> v5.1
 $AppVerText = 'v' + ($AppVersion -replace '\.0$', '')
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -142,7 +142,11 @@ $Lang['en'] = @{
     errNoDevice = 'Please select a target device.'
     errNoImage = 'Please select an image first.'
     errWtgNeedsWin = 'Windows To Go needs a Windows image that contains install.wim or install.esd.'
+    errWtgOldWin = 'Windows To Go requires Windows 8, 10 or 11 ({0}).'
     errNeedsBoot = 'This image only contains install.wim/esd. Only Windows To Go is possible with it.'
+    errIntegrity = 'WinBoot-Studio.bat has been modified or corrupted.
+
+For safety, the program did not start. Please download the original release again.'
     errUefiImg = 'The embedded UEFI:NTFS image is damaged (SHA-256 mismatch).'
     errUefiPart = 'The UEFI:NTFS partition could not be created or verified.'
     errUser = 'Invalid user name. Use at most 20 characters and none of: " / \ [ ] : ; | = , + * ? < > @'
@@ -184,7 +188,7 @@ Continue anyway?'
     btnSave = 'Save'
     aboutTitle = 'About'
     aboutBy = 'This application was coded by Abdullah ERTÜRK.'
-    credits = 'Based on the work of: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = 'Based on the work of: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = 'UAC elevation for administrator privileges failed!
 
 Right-click the script and select ''Run as administrator''.'
@@ -201,9 +205,9 @@ Right-click the script and select ''Run as administrator''.'
     ttExtras = 'Add more WinPE or Windows Setup ISOs to the drive. Each one gets its own entry in the BIOS and UEFI boot menu.'
     xpTitle = 'Extra ISOs (WinPE / Windows)'
     xpHeader = 'Each ISO is added to the boot menu as a separate entry'
-    xpEmpty = 'No extra ISO yet. Click "Add ISO..." to add one.'
+    xpEmpty = 'No extra ISO/WIM yet. Click "Add ISO/WIM..." to add one.'
     xpHint = 'WIM files are copied with their path in the ISO; if another file already uses that path, they are renamed to sources\wbs_peN.wim. Only ISOs that boot with the Windows Boot Manager can be added. Older WinPE versions may not start while Secure Boot is on. More than one Windows Setup ISO can be added as well.'
-    xpAdd = 'Add ISO...'
+    xpAdd = 'Add ISO/WIM...'
     logXpNoneFw = 'Boot menu ({0}): no extra entry chosen, in {0} mode the main image starts without a menu'
     xpPickOneFw = 'No {0} entry is chosen. In {0} mode no menu is shown and the main image starts directly.'
     errXpNone = '{0}: choose at least one entry.'
@@ -291,7 +295,7 @@ This ISO does not start a WIM file through the Windows Boot Manager (no suitable
     errDropType = 'This file cannot be used. Use an ISO image or a folder (install.wim / install.esd only as the main image).'
     errDropOne = 'Drop only one file or folder at a time.'
     btnTools = 'Tools'
-    mnuManage = 'Add or remove ISOs on a prepared USB drive'
+    mnuManage = 'Add or remove ISO/WIM on a prepared USB drive'
     mnuRestore = 'Restore a USB drive to a normal drive'
     mnuUnattend = 'Create an AutoUnattend.xml file'
     xpAddDir = 'Add folder...'
@@ -389,6 +393,7 @@ ARD-* : ARD- followed by 5 random digits (ARD-*** : 3 digits), different on ever
     stTsRead = 'Reading back'
     logTsInfo = 'Drive size {0}; {1} blocks, {2} in all'
     logTsIoErr = 'Write error at {0}: {1}'
+    logTsIoStop = 'Stopped early after {0} consecutive I/O errors at {1}: {2}'
     logTsBad = '{0} blocks did not come back as written. Working space: {1}'
     stTsBad = 'The drive shows {0}, but only about {1} works. A partition of that size was made; do not store more on it.'
     stTsDead = 'The drive shows {0}, but did not keep the data written to it. Do not use it.'
@@ -430,6 +435,7 @@ ARD-* : ARD- followed by 5 random digits (ARD-*** : 3 digits), different on ever
     logPbTools = '{0} DOS tools added to Tools of the BIOS boot menu (BIOS only): {1}'
     logPbPlain = '{0} boot menu: {1} WinPE entries point to the partition on the disk itself, not to the VHD file on this PC'
     logNoMemtest = '{0} boot menu: Windows Memory Diagnostic left out, the Windows image has no memory test for it'
+    logBcdRetry = 'BCDBoot failed (exit code {0}); retrying with the image''s own bcdboot.exe...'
     logPbStart = 'WinPE in the boot menu: {0} ({1} -> {2})'
     stPbCopy = 'Copying the files...'
     stPbBcd = 'Writing the boot menu...'
@@ -445,6 +451,16 @@ ARD-* : ARD- followed by 5 random digits (ARD-*** : 3 digits), different on ever
 Choose another partition.'
     logPbFiles = '{0} files to copy ({1}); {2} files already there from another source are used'
     fltPe = 'WinPE WIM / ISO'
+    fltPeWim = 'WinPE WIM'
+    infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI auto-created (standalone WinPE only)'
+    stWimBoot = 'Creating boot and EFI files...'
+    logWimBoot = 'Boot files created from Windows ({0}): {1}'
+    errWimPkg = 'This WIM file is inside a folder with other boot or tool files ({0}). Using the WIM alone would leave those files out; choose the ISO file or the folder instead.'
+    errWimSetup = 'This is a Windows Setup boot.wim and cannot install Windows on its own. Choose the Windows ISO file or the extracted setup folder instead.'
+    errWimExtPkg = 'This WinPE ({0}) relies on external tool folders from its ISO and cannot be used as a standalone WIM. Choose its ISO file or extracted folder instead.'
+    errWimNoBoot = 'Windows boot files for this WIM ({0}) are not available on this {1} PC.'
+    errWimNoUefi = 'UEFI boot files cannot be created for this {0} WIM on this {1} PC. Choose MBR (BIOS) instead.'
     ubIcons = 'Desktop icons to show'
     ubIcoPc = 'This PC'
     ubIcoUser = 'User''s files'
@@ -456,8 +472,8 @@ Choose another partition.'
     ubLoad = 'Load settings...'
     ubStore = 'Save settings...'
     errUbLoad = 'This file could not be read as builder settings.'
-    mgTitle = 'Add or remove ISOs'
-    mgSub = 'Changes the ISOs on a drive prepared with WinBoot Studio without formatting it'
+    mgTitle = 'Add or remove ISO/WIM'
+    mgSub = 'Changes the ISO/WIM files on a drive prepared with WinBoot Studio without formatting it'
     mgList = 'ISOs in the boot menu (X removes one, the arrows change the order)'
     mgMain = 'Main image: {0}'
     mgNone = 'There is no extra ISO on this drive.'
@@ -676,7 +692,11 @@ $Lang['de'] = @{
     errNoDevice = 'Bitte wählen Sie ein Ziellaufwerk aus.'
     errNoImage = 'Bitte wählen Sie zuerst ein Abbild aus.'
     errWtgNeedsWin = 'Windows To Go benötigt ein Windows-Abbild mit install.wim oder install.esd.'
+    errWtgOldWin = 'Windows To Go erfordert Windows 8, 10 oder 11 ({0}).'
     errNeedsBoot = 'Dieses Abbild enthält nur install.wim/esd. Damit ist nur Windows To Go möglich.'
+    errIntegrity = 'WinBoot-Studio.bat wurde verändert oder beschädigt.
+
+Aus Sicherheitsgründen wurde das Programm nicht gestartet. Bitte laden Sie die Originalversion erneut herunter.'
     errUefiImg = 'Das eingebettete UEFI:NTFS-Abbild ist beschädigt (SHA-256 stimmt nicht überein).'
     errUefiPart = 'Die UEFI:NTFS-Partition konnte nicht erstellt oder überprüft werden.'
     errUser = 'Ungültiger Benutzername. Verwenden Sie höchstens 20 Zeichen und keines dieser Zeichen: " / \ [ ] : ; | = , + * ? < > @'
@@ -718,7 +738,7 @@ Trotzdem fortfahren?'
     btnSave = 'Speichern'
     aboutTitle = 'Über'
     aboutBy = 'Diese Anwendung wurde von Abdullah ERTÜRK programmiert.'
-    credits = 'Basiert auf Arbeiten von: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = 'Basiert auf Arbeiten von: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = 'UAC-Erhöhung für Administratorrechte fehlgeschlagen!
 
 Klicken Sie mit der rechten Maustaste auf das Skript und wählen Sie „Als Administrator ausführen“.'
@@ -735,9 +755,9 @@ Klicken Sie mit der rechten Maustaste auf das Skript und wählen Sie „Als Admi
     ttExtras = 'Fügen Sie dem Laufwerk weitere WinPE- oder Windows-Setup-ISOs hinzu. Jede erhält einen eigenen Eintrag im BIOS- und UEFI-Startmenü.'
     xpTitle = 'Zusätzliche ISOs (WinPE / Windows)'
     xpHeader = 'Jede ISO wird als separater Eintrag zum Startmenü hinzugefügt'
-    xpEmpty = 'Noch keine zusätzliche ISO. Klicken Sie auf „ISO hinzufügen...“, um eine hinzuzufügen.'
+    xpEmpty = 'Noch keine zusätzliche ISO/WIM. Klicken Sie auf „ISO/WIM hinzufügen...“, um eine hinzuzufügen.'
     xpHint = 'WIM-Dateien behalten ihren Pfad aus der ISO; ist dieser schon belegt, werden sie in sources\wbs_peN.wim umbenannt. Nur ISOs mit Windows Boot Manager können hinzugefügt werden. Ältere WinPE-Versionen starten bei aktivem Secure Boot eventuell nicht. Mehrere Windows-Setup-ISOs sind möglich.'
-    xpAdd = 'ISO hinzufügen...'
+    xpAdd = 'ISO/WIM hinzufügen...'
     logXpNoneFw = 'Startmenü ({0}): kein zusätzlicher Eintrag ausgewählt; im {0}-Modus startet das Hauptabbild ohne Menü'
     xpPickOneFw = 'Kein {0}-Eintrag ausgewählt. Im {0}-Modus wird kein Menü angezeigt und das Hauptabbild startet direkt.'
     errXpNone = '{0}: Wählen Sie mindestens einen Eintrag aus.'
@@ -825,7 +845,7 @@ Diese ISO startet keine WIM-Datei über den Windows Boot Manager (kein geeignete
     errDropType = 'Diese Datei kann nicht verwendet werden. Verwenden Sie ein ISO-Abbild oder einen Ordner (install.wim / install.esd nur als Hauptabbild).'
     errDropOne = 'Bitte nur eine Datei oder einen Ordner auf einmal ablegen.'
     btnTools = 'Werkzeuge'
-    mnuManage = 'ISOs auf einem vorbereiteten USB-Laufwerk hinzufügen / entfernen'
+    mnuManage = 'ISO/WIM auf einem vorbereiteten USB-Laufwerk hinzufügen / entfernen'
     mnuRestore = 'USB-Laufwerk in ein normales Laufwerk zurückverwandeln'
     mnuUnattend = 'AutoUnattend.xml-Datei erstellen'
     xpAddDir = 'Ordner hinzufügen...'
@@ -923,6 +943,7 @@ ARD-* : ARD- gefolgt von 5 Zufallsziffern (ARD-*** : 3 Ziffern), auf jedem PC an
     stTsRead = 'Zurücklesen'
     logTsInfo = 'Laufwerksgröße {0}; {1} Blöcke, insgesamt {2}'
     logTsIoErr = 'Schreibfehler bei {0}: {1}'
+    logTsIoStop = 'Nach {0} aufeinanderfolgenden E/A-Fehlern bei {1} vorzeitig gestoppt: {2}'
     logTsBad = '{0} Blöcke kamen nicht so zurück, wie sie geschrieben wurden. Nutzbarer Bereich: {1}'
     stTsBad = 'Das Laufwerk zeigt {0} an, aber nur etwa {1} funktionieren. Eine Partition dieser Größe wurde angelegt; speichern Sie nicht mehr darauf.'
     stTsDead = 'Das Laufwerk zeigt {0} an, hat die geschriebenen Daten aber nicht behalten. Verwenden Sie es nicht.'
@@ -964,6 +985,7 @@ ARD-* : ARD- gefolgt von 5 Zufallsziffern (ARD-*** : 3 Ziffern), auf jedem PC an
     logPbTools = '{0} DOS-Tools zu den Tools des BIOS-Startmenüs hinzugefügt (nur BIOS): {1}'
     logPbPlain = '{0}-Startmenü: {1} WinPE-Einträge verweisen auf die Partition des Datenträgers selbst, nicht auf die VHD-Datei dieses PCs'
     logNoMemtest = '{0}-Startmenü: Windows-Speicherdiagnose weggelassen, das Windows-Abbild enthält dafür keinen Speichertest'
+    logBcdRetry = 'BCDBoot fehlgeschlagen (Exitcode {0}); erneuter Versuch mit der bcdboot.exe des Abbilds...'
     logPbStart = 'WinPE im Startmenü: {0} ({1} -> {2})'
     stPbCopy = 'Dateien werden kopiert...'
     stPbBcd = 'Startmenü wird geschrieben...'
@@ -979,6 +1001,16 @@ ARD-* : ARD- gefolgt von 5 Zufallsziffern (ARD-*** : 3 Ziffern), auf jedem PC an
 Wählen Sie eine andere Partition.'
     logPbFiles = '{0} Dateien zu kopieren ({1}); {2} bereits vorhandene Dateien einer anderen Quelle werden mitbenutzt'
     fltPe = 'WinPE-WIM / ISO'
+    fltPeWim = 'WinPE-WIM'
+    infoWimPe = 'WinPE-WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI automatisch (nur eigenständige WinPE)'
+    stWimBoot = 'Start- und EFI-Dateien werden erstellt...'
+    logWimBoot = 'Startdateien aus Windows erstellt ({0}): {1}'
+    errWimPkg = 'Diese WIM-Datei befindet sich in einem Ordner mit weiteren Start- oder Tool-Dateien ({0}). Mit der WIM allein würden diese fehlen; wählen Sie stattdessen die ISO-Datei oder den Ordner.'
+    errWimSetup = 'Dies ist eine Windows-Setup-boot.wim und kann Windows nicht allein installieren. Wählen Sie stattdessen die Windows-ISO-Datei oder den entpackten Setup-Ordner.'
+    errWimExtPkg = 'Diese WinPE ({0}) benötigt externe Tool-Ordner aus ihrer ISO und kann nicht als eigenständige WIM verwendet werden. Wählen Sie stattdessen die ISO-Datei oder den entpackten Ordner.'
+    errWimNoBoot = 'Windows-Startdateien für diese WIM ({0}) sind auf diesem {1}-PC nicht verfügbar.'
+    errWimNoUefi = 'UEFI-Startdateien für diese {0}-WIM können auf diesem {1}-PC nicht erstellt werden. Wählen Sie stattdessen MBR (BIOS).'
     ubIcons = 'Desktopsymbole anzeigen'
     ubIcoPc = 'Dieser PC'
     ubIcoUser = 'Benutzerdateien'
@@ -990,8 +1022,8 @@ Wählen Sie eine andere Partition.'
     ubLoad = 'Einstellungen laden...'
     ubStore = 'Einstellungen speichern...'
     errUbLoad = 'Diese Datei konnte nicht als Generator-Einstellungen gelesen werden.'
-    mgTitle = 'ISOs hinzufügen / entfernen'
-    mgSub = 'Ändert die ISOs eines mit WinBoot Studio vorbereiteten Laufwerks ohne Formatieren'
+    mgTitle = 'ISO/WIM hinzufügen / entfernen'
+    mgSub = 'Ändert die ISO/WIM-Dateien eines mit WinBoot Studio vorbereiteten Laufwerks ohne Formatieren'
     mgList = 'ISOs im Startmenü (X entfernt, die Pfeile ändern die Reihenfolge)'
     mgMain = 'Hauptabbild: {0}'
     mgNone = 'Auf diesem Laufwerk gibt es keine zusätzliche ISO.'
@@ -1220,7 +1252,11 @@ $Lang['es'] = @{
     errNoDevice = 'Seleccione un dispositivo de destino.'
     errNoImage = 'Seleccione primero una imagen.'
     errWtgNeedsWin = 'Windows To Go necesita una imagen de Windows que contenga install.wim o install.esd.'
+    errWtgOldWin = 'Windows To Go requiere Windows 8, 10 u 11 ({0}).'
     errNeedsBoot = 'Esta imagen solo contiene install.wim/esd. Con ella solo es posible Windows To Go.'
+    errIntegrity = 'WinBoot-Studio.bat ha sido modificado o está dañado.
+
+Por seguridad, el programa no se inició. Descargue de nuevo la versión original.'
     errUefiImg = 'La imagen UEFI:NTFS incrustada está dañada (SHA-256 no coincide).'
     errUefiPart = 'No se pudo crear o verificar la partición UEFI:NTFS.'
     errUser = 'Nombre de usuario no válido. Use como máximo 20 caracteres y ninguno de estos: " / \ [ ] : ; | = , + * ? < > @'
@@ -1262,7 +1298,7 @@ El dispositivo podría quedar en un estado inutilizable.'
     btnSave = 'Guardar'
     aboutTitle = 'Acerca de'
     aboutBy = 'Esta aplicación fue programada por Abdullah ERTÜRK.'
-    credits = 'Basado en el trabajo de: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = 'Basado en el trabajo de: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = '¡Error en la elevación de UAC para obtener privilegios de administrador!
 
 Haga clic con el botón derecho en el script y seleccione "Ejecutar como administrador".'
@@ -1279,9 +1315,9 @@ Haga clic con el botón derecho en el script y seleccione "Ejecutar como adminis
     ttExtras = 'Añada más ISO de WinPE o de instalación de Windows a la unidad. Cada una obtiene su propia entrada en el menú de arranque BIOS y UEFI.'
     xpTitle = 'ISO adicionales (WinPE / Windows)'
     xpHeader = 'Cada ISO se añade al menú de arranque como una entrada independiente'
-    xpEmpty = 'Aún no hay ninguna ISO adicional. Haga clic en "Añadir ISO..." para añadir una.'
+    xpEmpty = 'Aún no hay ninguna ISO/WIM adicional. Haga clic en "Añadir ISO/WIM..." para añadir una.'
     xpHint = 'Los archivos WIM se copian con su ruta dentro de la ISO; si otro archivo ya usa esa ruta, se renombran a sources\wbs_peN.wim. Solo se pueden añadir ISO que arranquen con el Administrador de arranque de Windows. Es posible que las versiones antiguas de WinPE no arranquen con Secure Boot activado. También se puede añadir más de una ISO de instalación de Windows.'
-    xpAdd = 'Añadir ISO...'
+    xpAdd = 'Añadir ISO/WIM...'
     logXpNoneFw = 'Menú de arranque ({0}): no se eligió ninguna entrada adicional; en modo {0} la imagen principal arranca sin menú'
     xpPickOneFw = 'No se eligió ninguna entrada {0}. En modo {0} no se muestra ningún menú y la imagen principal arranca directamente.'
     errXpNone = '{0}: elija al menos una entrada.'
@@ -1369,7 +1405,7 @@ Esta ISO no inicia un archivo WIM mediante el Administrador de arranque de Windo
     errDropType = 'Este archivo no se puede usar. Use una imagen ISO o una carpeta (install.wim / install.esd solo como imagen principal).'
     errDropOne = 'Suelte solo un archivo o una carpeta a la vez.'
     btnTools = 'Herramientas'
-    mnuManage = 'Añadir o quitar ISO en una unidad USB preparada'
+    mnuManage = 'Añadir o quitar ISO/WIM en una unidad USB preparada'
     mnuRestore = 'Devolver una unidad USB a su estado normal'
     mnuUnattend = 'Crear un archivo AutoUnattend.xml'
     xpAddDir = 'Añadir carpeta...'
@@ -1467,6 +1503,7 @@ ARD-* : ARD- seguido de 5 dígitos aleatorios (ARD-*** : 3 dígitos), distinto e
     stTsRead = 'Leyendo'
     logTsInfo = 'Tamaño de la unidad {0}; {1} bloques, {2} en total'
     logTsIoErr = 'Error de escritura en {0}: {1}'
+    logTsIoStop = 'Detenido anticipadamente tras {0} errores de E/S consecutivos en {1}: {2}'
     logTsBad = '{0} bloques no se leyeron tal como se escribieron. Espacio que funciona: {1}'
     stTsBad = 'La unidad muestra {0}, pero solo funcionan unos {1}. Se creó una partición de ese tamaño; no guarde más en ella.'
     stTsDead = 'La unidad muestra {0}, pero no conservó los datos escritos. No la use.'
@@ -1508,6 +1545,7 @@ ARD-* : ARD- seguido de 5 dígitos aleatorios (ARD-*** : 3 dígitos), distinto e
     logPbTools = '{0} herramientas DOS añadidas a Herramientas del menú de arranque BIOS (solo BIOS): {1}'
     logPbPlain = 'Menú de arranque {0}: {1} entradas WinPE apuntan a la partición del propio disco, no al archivo VHD de este equipo'
     logNoMemtest = 'Menú de arranque {0}: se omitió el Diagnóstico de memoria de Windows, la imagen de Windows no incluye la prueba de memoria'
+    logBcdRetry = 'BCDBoot falló (código de salida {0}); reintentando con el bcdboot.exe de la imagen...'
     logPbStart = 'WinPE en el menú de arranque: {0} ({1} -> {2})'
     stPbCopy = 'Copiando los archivos...'
     stPbBcd = 'Escribiendo el menú de arranque...'
@@ -1523,6 +1561,16 @@ ARD-* : ARD- seguido de 5 dígitos aleatorios (ARD-*** : 3 dígitos), distinto e
 Elija otra partición.'
     logPbFiles = '{0} archivos para copiar ({1}); se usan {2} archivos que ya estaban de otro origen'
     fltPe = 'WIM / ISO de WinPE'
+    fltPeWim = 'WIM de WinPE'
+    infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI automático (solo WinPE independiente)'
+    stWimBoot = 'Creando archivos de arranque y EFI...'
+    logWimBoot = 'Archivos de arranque creados desde Windows ({0}): {1}'
+    errWimPkg = 'Este archivo WIM está dentro de una carpeta con otros archivos de arranque o herramientas ({0}). Usar solo el WIM los omitiría; elija el archivo ISO o la carpeta en su lugar.'
+    errWimSetup = 'Este es un boot.wim de instalación de Windows y no puede instalar Windows por sí solo. Elija el archivo ISO de Windows o la carpeta extraída en su lugar.'
+    errWimExtPkg = 'Este WinPE ({0}) depende de carpetas externas de herramientas de su ISO y no puede usarse como WIM independiente. Elija su archivo ISO o carpeta extraída en su lugar.'
+    errWimNoBoot = 'Los archivos de arranque de Windows para este WIM ({0}) no están disponibles en este equipo {1}.'
+    errWimNoUefi = 'No se pueden crear archivos de arranque UEFI para este WIM {0} en este equipo {1}. Elija MBR (BIOS) en su lugar.'
     ubIcons = 'Iconos del escritorio que se muestran'
     ubIcoPc = 'Este equipo'
     ubIcoUser = 'Archivos del usuario'
@@ -1534,8 +1582,8 @@ Elija otra partición.'
     ubLoad = 'Cargar ajustes...'
     ubStore = 'Guardar ajustes...'
     errUbLoad = 'Este archivo no se pudo leer como ajustes del generador.'
-    mgTitle = 'Añadir o quitar ISO'
-    mgSub = 'Cambia las ISO de una unidad preparada con WinBoot Studio sin formatearla'
+    mgTitle = 'Añadir o quitar ISO/WIM'
+    mgSub = 'Cambia los archivos ISO/WIM de una unidad preparada con WinBoot Studio sin formatearla'
     mgList = 'ISO del menú de arranque (X quita, las flechas cambian el orden)'
     mgMain = 'Imagen principal: {0}'
     mgNone = 'Esta unidad no tiene ISO adicionales.'
@@ -1757,7 +1805,11 @@ $Lang['fr'] = @{
     errNoDevice = 'Veuillez sélectionner un périphérique cible.'
     errNoImage = 'Veuillez d''abord sélectionner une image.'
     errWtgNeedsWin = 'Windows To Go nécessite une image Windows contenant install.wim ou install.esd.'
+    errWtgOldWin = 'Windows To Go nécessite Windows 8, 10 ou 11 ({0}).'
     errNeedsBoot = 'Cette image contient uniquement install.wim/esd. Seul Windows To Go est possible avec elle.'
+    errIntegrity = 'WinBoot-Studio.bat a été modifié ou endommagé.
+
+Par sécurité, le programme n''a pas démarré. Veuillez retélécharger la version originale.'
     errUefiImg = 'L''image UEFI:NTFS intégrée est endommagée (SHA-256 différent).'
     errUefiPart = 'Impossible de créer ou de vérifier la partition UEFI:NTFS.'
     errUser = 'Nom d''utilisateur non valide. Utilisez au maximum 20 caractères et aucun de ceux-ci : " / \ [ ] : ; | = , + * ? < > @'
@@ -1799,7 +1851,7 @@ Continuer quand même ?'
     btnSave = 'Enregistrer'
     aboutTitle = 'À propos'
     aboutBy = 'Cette application a été programmée par Abdullah ERTÜRK.'
-    credits = 'Basé sur le travail de : @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd : AveYo. UEFI:NTFS : Pete Batard (GPLv2+).'
+    credits = 'Basé sur le travail de : @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd : AveYo. UEFI:NTFS : Pete Batard (GPLv2+).'
     uacFail = 'Échec de l''élévation UAC pour les privilèges d''administrateur !
 
 Faites un clic droit sur le script et sélectionnez « Exécuter en tant qu''administrateur ».'
@@ -1816,9 +1868,9 @@ Faites un clic droit sur le script et sélectionnez « Exécuter en tant qu''adm
     ttExtras = 'Ajoutez d''autres ISO WinPE ou d''installation de Windows au lecteur. Chacune obtient sa propre entrée dans le menu de démarrage BIOS et UEFI.'
     xpTitle = 'ISO supplémentaires (WinPE / Windows)'
     xpHeader = 'Chaque ISO est ajoutée au menu de démarrage comme une entrée distincte'
-    xpEmpty = 'Aucune ISO supplémentaire pour l''instant. Cliquez sur « Ajouter une ISO... » pour en ajouter une.'
+    xpEmpty = 'Aucune ISO/WIM supplémentaire pour l''instant. Cliquez sur « Ajouter ISO/WIM... » pour en ajouter une.'
     xpHint = 'Les fichiers WIM gardent leur chemin dans l''ISO ; s''il est déjà utilisé, ils sont renommés en sources\wbs_peN.wim. Seules les ISO qui démarrent avec le Gestionnaire de démarrage Windows peuvent être ajoutées. Les anciens WinPE peuvent ne pas démarrer avec Secure Boot activé. Plusieurs ISO d''installation de Windows sont possibles.'
-    xpAdd = 'Ajouter une ISO...'
+    xpAdd = 'Ajouter ISO/WIM...'
     logXpNoneFw = 'Menu de démarrage ({0}) : aucune entrée supplémentaire choisie ; en mode {0}, l''image principale démarre sans menu'
     xpPickOneFw = 'Aucune entrée {0} n''est choisie. En mode {0}, aucun menu n''est affiché et l''image principale démarre directement.'
     errXpNone = '{0} : choisissez au moins une entrée.'
@@ -1906,7 +1958,7 @@ Cette ISO ne lance pas de fichier WIM via le Gestionnaire de démarrage Windows 
     errDropType = 'Ce fichier ne peut pas être utilisé. Utilisez une image ISO ou un dossier (install.wim / install.esd seulement comme image principale).'
     errDropOne = 'Déposez un seul fichier ou dossier à la fois.'
     btnTools = 'Outils'
-    mnuManage = 'Ajouter ou retirer des ISO sur une clé USB préparée'
+    mnuManage = 'Ajouter ou retirer des ISO/WIM sur une clé USB préparée'
     mnuRestore = 'Rendre une clé USB à son état normal'
     mnuUnattend = 'Créer un fichier AutoUnattend.xml'
     xpAddDir = 'Ajouter un dossier...'
@@ -2004,6 +2056,7 @@ ARD-* : ARD- suivi de 5 chiffres aléatoires (ARD-*** : 3 chiffres), différent 
     stTsRead = 'Relecture'
     logTsInfo = 'Taille du lecteur {0} ; {1} blocs, {2} au total'
     logTsIoErr = 'Erreur d''écriture à {0} : {1}'
+    logTsIoStop = 'Arrêt anticipé après {0} erreurs d''E/S consécutives à {1} : {2}'
     logTsBad = '{0} blocs ne sont pas revenus tels qu''écrits. Espace utilisable : {1}'
     stTsBad = 'Le lecteur affiche {0}, mais seuls environ {1} fonctionnent. Une partition de cette taille a été créée ; n''y stockez pas davantage.'
     stTsDead = 'Le lecteur affiche {0}, mais n''a pas conservé les données écrites. Ne l''utilisez pas.'
@@ -2045,6 +2098,7 @@ ARD-* : ARD- suivi de 5 chiffres aléatoires (ARD-*** : 3 chiffres), différent 
     logPbTools = '{0} outils DOS ajoutés aux Outils du menu de démarrage BIOS (BIOS uniquement) : {1}'
     logPbPlain = 'Menu de démarrage {0} : {1} entrées WinPE pointent vers la partition du disque lui-même, et non vers le fichier VHD de ce PC'
     logNoMemtest = 'Menu de démarrage {0} : Diagnostic de mémoire Windows omis, l''image Windows ne contient pas de test de mémoire'
+    logBcdRetry = 'Échec de BCDBoot (code {0}) ; nouvelle tentative avec le bcdboot.exe de l''image...'
     logPbStart = 'WinPE dans le menu de démarrage : {0} ({1} -> {2})'
     stPbCopy = 'Copie des fichiers...'
     stPbBcd = 'Écriture du menu de démarrage...'
@@ -2060,6 +2114,16 @@ ARD-* : ARD- suivi de 5 chiffres aléatoires (ARD-*** : 3 chiffres), différent 
 Choisissez une autre partition.'
     logPbFiles = '{0} fichiers à copier ({1}) ; {2} fichiers déjà présents d''une autre source sont utilisés'
     fltPe = 'WIM / ISO WinPE'
+    fltPeWim = 'WIM WinPE'
+    infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI automatique (WinPE autonome uniquement)'
+    stWimBoot = 'Création des fichiers de démarrage et EFI...'
+    logWimBoot = 'Fichiers de démarrage créés depuis Windows ({0}) : {1}'
+    errWimPkg = 'Ce fichier WIM se trouve dans un dossier contenant d''autres fichiers de démarrage ou d''outils ({0}). Utiliser le WIM seul les exclurait ; choisissez plutôt le fichier ISO ou le dossier.'
+    errWimSetup = 'Il s''agit d''un fichier boot.wim d''installation Windows qui ne peut pas installer Windows seul. Choisissez plutôt le fichier ISO Windows ou le dossier extrait.'
+    errWimExtPkg = 'Ce WinPE ({0}) dépend de dossiers d''outils externes de son ISO et ne peut pas être utilisé comme WIM autonome. Choisissez plutôt son fichier ISO ou son dossier extrait.'
+    errWimNoBoot = 'Les fichiers de démarrage Windows pour ce WIM ({0}) ne sont pas disponibles sur ce PC {1}.'
+    errWimNoUefi = 'Impossible de créer des fichiers de démarrage UEFI pour ce WIM {0} sur ce PC {1}. Choisissez plutôt MBR (BIOS).'
     ubIcons = 'Icônes du bureau à afficher'
     ubIcoPc = 'Ce PC'
     ubIcoUser = 'Fichiers utilisateur'
@@ -2071,8 +2135,8 @@ Choisissez une autre partition.'
     ubLoad = 'Charger les réglages...'
     ubStore = 'Enregistrer les réglages...'
     errUbLoad = 'Ce fichier n''a pas pu être lu comme réglages du générateur.'
-    mgTitle = 'Ajouter ou retirer des ISO'
-    mgSub = 'Modifie les ISO d''un lecteur préparé avec WinBoot Studio sans le formater'
+    mgTitle = 'Ajouter ou retirer des ISO/WIM'
+    mgSub = 'Modifie les fichiers ISO/WIM d''un lecteur préparé avec WinBoot Studio sans le formater'
     mgList = 'ISO du menu de démarrage (X retire, les flèches changent l''ordre)'
     mgMain = 'Image principale : {0}'
     mgNone = 'Ce lecteur n''a pas d''ISO supplémentaire.'
@@ -2294,7 +2358,11 @@ $Lang['hu'] = @{
     errNoDevice = 'Válasszon ki egy céleszközt.'
     errNoImage = 'Először válasszon ki egy lemezképet.'
     errWtgNeedsWin = 'A Windows To Góhoz olyan Windows-lemezképre van szükség, amely tartalmazza az install.wim vagy install.esd fájlt.'
+    errWtgOldWin = 'A Windows To Góhoz Windows 8, 10 vagy 11 szükséges ({0}).'
     errNeedsBoot = 'Ez a lemezkép csak install.wim/esd fájlt tartalmaz. Csak a Windows To Go használható vele.'
+    errIntegrity = 'A WinBoot-Studio.bat módosítva lett vagy megsérült.
+
+Biztonsági okokból a program nem indult el. Kérjük, töltse le újra az eredeti verziót.'
     errUefiImg = 'A beágyazott UEFI:NTFS-lemezkép sérült (SHA-256 eltérés).'
     errUefiPart = 'Az UEFI:NTFS-partíció nem hozható létre vagy nem ellenőrizhető.'
     errUser = 'Érvénytelen felhasználónév. Legfeljebb 20 karaktert használjon, és egyik sem szerepelhet benne: " / \ [ ] :; | =  , + * ? < > @'
@@ -2336,7 +2404,7 @@ Mindenképp folytatja?'
     btnSave = 'Mentés'
     aboutTitle = 'Névjegy'
     aboutBy = 'Ezt az alkalmazást Abdullah ERTÜRK programozta.'
-    credits = 'Az alábbiak munkája alapján készült: @rpo, @freddie-o, @BAU és @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = 'Az alábbiak munkája alapján készült: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = 'Az UAC-jogosultságszint-emelés a rendszergazdai jogosultságokhoz sikertelen!
 
 Kattintson jobb gombbal a parancsfájlra, és válassza a "Futtatás rendszergazdaként" lehetőséget.'
@@ -2353,9 +2421,9 @@ Kattintson jobb gombbal a parancsfájlra, és válassza a "Futtatás rendszergaz
     ttExtras = 'Adjon hozzá további WinPE vagy Windows Telepítő ISO-lemezképeket a meghajtóhoz. Mindegyik saját bejegyzést kap a BIOS- és UEFI-rendszerindítási menüben.'
     xpTitle = 'További ISO-k (WinPE / Windows)'
     xpHeader = 'Minden ISO külön bejegyzésként kerül a rendszerindítási menübe'
-    xpEmpty = 'Még nincs további ISO. Kattintson az „ISO hozzáadása...” gombra a hozzáadáshoz.'
+    xpEmpty = 'Még nincs további ISO/WIM. Kattintson az „ISO/WIM hozzáadása...” gombra a hozzáadáshoz.'
     xpHint = 'A WIM-fájlok az ISO-beli útvonalukon kerülnek a meghajtóra; ha az útvonal foglalt, a nevük sources\wbs_peN.wim lesz. Csak a Windows Rendszerindítás-kezelővel induló ISO-k adhatók hozzá. Régebbi WinPE-k Secure Boot mellett nem mindig indulnak. Több Windows telepítő ISO is hozzáadható.'
-    xpAdd = 'ISO hozzáadása...'
+    xpAdd = 'ISO/WIM hozzáadása...'
     logXpNoneFw = 'Rendszerindítási menü ({0}): nincs kiválasztva további bejegyzés, {0} módban a fő lemezkép menü nélkül indul'
     xpPickOneFw = 'Nincs kiválasztva {0} bejegyzés. {0} módban nem jelenik meg menü, és a fő lemezkép közvetlenül indul.'
     errXpNone = '{0}: válasszon ki legalább egy bejegyzést.'
@@ -2443,7 +2511,7 @@ Ez az ISO nem indít WIM-fájlt a Windows Rendszerindításkezelőjén keresztü
     errDropType = 'Ez a fájl nem használható. Használjon ISO-képfájlt vagy mappát (install.wim / install.esd csak fő képfájlként).'
     errDropOne = 'Egyszerre csak egy fájlt vagy mappát húzzon ide.'
     btnTools = 'Eszközök'
-    mnuManage = 'ISO-k hozzáadása / eltávolítása egy kész USB-meghajtón'
+    mnuManage = 'ISO/WIM hozzáadása / eltávolítása egy kész USB-meghajtón'
     mnuRestore = 'USB-meghajtó visszaállítása normál meghajtóvá'
     mnuUnattend = 'AutoUnattend.xml fájl létrehozása'
     xpAddDir = 'Mappa hozzáadása...'
@@ -2541,6 +2609,7 @@ ARD-* : ARD- és 5 véletlen számjegy (ARD-*** : 3 számjegy), minden gépen m�
     stTsRead = 'Visszaolvasás'
     logTsInfo = 'A meghajtó mérete {0}; {1} blokk, összesen {2}'
     logTsIoErr = 'Írási hiba itt: {0}: {1}'
+    logTsIoStop = 'Korai leállítás {0} egymást követő I/O-hiba után itt ({1}): {2}'
     logTsBad = '{0} blokk nem úgy olvasható vissza, ahogy kiírásra került. Működő terület: {1}'
     stTsBad = 'A meghajtó {0} méretet mutat, de csak kb. {1} működik. Ekkora partíció készült; ne tároljon rajta többet.'
     stTsDead = 'A meghajtó {0} méretet mutat, de nem tartotta meg a kiírt adatokat. Ne használja.'
@@ -2582,6 +2651,7 @@ ARD-* : ARD- és 5 véletlen számjegy (ARD-*** : 3 számjegy), minden gépen m�
     logPbTools = '{0} DOS-eszköz hozzáadva a BIOS rendszerindító menü Eszközök részéhez (csak BIOS): {1}'
     logPbPlain = '{0} rendszerindító menü: {1} WinPE-bejegyzés a lemez saját partíciójára mutat, nem a számítógép VHD-fájljára'
     logNoMemtest = '{0} rendszerindító menü: a Windows memóriadiagnosztika kimaradt, a Windows-lemezképben nincs hozzá memóriateszt'
+    logBcdRetry = 'A BCDBoot sikertelen (kilépési kód: {0}); újrapróbálkozás a lemezkép saját bcdboot.exe fájljával...'
     logPbStart = 'WinPE a rendszerindító menüben: {0} ({1} -> {2})'
     stPbCopy = 'A fájlok másolása...'
     stPbBcd = 'A rendszerindító menü írása...'
@@ -2597,6 +2667,16 @@ ARD-* : ARD- és 5 véletlen számjegy (ARD-*** : 3 számjegy), minden gépen m�
 Válasszon másik partíciót.'
     logPbFiles = '{0} fájl másolandó ({1}); egy másik forrásból már meglévő {2} fájl közösen használva'
     fltPe = 'WinPE WIM / ISO'
+    fltPeWim = 'WinPE WIM'
+    infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI automatikus (csak önálló WinPE)'
+    stWimBoot = 'Rendszerindító és EFI fájlok létrehozása...'
+    logWimBoot = 'Rendszerindító fájlok létrehozva a Windowsból ({0}): {1}'
+    errWimPkg = 'Ez a WIM-fájl egy olyan mappában van, amely más rendszerindító vagy eszközfájlokat tartalmaz ({0}). Csak a WIM használatával ezek kimaradnának; válassza inkább az ISO-fájlt vagy a mappát.'
+    errWimSetup = 'Ez egy Windows-telepítő boot.wim, amely önmagában nem tudja telepíteni a Windowst. Válassza inkább a Windows ISO-fájlt vagy a kibontott telepítőmappát.'
+    errWimExtPkg = 'Ez a WinPE ({0}) az ISO külső eszközmappáira támaszkodik, és nem használható önálló WIM-ként. Válassza inkább az ISO-fájlt vagy a kibontott mappát.'
+    errWimNoBoot = 'Ehhez a WIM-hez ({0}) szükséges Windows rendszerindító fájlok ezen a {1} gépen nem érhetők el.'
+    errWimNoUefi = 'Ehhez a {0} WIM-hez nem hozhatók létre UEFI rendszerindító fájlok ezen a {1} gépen. Válassza inkább az MBR (BIOS) beállítást.'
     ubIcons = 'Megjelenítendő asztali ikonok'
     ubIcoPc = 'Ez a gép'
     ubIcoUser = 'Felhasználói fájlok'
@@ -2608,8 +2688,8 @@ Válasszon másik partíciót.'
     ubLoad = 'Beállítások betöltése...'
     ubStore = 'Beállítások mentése...'
     errUbLoad = 'Ez a fájl nem olvasható be a készítő beállításaiként.'
-    mgTitle = 'ISO-k hozzáadása / eltávolítása'
-    mgSub = 'Formázás nélkül módosítja egy WinBoot Studio-val készített meghajtó ISO-it'
+    mgTitle = 'ISO/WIM hozzáadása / eltávolítása'
+    mgSub = 'Formázás nélkül módosítja egy WinBoot Studio-val készített meghajtó ISO/WIM fájljait'
     mgList = 'ISO-k a rendszerindító menüben (X eltávolít, a nyilak a sorrendet módosítják)'
     mgMain = 'Fő képfájl: {0}'
     mgNone = 'Ezen a meghajtón nincs további ISO.'
@@ -2832,7 +2912,11 @@ $Lang['it'] = @{
     errNoDevice = 'Seleziona un dispositivo di destinazione.'
     errNoImage = 'Seleziona prima un''immagine.'
     errWtgNeedsWin = 'Windows To Go richiede un''immagine di Windows contenente il file install.wim o install.esd..'
+    errWtgOldWin = 'Windows To Go richiede Windows 8, 10 o 11 ({0}).'
     errNeedsBoot = 'Questa immagine contiene solo install.wim/esd. Con essa è possibile installare solo Windows To Go..'
+    errIntegrity = 'WinBoot-Studio.bat è stato modificato o danneggiato.
+
+Per sicurezza il programma non è stato avviato. Scarica nuovamente la versione originale.'
     errUefiImg = 'L''immagine UEFI:NTFS incorporata è danneggiata (mancata corrispondenza SHA-256).'
     errUefiPart = 'Impossibile creare o verificare la partizione UEFI:NTFS.'
     errUser = 'Nome utente non valido. Utilizzare al massimo 20 caratteri e nessuno di quaesti: " / \ [ ] : ; | = , + * ? < > @'
@@ -2874,7 +2958,7 @@ Continuare comunque?'
     btnSave = 'Salva'
     aboutTitle = 'Informazioni'
     aboutBy = 'Questa applicazione è stata creata da Abdullah ERTÜRK.'
-    credits = 'Basato sul lavoro di: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = 'Basato sul lavoro di: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = 'L''elevazione dei privilegi di amministratore tramite UAC non è riuscita!
 
 Fare clic con il pulsante destro del mouse sullo script e selezionare "Esegui come amministratore".'
@@ -2891,9 +2975,9 @@ Fare clic con il pulsante destro del mouse sullo script e selezionare "Esegui co
     ttExtras = 'Aggiungi altre ISO WinPE o di installazione di Windows all''unità. Ognuna ottiene una propria voce nel menu di avvio BIOS e UEFI.'
     xpTitle = 'ISO aggiuntive (WinPE / Windows)'
     xpHeader = 'Ogni ISO ottiene una propria voce nel menu di avvio, accanto all''immagine principale'
-    xpEmpty = 'Nessuna ISO aggiuntiva. Fai clic su "Aggiungi ISO..." per aggiungerne una.'
+    xpEmpty = 'Nessuna ISO/WIM aggiuntiva. Fai clic su "Aggiungi ISO/WIM..." per aggiungerne una.'
     xpHint = 'I file WIM mantengono il proprio percorso (rinominati in sources\wbs_peN.wim solo se il percorso è già in uso). Si possono aggiungere solo ISO avviate dal Windows Boot Manager. Le versioni WinPE più vecchie potrebbero non avviarsi con l''Avvio protetto attivo. Si possono aggiungere anche più ISO di installazione di Windows.'
-    xpAdd = 'Aggiungi ISO...'
+    xpAdd = 'Aggiungi ISO/WIM...'
     logXpNoneFw = 'Menu di avvio ({0}): nessuna voce aggiuntiva scelta, quindi in modalità {0} l''immagine principale si avvia senza menu'
     xpPickOneFw = 'Nessuna voce {0} scelta. Un PC avviato in modalità {0} non mostrerà queste voci e avvierà direttamente l''immagine principale.'
     errXpNone = '{0}: scegli almeno una voce.'
@@ -2981,7 +3065,7 @@ Questa ISO non avvia un file WIM tramite il Windows Boot Manager (nessuna voce B
     errDropType = 'Questo file non può essere usato. Usa un''immagine ISO o una cartella (install.wim / install.esd solo come immagine principale).'
     errDropOne = 'Trascina un solo file o una sola cartella alla volta.'
     btnTools = 'Strumenti'
-    mnuManage = 'Aggiungi o rimuovi ISO su un''unità USB preparata'
+    mnuManage = 'Aggiungi o rimuovi ISO/WIM su un''unità USB preparata'
     mnuRestore = 'Riporta un''unità USB allo stato normale'
     mnuUnattend = 'Crea un file AutoUnattend.xml'
     xpAddDir = 'Aggiungi cartella...'
@@ -3079,6 +3163,7 @@ ARD-* : ARD- seguito da 5 cifre casuali (ARD-*** : 3 cifre), diverso su ogni PC.
     stTsRead = 'Rilettura'
     logTsInfo = 'Dimensione dell''unità {0}; {1} blocchi, {2} in totale'
     logTsIoErr = 'Errore di scrittura a {0}: {1}'
+    logTsIoStop = 'Interrotto in anticipo dopo {0} errori di I/O consecutivi a {1}: {2}'
     logTsBad = '{0} blocchi non sono stati riletti come scritti. Spazio funzionante: {1}'
     stTsBad = 'L''unità mostra {0}, ma funzionano solo circa {1}. È stata creata una partizione di quella dimensione; non salvarci di più.'
     stTsDead = 'L''unità mostra {0}, ma non ha conservato i dati scritti. Non usarla.'
@@ -3120,6 +3205,7 @@ ARD-* : ARD- seguito da 5 cifre casuali (ARD-*** : 3 cifre), diverso su ogni PC.
     logPbTools = '{0} strumenti DOS aggiunti agli Strumenti del menu di avvio BIOS (solo BIOS): {1}'
     logPbPlain = 'Menu di avvio {0}: {1} voci WinPE puntano alla partizione del disco stesso, non al file VHD di questo PC'
     logNoMemtest = 'Menu di avvio {0}: Diagnostica memoria Windows omessa, l''immagine di Windows non contiene il test della memoria'
+    logBcdRetry = 'BCDBoot non riuscito (codice di uscita {0}); nuovo tentativo con il bcdboot.exe dell''immagine...'
     logPbStart = 'WinPE nel menu di avvio: {0} ({1} -> {2})'
     stPbCopy = 'Copia dei file...'
     stPbBcd = 'Scrittura del menu di avvio...'
@@ -3135,6 +3221,16 @@ ARD-* : ARD- seguito da 5 cifre casuali (ARD-*** : 3 cifre), diverso su ogni PC.
 Scegli un''altra partizione.'
     logPbFiles = '{0} file da copiare ({1}); vengono usati {2} file già presenti di un''altra origine'
     fltPe = 'WIM / ISO WinPE'
+    fltPeWim = 'WIM WinPE'
+    infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI automatico (solo WinPE autonomo)'
+    stWimBoot = 'Creazione dei file di avvio ed EFI...'
+    logWimBoot = 'File di avvio creati da Windows ({0}): {1}'
+    errWimPkg = 'Questo file WIM si trova in una cartella con altri file di avvio o strumenti ({0}). Usando solo il WIM verrebbero esclusi; scegli invece il file ISO o la cartella.'
+    errWimSetup = 'Questo è un boot.wim di installazione Windows e non può installare Windows da solo. Scegli invece il file ISO di Windows o la cartella estratta.'
+    errWimExtPkg = 'Questo WinPE ({0}) dipende da cartelle di strumenti esterne della sua ISO e non può essere usato come WIM autonomo. Scegli invece il file ISO o la cartella estratta.'
+    errWimNoBoot = 'I file di avvio di Windows per questo WIM ({0}) non sono disponibili su questo PC {1}.'
+    errWimNoUefi = 'Impossibile creare i file di avvio UEFI per questo WIM {0} su questo PC {1}. Scegli invece MBR (BIOS).'
     ubIcons = 'Icone del desktop da mostrare'
     ubIcoPc = 'Questo PC'
     ubIcoUser = 'File dell''utente'
@@ -3146,8 +3242,8 @@ Scegli un''altra partizione.'
     ubLoad = 'Carica impostazioni...'
     ubStore = 'Salva impostazioni...'
     errUbLoad = 'Questo file non può essere letto come impostazioni del generatore.'
-    mgTitle = 'Aggiungi o rimuovi ISO'
-    mgSub = 'Modifica le ISO di un''unità preparata con WinBoot Studio senza formattarla'
+    mgTitle = 'Aggiungi o rimuovi ISO/WIM'
+    mgSub = 'Modifica i file ISO/WIM di un''unità preparata con WinBoot Studio senza formattarla'
     mgList = 'ISO nel menu di avvio (X rimuove, le frecce cambiano l''ordine)'
     mgMain = 'Immagine principale: {0}'
     mgNone = 'Su questa unità non ci sono ISO aggiuntive.'
@@ -3371,7 +3467,11 @@ $Lang['ko'] = @{
     errNoDevice = '대상 장치를 선택하세요.'
     errNoImage = '먼저 이미지를 선택하세요.'
     errWtgNeedsWin = 'Windows To Go를 사용하려면 install.wim 또는 install.esd 파일이 포함된 Windows 이미지가 필요합니다.'
+    errWtgOldWin = 'Windows To Go에는 Windows 8, 10 또는 11이 필요합니다 ({0}).'
     errNeedsBoot = '이 이미지에는 install.wim/esd 파일만 포함되어 있습니다. 이 이미지로는 Windows To Go만 생성할 수 있습니다.'
+    errIntegrity = 'WinBoot-Studio.bat 파일이 수정되었거나 손상되었습니다.
+
+안전을 위해 프로그램이 시작되지 않았습니다. 원본 릴리스를 다시 다운로드하세요.'
     errUefiImg = '포함된 UEFI:NTFS 이미지가 손상되었습니다 (SHA-256 불일치).'
     errUefiPart = 'UEFI:NTFS 파티션을 생성하거나 확인할 수 없습니다.'
     errUser = '잘못된 사용자 이름입니다. 최대 20자까지 입력할 수 있으며, 다음 문자는 사용할 수 없습니다: " / \ [ ] : ; | = , + * ? < > @'
@@ -3413,7 +3513,7 @@ $Lang['ko'] = @{
     btnSave = '저장'
     aboutTitle = '정보'
     aboutBy = '이 애플리케이션은 Abdullah ERTÜRK이 제작했습니다.'
-    credits = '다음 사용자들의 작업을 기반으로 함: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = '다음 사용자들의 작업을 기반으로 함: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = '관리자 권한을 위한 UAC 권한 상승에 실패했습니다!
 
 스크립트를 마우스 오른쪽 버튼으로 클릭하고 ''관리자 권한으로 실행''을 선택하세요.'
@@ -3430,9 +3530,9 @@ $Lang['ko'] = @{
     ttExtras = '드라이브에 WinPE 또는 Windows 설치용 ISO를 더 추가합니다. 각 ISO는 BIOS 및 UEFI 부팅 메뉴에 별도의 항목으로 표시됩니다.'
     xpTitle = '추가 ISO (WinPE / Windows)'
     xpHeader = '각 ISO는 부팅 메뉴에 별도의 항목으로 추가됩니다.'
-    xpEmpty = '아직 추가된 ISO가 없습니다. "ISO 추가..."를 클릭하여 추가하세요.'
+    xpEmpty = '아직 추가된 ISO/WIM이 없습니다. "ISO/WIM 추가..."를 클릭하여 추가하세요.'
     xpHint = 'WIM 파일은 ISO 내에 해당 경로와 함께 복사됩니다. 다른 파일이 이미 해당 경로를 사용하고 있는 경우, 파일 이름이 sources\wbs_peN.wim으로 변경됩니다. Windows 부팅 관리자로 부팅되는 ISO만 추가할 수 있습니다. 보안 부팅이 켜져 있는 경우, 구버전 WinPE는 시작되지 않을 수 있습니다. Windows 설치 ISO도 여러 개 추가할 수 있습니다.'
-    xpAdd = 'ISO 추가...'
+    xpAdd = 'ISO/WIM 추가...'
     logXpNoneFw = '부팅 메뉴 ({0}): 추가 항목을 선택하지 않았으며, {0} 모드에서는 메뉴 없이 기본 이미지가 시작됩니다.'
     xpPickOneFw = '{0} 항목이 선택되지 않았습니다. {0} 모드에서는 메뉴가 표시되지 않고 기본 이미지가 바로 시작됩니다.'
     errXpNone = '{0}: 항목을 하나 이상 선택하세요.'
@@ -3520,7 +3620,7 @@ $Lang['ko'] = @{
     errDropType = '이 파일은 사용할 수 없습니다. ISO 이미지나 폴더를 사용하세요 (install.wim / install.esd는 기본 이미지로만 가능).'
     errDropOne = '한 번에 파일이나 폴더 하나만 끌어다 놓으세요.'
     btnTools = '도구'
-    mnuManage = '준비된 USB 드라이브에 ISO 추가 / 제거'
+    mnuManage = '준비된 USB 드라이브에 ISO/WIM 추가 / 제거'
     mnuRestore = 'USB 드라이브를 일반 드라이브로 되돌리기'
     mnuUnattend = 'AutoUnattend.xml 파일 만들기'
     xpAddDir = '폴더 추가...'
@@ -3618,6 +3718,7 @@ ARD-* : ARD- 뒤에 임의의 숫자 5개 (ARD-*** : 3개), PC마다 다릅니�
     stTsRead = '다시 읽는 중'
     logTsInfo = '드라이브 크기 {0}; 블록 {1}개, 총 {2}'
     logTsIoErr = '{0} 위치에서 쓰기 오류: {1}'
+    logTsIoStop = '{1} 위치에서 {0}회 연속 I/O 오류로 조기 중단됨: {2}'
     logTsBad = '블록 {0}개가 쓴 내용대로 읽히지 않았습니다. 작동하는 공간: {1}'
     stTsBad = '드라이브는 {0}로 표시되지만 실제로는 약 {1}만 작동합니다. 그 크기로 파티션을 만들었습니다. 그 이상 저장하지 마세요.'
     stTsDead = '드라이브는 {0}로 표시되지만 쓴 데이터를 보관하지 못했습니다. 사용하지 마세요.'
@@ -3659,6 +3760,7 @@ ARD-* : ARD- 뒤에 임의의 숫자 5개 (ARD-*** : 3개), PC마다 다릅니�
     logPbTools = 'DOS 도구 {0}개를 BIOS 부팅 메뉴의 도구에 추가했습니다(BIOS 전용): {1}'
     logPbPlain = '{0} 부팅 메뉴: WinPE 항목 {1}개가 이 PC의 VHD 파일이 아닌 디스크 자체의 파티션을 가리킵니다'
     logNoMemtest = '{0} 부팅 메뉴: Windows 이미지에 메모리 테스트가 없어 Windows 메모리 진단을 넣지 않았습니다'
+    logBcdRetry = 'BCDBoot 실패 (종료 코드 {0}); 이미지의 bcdboot.exe로 다시 시도하는 중...'
     logPbStart = '부팅 메뉴의 WinPE: {0} ({1} -> {2})'
     stPbCopy = '파일 복사 중...'
     stPbBcd = '부팅 메뉴 쓰는 중...'
@@ -3674,6 +3776,16 @@ ARD-* : ARD- 뒤에 임의의 숫자 5개 (ARD-*** : 3개), PC마다 다릅니�
 다른 파티션을 선택하세요.'
     logPbFiles = '복사할 파일 {0}개({1}), 다른 원본에서 이미 있는 파일 {2}개를 함께 사용'
     fltPe = 'WinPE WIM / ISO'
+    fltPeWim = 'WinPE WIM'
+    infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI 자동 생성 (독립형 WinPE 전용)'
+    stWimBoot = '부팅 및 EFI 파일 생성 중...'
+    logWimBoot = 'Windows에서 부팅 파일 생성됨 ({0}): {1}'
+    errWimPkg = '이 WIM 파일은 다른 부팅 또는 도구 파일이 함께 있는 폴더에 있습니다 ({0}). WIM만 사용하면 해당 파일이 누락되므로 ISO 파일이나 폴더를 선택하세요.'
+    errWimSetup = '이 파일은 Windows 설치용 boot.wim이며 단독으로 Windows를 설치할 수 없습니다. Windows ISO 파일이나 압축 해제된 설치 폴더를 선택하세요.'
+    errWimExtPkg = '이 WinPE ({0})는 ISO의 외부 도구 폴더가 필요하므로 단독 WIM으로 사용할 수 없습니다. ISO 파일이나 압축 해제된 폴더를 선택하세요.'
+    errWimNoBoot = '이 WIM ({0})에 필요한 Windows 부팅 파일이 이 {1} PC에 없습니다.'
+    errWimNoUefi = '이 {1} PC에서는 {0} WIM용 UEFI 부팅 파일을 생성할 수 없습니다. 대신 MBR (BIOS)을 선택하세요.'
     ubIcons = '표시할 바탕 화면 아이콘'
     ubIcoPc = '내 PC'
     ubIcoUser = '사용자 파일'
@@ -3685,8 +3797,8 @@ ARD-* : ARD- 뒤에 임의의 숫자 5개 (ARD-*** : 3개), PC마다 다릅니�
     ubLoad = '설정 불러오기...'
     ubStore = '설정 저장...'
     errUbLoad = '이 파일을 작성기 설정으로 읽을 수 없습니다.'
-    mgTitle = 'ISO 추가 / 제거'
-    mgSub = 'WinBoot Studio로 준비된 드라이브의 ISO를 포맷하지 않고 변경합니다'
+    mgTitle = 'ISO/WIM 추가 / 제거'
+    mgSub = 'WinBoot Studio로 준비된 드라이브의 ISO/WIM을 포맷하지 않고 변경합니다'
     mgList = '부팅 메뉴의 ISO (X는 제거, 화살표는 순서 변경)'
     mgMain = '기본 이미지: {0}'
     mgNone = '이 드라이브에는 추가 ISO가 없습니다.'
@@ -3904,7 +4016,11 @@ $Lang['nl'] = @{
     errNoDevice = 'Selecteer een doelapparaat.'
     errNoImage = 'Selecteer eerst een image.'
     errWtgNeedsWin = 'Windows To Go vereist een Windows-image met install.wim of install.esd.'
+    errWtgOldWin = 'Windows To Go vereist Windows 8, 10 of 11 ({0}).'
     errNeedsBoot = 'Deze image bevat alleen install.wim/esd. Hiermee is alleen Windows To Go mogelijk.'
+    errIntegrity = 'WinBoot-Studio.bat is gewijzigd of beschadigd.
+
+Uit veiligheidsoverwegingen is het programma niet gestart. Download de originele versie opnieuw.'
     errUefiImg = 'De ingebedde UEFI:NTFS-image is beschadigd (SHA-256 komt niet overeen).'
     errUefiPart = 'De UEFI:NTFS-partitie kon niet worden gemaakt of gecontroleerd.'
     errUser = 'Ongeldige gebruikersnaam. Gebruik maximaal 20 tekens en geen van deze: " / \ [ ] : ; | = , + * ? < > @'
@@ -3946,7 +4062,7 @@ Toch doorgaan?'
     btnSave = 'Opslaan'
     aboutTitle = 'Info'
     aboutBy = 'Deze toepassing is geprogrammeerd door Abdullah ERTÜRK.'
-    credits = 'Gebaseerd op het werk van: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = 'Gebaseerd op het werk van: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = 'UAC-verhoging voor beheerdersrechten is mislukt!
 
 Klik met de rechtermuisknop op het script en kies ''Als administrator uitvoeren''.'
@@ -3963,9 +4079,9 @@ Klik met de rechtermuisknop op het script en kies ''Als administrator uitvoeren'
     ttExtras = 'Voeg meer WinPE- of Windows-installatie-ISO''s aan de schijf toe. Elke ISO krijgt een eigen item in het BIOS- en UEFI-opstartmenu.'
     xpTitle = 'Extra ISO''s (WinPE / Windows)'
     xpHeader = 'Elke ISO wordt als apart item aan het opstartmenu toegevoegd'
-    xpEmpty = 'Nog geen extra ISO. Klik op "ISO toevoegen..." om er een toe te voegen.'
+    xpEmpty = 'Nog geen extra ISO/WIM. Klik op "ISO/WIM toevoegen..." om er een toe te voegen.'
     xpHint = 'WIM-bestanden worden met hun pad in de ISO gekopieerd; als een ander bestand dat pad al gebruikt, worden ze hernoemd naar sources\wbs_peN.wim. Alleen ISO''s die met Windows Boot Manager opstarten kunnen worden toegevoegd. Oudere WinPE-versies starten mogelijk niet op als Secure Boot aan staat. Er kan ook meer dan één Windows-installatie-ISO worden toegevoegd.'
-    xpAdd = 'ISO toevoegen...'
+    xpAdd = 'ISO/WIM toevoegen...'
     logXpNoneFw = 'Opstartmenu ({0}): geen extra item gekozen; in {0}-modus start de hoofdimage zonder menu'
     xpPickOneFw = 'Er is geen {0}-item gekozen. In {0}-modus wordt geen menu getoond en start de hoofdimage direct.'
     errXpNone = '{0}: kies ten minste één item.'
@@ -4053,7 +4169,7 @@ Deze ISO start geen WIM-bestand via Windows Boot Manager (geen geschikt BCD-item
     errDropType = 'Dit bestand kan niet worden gebruikt. Gebruik een ISO-image of een map (install.wim / install.esd alleen als hoofdimage).'
     errDropOne = 'Sleep maar één bestand of map tegelijk.'
     btnTools = 'Hulpmiddelen'
-    mnuManage = 'ISO''s toevoegen aan / verwijderen van een voorbereide USB-schijf'
+    mnuManage = 'ISO/WIM toevoegen aan / verwijderen van een voorbereide USB-schijf'
     mnuRestore = 'Een USB-schijf terugzetten naar een normale schijf'
     mnuUnattend = 'Een AutoUnattend.xml-bestand maken'
     xpAddDir = 'Map toevoegen...'
@@ -4151,6 +4267,7 @@ ARD-* : ARD- gevolgd door 5 willekeurige cijfers (ARD-*** : 3 cijfers), op elke 
     stTsRead = 'Teruglezen'
     logTsInfo = 'Grootte van het station {0}; {1} blokken, {2} in totaal'
     logTsIoErr = 'Schrijffout op {0}: {1}'
+    logTsIoStop = 'Vroegtijdig gestopt na {0} opeenvolgende I/O-fouten op {1}: {2}'
     logTsBad = '{0} blokken kwamen niet terug zoals ze geschreven waren. Bruikbare ruimte: {1}'
     stTsBad = 'Het station toont {0}, maar slechts ongeveer {1} werkt. Er is een partitie van die grootte gemaakt; sla er niet meer op.'
     stTsDead = 'Het station toont {0}, maar heeft de geschreven gegevens niet bewaard. Gebruik het niet.'
@@ -4192,6 +4309,7 @@ ARD-* : ARD- gevolgd door 5 willekeurige cijfers (ARD-*** : 3 cijfers), op elke 
     logPbTools = '{0} DOS-hulpmiddelen toegevoegd aan Hulpmiddelen van het BIOS-opstartmenu (alleen BIOS): {1}'
     logPbPlain = '{0}-opstartmenu: {1} WinPE-items verwijzen naar de partitie op de schijf zelf, niet naar het VHD-bestand op deze pc'
     logNoMemtest = '{0}-opstartmenu: Windows Geheugendiagnose weggelaten, de Windows-image bevat er geen geheugentest voor'
+    logBcdRetry = 'BCDBoot mislukt (afsluitcode {0}); opnieuw proberen met de bcdboot.exe van de image...'
     logPbStart = 'WinPE in het opstartmenu: {0} ({1} -> {2})'
     stPbCopy = 'Bestanden worden gekopieerd...'
     stPbBcd = 'Opstartmenu wordt geschreven...'
@@ -4207,6 +4325,16 @@ ARD-* : ARD- gevolgd door 5 willekeurige cijfers (ARD-*** : 3 cijfers), op elke 
 Kies een andere partitie.'
     logPbFiles = '{0} bestanden te kopiëren ({1}); {2} bestanden die er al waren van een andere bron worden gebruikt'
     fltPe = 'WinPE-WIM / ISO'
+    fltPeWim = 'WinPE-WIM'
+    infoWimPe = 'WinPE-WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI automatisch (alleen losse WinPE)'
+    stWimBoot = 'Opstart- en EFI-bestanden maken...'
+    logWimBoot = 'Opstartbestanden gemaakt uit Windows ({0}): {1}'
+    errWimPkg = 'Dit WIM-bestand staat in een map met andere opstart- of hulpmiddelbestanden ({0}). Alleen de WIM gebruiken zou die weglaten; kies in plaats daarvan het ISO-bestand of de map.'
+    errWimSetup = 'Dit is een Windows Setup boot.wim en kan Windows niet zelfstandig installeren. Kies in plaats daarvan het Windows ISO-bestand of de uitgepakte setupmap.'
+    errWimExtPkg = 'Deze WinPE ({0}) heeft externe hulpmiddelmappen uit zijn ISO nodig en kan niet als losse WIM worden gebruikt. Kies in plaats daarvan het ISO-bestand of de uitgepakte map.'
+    errWimNoBoot = 'Windows-opstartbestanden voor deze WIM ({0}) zijn niet beschikbaar op deze {1}-pc.'
+    errWimNoUefi = 'UEFI-opstartbestanden kunnen niet worden gemaakt voor deze {0}-WIM op deze {1}-pc. Kies in plaats daarvan MBR (BIOS).'
     ubIcons = 'Bureaubladpictogrammen weergeven'
     ubIcoPc = 'Deze pc'
     ubIcoUser = 'Gebruikersmap'
@@ -4218,8 +4346,8 @@ Kies een andere partitie.'
     ubLoad = 'Instellingen laden...'
     ubStore = 'Instellingen opslaan...'
     errUbLoad = 'Dit bestand kon niet als instellingen van de maker worden gelezen.'
-    mgTitle = 'ISO''s toevoegen of verwijderen'
-    mgSub = 'Wijzigt de ISO''s op een met WinBoot Studio voorbereide schijf zonder te formatteren'
+    mgTitle = 'ISO/WIM toevoegen of verwijderen'
+    mgSub = 'Wijzigt de ISO/WIM-bestanden op een met WinBoot Studio voorbereide schijf zonder te formatteren'
     mgList = 'ISO''s in het opstartmenu (X verwijdert, de pijlen wijzigen de volgorde)'
     mgMain = 'Hoofdimage: {0}'
     mgNone = 'Er staat geen extra ISO op deze schijf.'
@@ -4441,7 +4569,11 @@ $Lang['ru'] = @{
     errNoDevice = 'Выберите целевое устройство.'
     errNoImage = 'Сначала выберите образ.'
     errWtgNeedsWin = 'Для Windows To Go нужен образ Windows, содержащий install.wim или install.esd.'
+    errWtgOldWin = 'Для Windows To Go требуется Windows 8, 10 или 11 ({0}).'
     errNeedsBoot = 'Этот образ содержит только install.wim/esd. С ним возможен только Windows To Go.'
+    errIntegrity = 'Файл WinBoot-Studio.bat был изменён или повреждён.
+
+В целях безопасности программа не запущена. Пожалуйста, скачайте оригинальную версию заново.'
     errUefiImg = 'Встроенный образ UEFI:NTFS повреждён (несовпадение SHA-256).'
     errUefiPart = 'Не удалось создать или проверить раздел UEFI:NTFS.'
     errUser = 'Недопустимое имя пользователя. Используйте не более 20 символов и ни один из следующих: " / \ [ ] : ; | = , + * ? < > @'
@@ -4483,7 +4615,7 @@ $Lang['ru'] = @{
     btnSave = 'Сохранить'
     aboutTitle = 'О программе'
     aboutBy = 'Это приложение написал Abdullah ERTÜRK.'
-    credits = 'На основе работ: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = 'На основе работ: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = 'Не удалось повысить права через UAC до администратора!
 
 Щёлкните скрипт правой кнопкой мыши и выберите «Запуск от имени администратора».'
@@ -4500,9 +4632,9 @@ $Lang['ru'] = @{
     ttExtras = 'Добавьте на накопитель другие ISO WinPE или установки Windows. Каждый получит отдельный пункт в меню загрузки BIOS и UEFI.'
     xpTitle = 'Дополнительные ISO (WinPE / Windows)'
     xpHeader = 'Каждый ISO добавляется в меню загрузки отдельным пунктом'
-    xpEmpty = 'Дополнительных ISO пока нет. Нажмите «Добавить ISO...», чтобы добавить.'
+    xpEmpty = 'Дополнительных ISO/WIM пока нет. Нажмите «Добавить ISO/WIM...», чтобы добавить.'
     xpHint = 'WIM-файлы копируются вместе с путём внутри ISO; если этот путь уже занят другим файлом, они переименовываются в sources\wbs_peN.wim. Можно добавлять только ISO, загружающиеся через диспетчер загрузки Windows. Старые версии WinPE могут не запускаться при включённом Secure Boot. Можно добавить и несколько ISO установки Windows.'
-    xpAdd = 'Добавить ISO...'
+    xpAdd = 'Добавить ISO/WIM...'
     logXpNoneFw = 'Меню загрузки ({0}): дополнительный пункт не выбран; в режиме {0} основной образ запускается без меню'
     xpPickOneFw = 'Не выбран ни один пункт {0}. В режиме {0} меню не показывается, и основной образ запускается сразу.'
     errXpNone = '{0}: выберите хотя бы один пункт.'
@@ -4590,7 +4722,7 @@ $Lang['ru'] = @{
     errDropType = 'Этот файл нельзя использовать. Используйте образ ISO или папку (install.wim / install.esd — только как основной образ).'
     errDropOne = 'Перетаскивайте только один файл или папку за раз.'
     btnTools = 'Инструменты'
-    mnuManage = 'Добавить или удалить ISO на готовом USB-накопителе'
+    mnuManage = 'Добавить или удалить ISO/WIM на готовом USB-накопителе'
     mnuRestore = 'Вернуть USB-накопитель в обычное состояние'
     mnuUnattend = 'Создать файл AutoUnattend.xml'
     xpAddDir = 'Добавить папку...'
@@ -4688,6 +4820,7 @@ ARD-* : ARD- и 5 случайных цифр (ARD-*** : 3 цифры), на к�
     stTsRead = 'Считывание'
     logTsInfo = 'Размер накопителя {0}; блоков {1}, всего {2}'
     logTsIoErr = 'Ошибка записи на {0}: {1}'
+    logTsIoStop = 'Досрочно остановлено после {0} ошибок ввода-вывода подряд на {1}: {2}'
     logTsBad = 'Блоков, считанных не так, как записаны: {0}. Рабочая ёмкость: {1}'
     stTsBad = 'Накопитель показывает {0}, но работает только около {1}. Создан раздел такого размера; не храните на нём больше.'
     stTsDead = 'Накопитель показывает {0}, но не сохранил записанные данные. Не используйте его.'
@@ -4729,6 +4862,7 @@ ARD-* : ARD- и 5 случайных цифр (ARD-*** : 3 цифры), на к�
     logPbTools = 'Инструменты DOS ({0}) добавлены в раздел Tools меню загрузки BIOS (только BIOS): {1}'
     logPbPlain = 'Меню загрузки {0}: записи WinPE ({1}) указывают на раздел самого диска, а не на VHD-файл этого ПК'
     logNoMemtest = 'Меню загрузки {0}: средство проверки памяти Windows не добавлено, в образе Windows нет теста памяти'
+    logBcdRetry = 'Ошибка BCDBoot (код {0}); повторная попытка с bcdboot.exe из образа...'
     logPbStart = 'WinPE в меню загрузки: {0} ({1} -> {2})'
     stPbCopy = 'Копирование файлов...'
     stPbBcd = 'Запись меню загрузки...'
@@ -4744,6 +4878,16 @@ ARD-* : ARD- и 5 случайных цифр (ARD-*** : 3 цифры), на к�
 Выберите другой раздел.'
     logPbFiles = 'Файлов для копирования: {0} ({1}); используется уже имеющихся файлов другого источника: {2}'
     fltPe = 'WIM / ISO WinPE'
+    fltPeWim = 'WIM WinPE'
+    infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI автоматически (только автономный WinPE)'
+    stWimBoot = 'Создание файлов загрузки и EFI...'
+    logWimBoot = 'Файлы загрузки созданы из Windows ({0}): {1}'
+    errWimPkg = 'Этот файл WIM находится в папке с другими файлами загрузки или инструментов ({0}). При использовании только WIM они не будут скопированы; выберите ISO-файл или папку.'
+    errWimSetup = 'Это boot.wim установки Windows, который не может установить Windows самостоятельно. Выберите ISO-файл Windows или распакованную папку установки.'
+    errWimExtPkg = 'Этот WinPE ({0}) требует внешние папки инструментов из своего ISO и не может использоваться как отдельный WIM. Выберите его ISO-файл или распакованную папку.'
+    errWimNoBoot = 'Файлы загрузки Windows для этого WIM ({0}) отсутствуют на этом ПК ({1}).'
+    errWimNoUefi = 'Невозможно создать файлы загрузки UEFI для этого WIM ({0}) на этом ПК ({1}). Выберите MBR (BIOS).'
     ubIcons = 'Значки на рабочем столе'
     ubIcoPc = 'Этот компьютер'
     ubIcoUser = 'Личные файлы'
@@ -4755,8 +4899,8 @@ ARD-* : ARD- и 5 случайных цифр (ARD-*** : 3 цифры), на к�
     ubLoad = 'Загрузить настройки...'
     ubStore = 'Сохранить настройки...'
     errUbLoad = 'Не удалось прочитать этот файл как настройки конструктора.'
-    mgTitle = 'Добавить или удалить ISO'
-    mgSub = 'Изменяет ISO на накопителе, подготовленном WinBoot Studio, без форматирования'
+    mgTitle = 'Добавить или удалить ISO/WIM'
+    mgSub = 'Изменяет ISO/WIM на накопителе, подготовленном WinBoot Studio, без форматирования'
     mgList = 'ISO в меню загрузки (X удаляет, стрелки меняют порядок)'
     mgMain = 'Основной образ: {0}'
     mgNone = 'На этом накопителе нет дополнительных ISO.'
@@ -4977,7 +5121,11 @@ $Lang['tr'] = @{
     errNoDevice = 'Lütfen bir hedef aygıt seçin.'
     errNoImage = 'Lütfen önce bir imaj seçin.'
     errWtgNeedsWin = 'Windows To Go için install.wim veya install.esd içeren bir Windows imajı gerekir.'
+    errWtgOldWin = 'Windows To Go için Windows 8, 10 veya 11 gerekir ({0}).'
     errNeedsBoot = 'Bu imaj yalnızca install.wim/esd içeriyor. Bununla sadece Windows To Go yapılabilir.'
+    errIntegrity = 'WinBoot-Studio.bat dosyası değiştirilmiş veya bozulmuş.
+
+Güvenlik nedeniyle program başlatılmadı. Lütfen orijinal sürümü yeniden indirin.'
     errUefiImg = 'Gömülü UEFI:NTFS imajı bozuk (SHA-256 uyuşmuyor).'
     errUefiPart = 'UEFI:NTFS bölümü oluşturulamadı veya doğrulanamadı.'
     errUser = 'Geçersiz kullanıcı adı. En fazla 20 karakter kullanın; şu karakterleri kullanmayın: " / \ [ ] : ; | = , + * ? < > @'
@@ -5019,7 +5167,7 @@ Yine de devam edilsin mi?'
     btnSave = 'Kaydet'
     aboutTitle = 'Hakkında'
     aboutBy = 'Bu uygulama Abdullah ERTÜRK tarafından kodlanmıştır.'
-    credits = 'Çalışmalarından faydalanılan kişiler: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = 'Çalışmalarından faydalanılan kişiler: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = 'Yönetici ayrıcalıkları için UAC yükseltmesi başarısız oldu!
 
 Betiğe sağ tıklayın ve ''Yönetici olarak çalıştır''ı seçin.'
@@ -5036,9 +5184,9 @@ Betiğe sağ tıklayın ve ''Yönetici olarak çalıştır''ı seçin.'
     ttExtras = 'Sürücüye başka WinPE veya Windows Kurulum ISO''ları ekleyin. Her biri BIOS ve UEFI önyükleme menüsünde ayrı bir girdi olarak görünür.'
     xpTitle = 'Ek ISO''lar (WinPE / Windows)'
     xpHeader = 'Her ISO önyükleme menüsüne ayrı bir girdi olarak eklenir'
-    xpEmpty = 'Henüz ek ISO yok. Eklemek için "ISO ekle..." düğmesine tıklayın.'
+    xpEmpty = 'Henüz ek ISO/WIM yok. Eklemek için "ISO/WIM ekle..." düğmesine tıklayın.'
     xpHint = 'WIM dosyaları ISO''daki yollarıyla kopyalanır; aynı yolda başka bir dosya varsa sources\wbs_peN.wim adını alır. Yalnızca Windows Önyükleme Yöneticisi ile açılan ISO''lar eklenebilir. Eski WinPE sürümleri Güvenli Önyükleme açıkken açılmayabilir. Birden fazla Windows Kurulum ISO''su da eklenebilir.'
-    xpAdd = 'ISO ekle...'
+    xpAdd = 'ISO/WIM ekle...'
     logXpNoneFw = 'Önyükleme menüsü ({0}): ek girdi seçilmedi, {0} modunda ana imaj menü gösterilmeden açılır'
     xpPickOneFw = '{0} girdisi seçilmedi. {0} modunda menü görünmez, doğrudan ana imaj açılır.'
     errXpNone = '{0}: en az bir girdi seçilmelidir.'
@@ -5126,7 +5274,7 @@ Bu ISO bir WIM dosyasını Windows Önyükleme Yöneticisi ile başlatmıyor (uy
     errDropType = 'Bu dosya kullanılamaz. Bir ISO kalıbı veya klasör kullanın (install.wim / install.esd yalnızca ana kalıp olarak).'
     errDropOne = 'Bir seferde yalnızca bir dosya veya klasör bırakın.'
     btnTools = 'Araçlar'
-    mnuManage = 'Hazır USB''ye ISO ekle / çıkar'
+    mnuManage = 'Hazır USB''ye ISO/WIM ekle / çıkar'
     mnuRestore = 'USB sürücüyü normale döndür'
     mnuUnattend = 'AutoUnattend.xml dosyası oluştur'
     xpAddDir = 'Klasör ekle...'
@@ -5224,6 +5372,7 @@ ARD-* : ARD- ardından 5 rastgele rakam (ARD-*** : 3 rakam), her bilgisayarda fa
     stTsRead = 'Geri okunuyor'
     logTsInfo = 'Sürücü boyutu {0}; {1} blok, toplam {2}'
     logTsIoErr = '{0} konumunda yazma hatası: {1}'
+    logTsIoStop = '{1} konumunda art arda {0} G/Ç hatası nedeniyle erken durduruldu: {2}'
     logTsBad = '{0} blok yazıldığı gibi geri okunamadı. Çalışan alan: {1}'
     stTsBad = 'Sürücü {0} görünüyor ama yalnızca yaklaşık {1} çalışıyor. Bu boyutta bir bölüm oluşturuldu; üzerine daha fazlasını kaydetmeyin.'
     stTsDead = 'Sürücü {0} görünüyor ama yazılan veriyi tutmadı. Kullanmayın.'
@@ -5265,6 +5414,7 @@ ARD-* : ARD- ardından 5 rastgele rakam (ARD-*** : 3 rakam), her bilgisayarda fa
     logPbTools = '{0} DOS aracı BIOS önyükleme menüsünün Araçlar bölümüne eklendi (yalnızca BIOS): {1}'
     logPbPlain = '{0} önyükleme menüsü: {1} WinPE girdisi bu bilgisayardaki VHD dosyasını değil, diskin kendi bölümünü gösteriyor'
     logNoMemtest = '{0} önyükleme menüsü: Windows Bellek Tanılama eklenmedi, Windows imajında bunun için bellek testi yok'
+    logBcdRetry = 'BCDBoot başarısız oldu (çıkış kodu {0}); imajın kendi bcdboot.exe aracıyla yeniden deneniyor...'
     logPbStart = 'Önyükleme menüsünde WinPE: {0} ({1} -> {2})'
     stPbCopy = 'Dosyalar kopyalanıyor...'
     stPbBcd = 'Önyükleme menüsü yazılıyor...'
@@ -5280,6 +5430,16 @@ ARD-* : ARD- ardından 5 rastgele rakam (ARD-*** : 3 rakam), her bilgisayarda fa
 Başka bir bölüm seçin.'
     logPbFiles = '{0} dosya kopyalanacak ({1}); başka bir kaynaktan zaten bulunan {2} dosya ortak kullanılıyor'
     fltPe = 'WinPE WIM / ISO'
+    fltPeWim = 'WinPE WIM'
+    infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI otomatik (yalnızca bağımsız WinPE)'
+    stWimBoot = 'Önyükleme ve EFI dosyaları oluşturuluyor...'
+    logWimBoot = 'Önyükleme dosyaları Windows''tan oluşturuldu ({0}): {1}'
+    errWimPkg = 'Bu WIM dosyası yanında başka önyükleme veya araç dosyaları bulunan bir klasörde ({0}). Yalnızca WIM seçilirse bu dosyalar eksik kalır; bunun yerine ISO dosyasını veya klasörü seçin.'
+    errWimSetup = 'Bu bir Windows Kurulum boot.wim dosyasıdır ve tek başına kurulum yapamaz. Bunun yerine Windows ISO dosyasını veya açılmış kurulum klasörünü seçin.'
+    errWimExtPkg = 'Bu WinPE ({0}) ISO içindeki harici araç klasörlerine ihtiyaç duyar ve tek başına WIM olarak kullanılamaz. Bunun yerine ISO dosyasını veya açılmış klasörü seçin.'
+    errWimNoBoot = 'Bu WIM ({0}) için gerekli Windows önyükleme dosyaları bu {1} bilgisayarda yok.'
+    errWimNoUefi = 'Bu {0} WIM için bu {1} bilgisayarda UEFI önyükleme dosyaları oluşturulamaz. Bunun yerine MBR (BIOS) seçin.'
     ubIcons = 'Masaüstünde gösterilecek simgeler'
     ubIcoPc = 'Bu bilgisayar'
     ubIcoUser = 'Kullanıcı dosyaları'
@@ -5291,8 +5451,8 @@ Başka bir bölüm seçin.'
     ubLoad = 'Ayarları yükle...'
     ubStore = 'Ayarları kaydet...'
     errUbLoad = 'Bu dosya oluşturucu ayarı olarak okunamadı.'
-    mgTitle = 'ISO ekle / çıkar'
-    mgSub = 'WinBoot Studio ile hazırlanmış bir sürücüdeki ISO''ları biçimlendirmeden değiştirir'
+    mgTitle = 'ISO/WIM ekle / çıkar'
+    mgSub = 'WinBoot Studio ile hazırlanmış bir sürücüdeki ISO/WIM dosyalarını biçimlendirmeden değiştirir'
     mgList = 'Önyükleme menüsündeki ISO''lar (X çıkarır, oklar sırayı değiştirir)'
     mgMain = 'Ana kalıp: {0}'
     mgNone = 'Bu sürücüde ek ISO yok.'
@@ -5513,7 +5673,11 @@ $Lang['uk'] = @{
     errNoDevice = 'Виберіть цільовий пристрій.'
     errNoImage = 'Спочатку виберіть образ.'
     errWtgNeedsWin = 'Для Windows To Go потрібен образ Windows, що містить install.wim або install.esd.'
+    errWtgOldWin = 'Для Windows To Go потрібна Windows 8, 10 або 11 ({0}).'
     errNeedsBoot = 'Цей образ містить лише install.wim/esd. З ним можливий тільки Windows To Go.'
+    errIntegrity = 'Файл WinBoot-Studio.bat було змінено або пошкоджено.
+
+З міркувань безпеки програму не запущено. Будь ласка, завантажте оригінальну версію знову.'
     errUefiImg = 'Вбудований образ UEFI:NTFS пошкоджено (невідповідність SHA-256).'
     errUefiPart = 'Не вдалося створити або перевірити розділ UEFI:NTFS.'
     errUser = 'Недійсне ім''я користувача. Використовуйте не більше 20 символів і жодного з таких: " / \ [ ] : ; | = , + * ? < > @'
@@ -5555,7 +5719,7 @@ $Lang['uk'] = @{
     btnSave = 'Зберегти'
     aboutTitle = 'Про програму'
     aboutBy = 'Цей застосунок написав Abdullah ERTÜRK.'
-    credits = 'На основі робіт: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = 'На основі робіт: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = 'Не вдалося підвищити права через UAC до адміністратора!
 
 Натисніть скрипт правою кнопкою миші та виберіть «Запуск від імені адміністратора».'
@@ -5572,9 +5736,9 @@ $Lang['uk'] = @{
     ttExtras = 'Додайте на накопичувач інші ISO WinPE або встановлення Windows. Кожен отримає окремий пункт у меню завантаження BIOS та UEFI.'
     xpTitle = 'Додаткові ISO (WinPE / Windows)'
     xpHeader = 'Кожен ISO додається до меню завантаження окремим пунктом'
-    xpEmpty = 'Додаткових ISO поки немає. Натисніть «Додати ISO...», щоб додати.'
+    xpEmpty = 'Додаткових ISO/WIM поки немає. Натисніть «Додати ISO/WIM...», щоб додати.'
     xpHint = 'WIM-файли копіюються разом зі шляхом усередині ISO; якщо цей шлях уже зайнятий іншим файлом, їх буде перейменовано на sources\wbs_peN.wim. Можна додавати лише ISO, що завантажуються через диспетчер завантаження Windows. Старі версії WinPE можуть не запускатися за ввімкненого Secure Boot. Також можна додати кілька ISO встановлення Windows.'
-    xpAdd = 'Додати ISO...'
+    xpAdd = 'Додати ISO/WIM...'
     logXpNoneFw = 'Меню завантаження ({0}): додатковий пункт не вибрано; у режимі {0} основний образ запускається без меню'
     xpPickOneFw = 'Жодного пункту {0} не вибрано. У режимі {0} меню не показується, а основний образ запускається одразу.'
     errXpNone = '{0}: виберіть принаймні один пункт.'
@@ -5662,7 +5826,7 @@ $Lang['uk'] = @{
     errDropType = 'Цей файл не можна використати. Використайте образ ISO або папку (install.wim / install.esd — лише як основний образ).'
     errDropOne = 'Перетягуйте лише один файл або папку за раз.'
     btnTools = 'Інструменти'
-    mnuManage = 'Додати або видалити ISO на готовому USB-накопичувачі'
+    mnuManage = 'Додати або видалити ISO/WIM на готовому USB-накопичувачі'
     mnuRestore = 'Повернути USB-накопичувач у звичайний стан'
     mnuUnattend = 'Створити файл AutoUnattend.xml'
     xpAddDir = 'Додати папку...'
@@ -5760,6 +5924,7 @@ ARD-* : ARD- і 5 випадкових цифр (ARD-*** : 3 цифри), на �
     stTsRead = 'Зчитування'
     logTsInfo = 'Розмір накопичувача {0}; блоків {1}, усього {2}'
     logTsIoErr = 'Помилка запису на {0}: {1}'
+    logTsIoStop = 'Достроково зупинено після {0} помилок вводу-виводу поспіль на {1}: {2}'
     logTsBad = 'Блоків, зчитаних не так, як записано: {0}. Робоча ємність: {1}'
     stTsBad = 'Накопичувач показує {0}, але працює лише близько {1}. Створено розділ такого розміру; не зберігайте на ньому більше.'
     stTsDead = 'Накопичувач показує {0}, але не зберіг записані дані. Не використовуйте його.'
@@ -5801,6 +5966,7 @@ ARD-* : ARD- і 5 випадкових цифр (ARD-*** : 3 цифри), на �
     logPbTools = 'Інструменти DOS ({0}) додано до розділу Tools меню завантаження BIOS (лише BIOS): {1}'
     logPbPlain = 'Меню завантаження {0}: записи WinPE ({1}) вказують на розділ самого диска, а не на VHD-файл цього ПК'
     logNoMemtest = 'Меню завантаження {0}: засіб перевірки пам''яті Windows не додано, в образі Windows немає тесту пам''яті'
+    logBcdRetry = 'Помилка BCDBoot (код {0}); повторна спроба з bcdboot.exe з образу...'
     logPbStart = 'WinPE у меню завантаження: {0} ({1} -> {2})'
     stPbCopy = 'Копіювання файлів...'
     stPbBcd = 'Запис меню завантаження...'
@@ -5816,6 +5982,16 @@ ARD-* : ARD- і 5 випадкових цифр (ARD-*** : 3 цифри), на �
 Виберіть інший розділ.'
     logPbFiles = 'Файлів для копіювання: {0} ({1}); використовується наявних файлів іншого джерела: {2}'
     fltPe = 'WIM / ISO WinPE'
+    fltPeWim = 'WIM WinPE'
+    infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
+Boot/EFI автоматично (лише автономний WinPE)'
+    stWimBoot = 'Створення файлів завантаження та EFI...'
+    logWimBoot = 'Файли завантаження створено з Windows ({0}): {1}'
+    errWimPkg = 'Цей файл WIM міститься в папці з іншими файлами завантаження або інструментів ({0}). Якщо використати лише WIM, їх не буде скопійовано; оберіть ISO-файл або папку.'
+    errWimSetup = 'Це boot.wim інсталяції Windows, який не може встановити Windows самостійно. Оберіть ISO-файл Windows або розпаковану папку інсталяції.'
+    errWimExtPkg = 'Цей WinPE ({0}) потребує зовнішні папки інструментів зі свого ISO та не може використовуватися як окремий WIM. Оберіть його ISO-файл або розпаковану папку.'
+    errWimNoBoot = 'Файли завантаження Windows для цього WIM ({0}) відсутні на цьому ПК ({1}).'
+    errWimNoUefi = 'Неможливо створити файли завантаження UEFI для цього WIM ({0}) на цьому ПК ({1}). Оберіть MBR (BIOS).'
     ubIcons = 'Значки на робочому столі'
     ubIcoPc = 'Цей ПК'
     ubIcoUser = 'Файли користувача'
@@ -5827,8 +6003,8 @@ ARD-* : ARD- і 5 випадкових цифр (ARD-*** : 3 цифри), на �
     ubLoad = 'Відкрити налаштування...'
     ubStore = 'Зберегти налаштування...'
     errUbLoad = 'Не вдалося прочитати цей файл як налаштування конструктора.'
-    mgTitle = 'Додати або видалити ISO'
-    mgSub = 'Змінює ISO на накопичувачі, підготовленому WinBoot Studio, без форматування'
+    mgTitle = 'Додати або видалити ISO/WIM'
+    mgSub = 'Змінює ISO/WIM на накопичувачі, підготовленому WinBoot Studio, без форматування'
     mgList = 'ISO в меню завантаження (X видаляє, стрілки змінюють порядок)'
     mgMain = 'Основний образ: {0}'
     mgNone = 'На цьому накопичувачі немає додаткових ISO.'
@@ -6046,7 +6222,11 @@ $Lang['zh-tw'] = @{
     errNoDevice = '請選擇目標裝置。'
     errNoImage = '請先選擇映像檔。'
     errWtgNeedsWin = '使用 Windows To Go 需要包含 install.wim 或 install.esd 檔案的 Windows 映像檔。'
+    errWtgOldWin = 'Windows To Go 需要 Windows 8、10 或 11（{0}）。'
     errNeedsBoot = '此映像檔僅包含 install.wim/esd 檔案，只能用來建立 Windows To Go。'
+    errIntegrity = 'WinBoot-Studio.bat 已被修改或損毀。
+
+基於安全考量，程式未啟動。請重新下載原始版本。'
     errUefiImg = '內含的 UEFI:NTFS 映像檔已損毀（SHA-256 不符）。'
     errUefiPart = '無法建立或驗證 UEFI:NTFS 磁碟分割。'
     errUser = '使用者名稱無效。最多可輸入 20 個字元，且不可包含下列字元：" / \ [ ] : ; | = , + * ? < > @'
@@ -6088,7 +6268,7 @@ $Lang['zh-tw'] = @{
     btnSave = '儲存'
     aboutTitle = '關於'
     aboutBy = '此應用程式由 Abdullah ERTÜRK 製作。'
-    credits = '基於以下開發者的作品：@rpo、@freddie-o、@BAU & @abbodi1406、@mustafa-gotr (bensuslu11)。auto.cmd：AveYo。UEFI:NTFS：Pete Batard (GPLv2+)。'
+    credits = '基於以下開發者的作品：@rpo、@freddie-o、@BAU, @abbodi1406、@mustafa-gotr (bensuslu11)。auto.cmd：AveYo。UEFI:NTFS：Pete Batard (GPLv2+)。'
     uacFail = '取得系統管理員權限的 UAC 權限提升失敗！
 
 請在指令碼上按右鍵，並選擇「以系統管理員身分執行」。'
@@ -6108,9 +6288,9 @@ $Lang['zh-tw'] = @{
     ttExtras = '在磁碟機中加入更多 WinPE 或 Windows 安裝 ISO。每個 ISO 都會在 BIOS 與 UEFI 開機選單中擁有自己的項目。'
     xpTitle = '額外 ISO（WinPE / Windows）'
     xpHeader = '每個 ISO 都會以獨立項目加入開機選單'
-    xpEmpty = '尚未加入額外 ISO。請點擊「新增 ISO...」加入。'
+    xpEmpty = '尚未加入額外 ISO/WIM。請點擊「新增 ISO/WIM...」加入。'
     xpHint = 'WIM 檔案會依其在 ISO 中的路徑複製；若該路徑已被其他檔案使用，則會重新命名為 sources\wbs_peN.wim。只能加入透過 Windows 開機管理程式開機的 ISO。較舊的 WinPE 版本在安全開機啟用時可能無法啟動。也可以加入多個 Windows 安裝 ISO。'
-    xpAdd = '新增 ISO...'
+    xpAdd = '新增 ISO/WIM...'
     logXpNoneFw = '開機選單（{0}）：未選擇任何額外項目，在 {0} 模式下主映像檔將直接啟動，不顯示選單'
     xpPickOneFw = '未選擇任何 {0} 項目。在 {0} 模式下不會顯示選單，主映像檔將直接啟動。'
     errXpNone = '{0}：請至少選擇一個項目。'
@@ -6198,7 +6378,7 @@ $Lang['zh-tw'] = @{
     errDropType = '無法使用此檔案。請使用 ISO 映像檔或資料夾（install.wim / install.esd 僅能作為主映像檔）。'
     errDropOne = '一次只能拖放一個檔案或資料夾。'
     btnTools = '工具'
-    mnuManage = '在已製作的 USB 磁碟機上新增 / 移除 ISO'
+    mnuManage = '在已製作的 USB 磁碟機上新增 / 移除 ISO/WIM'
     mnuRestore = '將 USB 磁碟機還原為一般磁碟機'
     mnuUnattend = '建立 AutoUnattend.xml 檔案'
     xpAddDir = '新增資料夾...'
@@ -6296,6 +6476,7 @@ ARD-* ：ARD- 加上 5 位隨機數字（ARD-*** ：3 位），每台電腦都�
     stTsRead = '讀回中'
     logTsInfo = '磁碟機大小 {0}；{1} 個區塊，共 {2}'
     logTsIoErr = '{0} 處寫入錯誤：{1}'
+    logTsIoStop = '在 {1} 處連續發生 {0} 次 I/O 錯誤後提早停止：{2}'
     logTsBad = '{0} 個區塊讀回的內容與寫入的不同。可用空間：{1}'
     stTsBad = '磁碟機顯示 {0}，但只有約 {1} 可用。已建立該大小的磁碟分割，請勿存放更多資料。'
     stTsDead = '磁碟機顯示 {0}，但無法保留寫入的資料。請勿使用。'
@@ -6337,6 +6518,7 @@ ARD-* ：ARD- 加上 5 位隨機數字（ARD-*** ：3 位），每台電腦都�
     logPbTools = '已將 {0} 個 DOS 工具加入 BIOS 開機選單的工具區 (僅限 BIOS)：{1}'
     logPbPlain = '{0} 開機選單：{1} 個 WinPE 項目指向磁碟本身的磁碟分割，而不是這台電腦上的 VHD 檔案'
     logNoMemtest = '{0} 開機選單：Windows 映像中沒有記憶體測試程式，因此未加入 Windows 記憶體診斷'
+    logBcdRetry = 'BCDBoot 失敗（結束代碼 {0}）；正在使用映像內的 bcdboot.exe 重試...'
     logPbStart = '開機選單中的 WinPE：{0} ({1} -> {2})'
     stPbCopy = '正在複製檔案...'
     stPbBcd = '正在寫入開機選單...'
@@ -6352,6 +6534,16 @@ ARD-* ：ARD- 加上 5 位隨機數字（ARD-*** ：3 位），每台電腦都�
 請選擇其他磁碟分割。'
     logPbFiles = '要複製 {0} 個檔案 ({1})；共用其他來源已有的 {2} 個檔案'
     fltPe = 'WinPE WIM / ISO'
+    fltPeWim = 'WinPE WIM'
+    infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
+自動建立 Boot/EFI（僅限獨立 WinPE）'
+    stWimBoot = '正在建立開機與 EFI 檔案...'
+    logWimBoot = '已由 Windows 建立開機檔案（{0}）：{1}'
+    errWimPkg = '此 WIM 檔案位於包含其他開機或工具檔案的資料夾中（{0}）。僅使用 WIM 會遺漏這些檔案；請改選 ISO 檔案或資料夾。'
+    errWimSetup = '這是 Windows 安裝用的 boot.wim，無法單獨安裝 Windows。請改選 Windows ISO 檔案或解壓縮後的安裝資料夾。'
+    errWimExtPkg = '此 WinPE（{0}）依賴 ISO 中的外部工具資料夾，無法作為獨立 WIM 使用。請改選其 ISO 檔案或解壓縮後的資料夾。'
+    errWimNoBoot = '此 {1} 電腦上沒有此 WIM（{0}）所需的 Windows 開機檔案。'
+    errWimNoUefi = '無法在此 {1} 電腦上為此 {0} WIM 建立 UEFI 開機檔案。請改選 MBR（BIOS）。'
     ubIcons = '要顯示的桌面圖示'
     ubIcoPc = '本機'
     ubIcoUser = '使用者的檔案'
@@ -6363,8 +6555,8 @@ ARD-* ：ARD- 加上 5 位隨機數字（ARD-*** ：3 位），每台電腦都�
     ubLoad = '載入設定...'
     ubStore = '儲存設定...'
     errUbLoad = '無法將此檔案讀取為產生器設定。'
-    mgTitle = '新增 / 移除 ISO'
-    mgSub = '不需格式化即可變更以 WinBoot Studio 製作的磁碟機上的 ISO'
+    mgTitle = '新增 / 移除 ISO/WIM'
+    mgSub = '不需格式化即可變更以 WinBoot Studio 製作的磁碟機上的 ISO/WIM'
     mgList = '開機選單中的 ISO（X 移除，箭頭變更順序）'
     mgMain = '主映像檔：{0}'
     mgNone = '此磁碟機上沒有額外 ISO。'
@@ -6510,6 +6702,7 @@ $App = @{
     Busy       = $false
     ImagePath  = $null
     IsIso      = $false
+    IsWim      = $false
     Scan       = $null
     Extras     = @()          # extra WinPE ISOs for the boot menu (Get-XpInfo results)
     XpDefault  = $null        # path of the extra ISO that boots by default ($null: the main image)
@@ -17110,6 +17303,114 @@ $ClosePeStores = {
 ${function:Open-PeStores} = $OpenPeStores
 ${function:Close-PeStores} = $ClosePeStores
 
+# Strict check for a standalone WinPE .wim (used both as main image and as an extra WinPE).
+# Blocks: non-WIMs, non-bootable WIMs (BootIndex 0), WIMs inside an ISO / WinPE package folder tree,
+# Windows Setup boot.wim (any language), and known external-folder-dependent WinPE suites (Strelec, Hiren's, etc.).
+$TestStandaloneWim = {
+    param([string]$Path)
+    $r = [pscustomobject]@{
+        Ok = $false; ErrKey = $null; ErrArgs = @()
+        Index = 0; Arch = ''; Name = ''; Size = 0.0
+        HasBios = $false; HasUefi = $false
+        BiosPath = '\Windows\System32\winload.exe'; UefiPath = '\Windows\System32\winload.efi'
+    }
+    try {
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { $r.ErrKey = 'errPbWim'; return $r }
+        $fs = [IO.File]::OpenRead($Path)
+        try { $hd = New-Object byte[] 124; [void]$fs.Read($hd, 0, 124); $r.Size = [double]$fs.Length } finally { $fs.Dispose() }
+        if ([Text.Encoding]::ASCII.GetString($hd, 0, 5) -ne 'MSWIM') { $r.ErrKey = 'errPbWim'; return $r }
+        $r.Index = [int][BitConverter]::ToUInt32($hd, 0x78)
+        if ($r.Index -lt 1) { $r.ErrKey = 'errPbBoot'; return $r }
+
+        # 1. Folder context: block WIMs sitting inside an extracted/mounted ISO or multi-folder WinPE package
+        $dir = Split-Path $Path -Parent
+        $parent = $null; if ($dir) { $parent = Split-Path $dir -Parent }
+        $isOs = { param($p) [bool]($p -and (Test-Path -LiteralPath (Join-Path $p 'Windows\System32\ntoskrnl.exe') -PathType Leaf)) }
+        $pkgHit = $null
+        if ($dir -and -not (& $isOs $dir)) {
+            foreach ($f in 'install.wim', 'install.esd', 'install.swm', 'bootmgr', 'bootmgr.efi', 'BCD', 'menu.lst', 'grldr', 'setup.exe', 'HBCD_PE.ini') {
+                if (Test-Path -LiteralPath (Join-Path $dir $f) -PathType Leaf) { $pkgHit = $f; break }
+            }
+            if (-not $pkgHit) {
+                foreach ($d in 'MInst', 'HBCD', 'SSTR', 'DLC1', 'PETools', 'PApps') {
+                    if (Test-Path -LiteralPath (Join-Path $dir $d) -PathType Container) { $pkgHit = "$d\"; break }
+                }
+            }
+            if (-not $pkgHit -and (Test-Path -LiteralPath (Join-Path $dir 'efi\boot') -PathType Container) -and
+                @(Get-ChildItem -LiteralPath (Join-Path $dir 'efi\boot') -Filter 'boot*.efi' -File -Force -ErrorAction SilentlyContinue).Count) {
+                $pkgHit = 'efi\boot\'
+            }
+        }
+        if (-not $pkgHit -and $parent -and -not (& $isOs $parent)) {
+            foreach ($f in 'bootmgr', 'bootmgr.efi', 'setup.exe', 'HBCD_PE.ini', 'menu.lst', 'grldr', 'sources\install.wim', 'sources\install.esd') {
+                if (Test-Path -LiteralPath (Join-Path $parent $f) -PathType Leaf) { $pkgHit = $f; break }
+            }
+            if (-not $pkgHit -and (Test-Path -LiteralPath (Join-Path $parent 'efi\boot') -PathType Container) -and
+                @(Get-ChildItem -LiteralPath (Join-Path $parent 'efi\boot') -Filter 'boot*.efi' -File -Force -ErrorAction SilentlyContinue).Count) {
+                $pkgHit = 'efi\boot\'
+            }
+        }
+        if ($pkgHit) { $r.ErrKey = 'errWimPkg'; $r.ErrArgs = @($pkgHit); return $r }
+
+        # 2. WIM XML metadata (no mount): architecture, Setup detection, known external-folder WinPE suites
+        $imgs = @(Get-WindowsImage -ImagePath $Path -ErrorAction Stop)
+        $im = Get-WindowsImage -ImagePath $Path -Index $r.Index -ErrorAction Stop
+        $r.Arch = switch ([int]$im.Architecture) { 0 { 'x86' } 9 { 'amd64' } 12 { 'arm64' } default { '' } }
+        if (-not $r.Arch) { $r.ErrKey = 'errPbBoot'; return $r }
+        $r.Name = ([string]$im.ImageName).Trim()
+        foreach ($x in $imgs) {
+            if (([string]$x.ImageName -match '(?i)\bWindows\s+Setup\b') -or ([string]$x.ImageDescription -match '(?i)\bWindows\s+Setup\b')) {
+                $r.ErrKey = 'errWimSetup'; return $r
+            }
+        }
+        if ([string]$im.ImageFlags -eq '2') { $r.ErrKey = 'errWimSetup'; return $r }
+
+        $suiteRx = '(?i)(strelec|sergei|sstr|hiren|hbcd|dlc\s*boot|dlc1|medicat|gandalf|bob\.?omb|nasiboot|nhv\s*boot|ankh\s*tech|kyhi|phoenix\s*pe)'
+        $baseName = [IO.Path]::GetFileNameWithoutExtension($Path)
+        foreach ($txt in $baseName, $r.Name, ([string]$im.ImageDescription)) {
+            if ($txt -and $txt -match $suiteRx) {
+                $r.ErrKey = 'errWimExtPkg'; $r.ErrArgs = @($Matches[1]); return $r
+            }
+        }
+
+        # 3. DISM file listing (no mount): verify winload.exe / winload.efi, catch localized Setup boot.wim and embedded suite markers
+        $si = New-Object System.Diagnostics.ProcessStartInfo -Property @{
+            FileName = "$env:windir\System32\dism.exe"; Arguments = "/English /List-Image /ImageFile:`"$Path`" /Index:$($r.Index)"
+            UseShellExecute = $false; RedirectStandardOutput = $true; RedirectStandardError = $true; CreateNoWindow = $true
+        }
+        $pr = [System.Diagnostics.Process]::Start($si)
+        $errTask = $pr.StandardError.ReadToEndAsync()
+        $out = $pr.StandardOutput.ReadToEnd(); $pr.WaitForExit(); [void]$errTask.Result
+        if ($pr.ExitCode -ne 0) { $r.ErrKey = 'errPbWim'; return $r }
+
+        $biosBoot = $false; $biosSys = $false; $uefiBoot = $false; $uefiSys = $false
+        $fileSuiteRx = '(?i)(^|\\)(SSTR|HBCD[^\\]*|DLC1|MInst|Strelec[^\\]*|Hiren[^\\]*|MediCat[^\\]*|Gandalf[^\\]*|NasiBoot[^\\]*|NHVBoot[^\\]*|AnkhTech[^\\]*|Bob\.?Omb[^\\]*|PhoenixPE[^\\]*)(\\|$)'
+        foreach ($line in ($out -split "`r?`n")) {
+            $rel = $line.Trim().Trim('\')
+            if (-not $rel) { continue }
+            if ($rel -ieq 'setup.exe' -or $rel -ieq 'sources\setup.exe') { $r.ErrKey = 'errWimSetup'; return $r }
+            if ($rel -match $fileSuiteRx) { $r.ErrKey = 'errWimExtPkg'; $r.ErrArgs = @($Matches[2]); return $r }
+            switch ($rel.ToLowerInvariant()) {
+                'windows\system32\boot\winload.exe' { $biosBoot = $true }
+                'windows\system32\winload.exe'      { $biosSys  = $true }
+                'windows\system32\boot\winload.efi' { $uefiBoot = $true }
+                'windows\system32\winload.efi'      { $uefiSys  = $true }
+            }
+        }
+        if ($biosBoot) { $r.HasBios = $true; $r.BiosPath = '\Windows\System32\boot\winload.exe' }
+        elseif ($biosSys) { $r.HasBios = $true; $r.BiosPath = '\Windows\System32\winload.exe' }
+        if ($uefiBoot) { $r.HasUefi = $true; $r.UefiPath = '\Windows\System32\boot\winload.efi' }
+        elseif ($uefiSys) { $r.HasUefi = $true; $r.UefiPath = '\Windows\System32\winload.efi' }
+        if (-not $r.HasBios -and -not $r.HasUefi) { $r.ErrKey = 'errPbBoot'; return $r }
+
+        $r.Ok = $true
+        return $r
+    } catch {
+        $r.ErrKey = 'errPbWim'; return $r
+    }
+}
+${function:Test-StandaloneWim} = $TestStandaloneWim
+
 $WorkerCommon = {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference    = 'SilentlyContinue'
@@ -17125,6 +17426,10 @@ $WorkerCommon = {
         $sync.Status = $Text; $sync.Detail = ''; $sync.Percent = $Pct; Log $Text
     }
     function Check-Cancel { if ($sync.Cancel) { throw 'WTG_CANCELLED' } }
+    function Format-Bytes([double]$B) {
+        if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }
+        return ('{0:N0} MB' -f ($B / 1MB))
+    }
 
     function Invoke-Native([string]$Exe, [string]$Arguments) {
         $psi = New-Object System.Diagnostics.ProcessStartInfo $Exe, $Arguments
@@ -17224,6 +17529,30 @@ $WorkerScan = {
     $src = $null
     try {
         Set-Step (T 'stScan')
+        if ($Prm.IsWim) {
+            $w = Test-StandaloneWim $Prm.ImagePath
+            if (-not $w.Ok) { $ea = @($w.ErrArgs); throw (T $w.ErrKey @ea) }
+            $hostArch = 'amd64'
+            if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { $hostArch = 'arm64' }
+            elseif ($env:PROCESSOR_ARCHITECTURE -eq 'x86' -and -not $env:PROCESSOR_ARCHITEW6432) { $hostArch = 'x86' }
+            $sdiOk = (Test-Path -LiteralPath "$env:windir\Boot\DVD\EFI\boot.sdi" -PathType Leaf) -or (Test-Path -LiteralPath "$env:windir\Boot\DVD\PCAT\boot.sdi" -PathType Leaf)
+            if (-not $sdiOk) { throw (T 'errPbSdi') }
+            $canBios = $w.HasBios -and ($w.Arch -in 'x86', 'amd64') -and (Test-Path -LiteralPath "$env:windir\Boot\PCAT\bootmgr" -PathType Leaf)
+            $canUefi = $w.HasUefi -and ($w.Arch -eq $hostArch) -and (Test-Path -LiteralPath "$env:windir\Boot\EFI\bootmgfw.efi" -PathType Leaf)
+            if (-not $canBios -and -not $canUefi) { throw (T 'errWimNoBoot' $w.Arch $hostArch) }
+            $sync.Scan = [pscustomobject]@{
+                Kind = 'winpe'; IsWim = $true; InstallRel = $null; Editions = @(); Arch = $w.Arch; Build = 0; Version = ''
+                Label = [IO.Path]::GetFileNameWithoutExtension($Prm.ImagePath)
+                TotalSize = ($w.Size + 24MB); MaxFile = $w.Size; BootMax = $w.Size; FileCount = 1
+                HasBcdBios = $canBios; HasBcdUefi = $canUefi
+                WimInfo = [pscustomobject]@{
+                    Index = $w.Index; Arch = $w.Arch; Name = $w.Name; HostArch = $hostArch
+                    CanBios = $canBios; CanUefi = $canUefi; BiosPath = $w.BiosPath; UefiPath = $w.UefiPath
+                }
+            }
+            $sync.Result = 'ok'
+            return
+        }
         $src  = Mount-Source $Prm.ImagePath $Prm.IsIso
         $root = $src.Root
 
@@ -17494,6 +17823,7 @@ $WorkerLib = {
         $r = [pscustomobject]@{ Out = $tplOut }
         $opt = $null
         if ($r.Out -match 'ramdisk=\[[^\]]*\][^,\r\n]*,(\{[0-9a-fA-F-]{36}\})') { $opt = $Matches[1] }
+        if ($opt) { [void](Invoke-Native $exe "$st /deletevalue $opt description") }
         if (-not $opt -and @($Menus).Count) {
             [void](Invoke-Native $exe "$st /create {ramdiskoptions}")
             [void](Invoke-Native $exe "$st /set {ramdiskoptions} ramdisksdidevice boot")
@@ -17603,6 +17933,19 @@ $WorkerLib = {
                 $inT = [bool]$t.InTools -and $toolsMenu
                 $nm = $t.Desc; if (-not $inT) { $nm = "$($x.Name) - $($t.Desc)" }
                 $C.Tools.Add([pscustomobject]@{ Menu = $nm; Path = $t.Path; InTools = $inT; X = $xi })
+            }
+            if ($x.IsWim) {
+                $fn = [IO.Path]::GetFileName($x.Path)
+                $rel = "sources\$fn"
+                if ($fn -cnotmatch '^[A-Za-z0-9_.-]+\.wim$' -or $taken.Contains($rel)) {
+                    do { $n++; $rel = "sources\wbs_pe$n.wim" } while ($taken.Contains($rel))
+                }
+                [void]$taken.Add($rel)
+                $C.Plan.Add([pscustomobject]@{ File = (Get-Item -LiteralPath $x.Path -Force); Side = $wimSide; Rel = $rel; X = $xi })
+                foreach ($e in $ents) {
+                    $C.Menus.Add([pscustomobject]@{ Fw = $e.Fw; Menu = $e.Menu; Wim = $rel; Path = $e.Path; SysRoot = $e.SysRoot; Def = [bool]$x.IsDefault; Opts = @($e.Opts); X = $xi })
+                }
+                continue
             }
             # an ISO is mounted; an extracted ISO (folder) is read where it is
             $xs = Mount-Source $x.Path (-not [bool]$x.IsDir)
@@ -17921,6 +18264,93 @@ $WorkerProcess = {
         } catch { Log (T 'logWbsIdFail' $_.Exception.Message) }
     }
 
+    # Synthesizes \boot and \efi boot files from the host Windows for a standalone WinPE .wim (BIOS and/or UEFI).
+    function New-WimBootStage([string]$Stage, $Info, [string]$MenuName, [string]$WimRel) {
+        $exe = "$env:windir\System32\bcdedit.exe"
+        $nm = ([string]$MenuName).Replace('"', '').Trim(); if (-not $nm) { $nm = 'WinPE' }
+        $sdi = $null
+        foreach ($cand in "$env:windir\Boot\DVD\EFI\boot.sdi", "$env:windir\Boot\DVD\PCAT\boot.sdi") {
+            if (Test-Path -LiteralPath $cand -PathType Leaf) { $sdi = $cand; break }
+        }
+        if (-not $sdi) { throw (T 'errPbSdi') }
+        [void][IO.Directory]::CreateDirectory("$Stage\boot\fonts")
+        Copy-Item -LiteralPath $sdi -Destination "$Stage\boot\boot.sdi" -Force
+        foreach ($ff in @(Get-ChildItem -LiteralPath "$env:windir\Boot\Fonts" -Filter '*.ttf' -File -ErrorAction SilentlyContinue)) {
+            Copy-Item -LiteralPath $ff.FullName -Destination "$Stage\boot\fonts\$($ff.Name)" -Force
+        }
+        $resDll = "$env:windir\Boot\Resources\bootres.dll"
+        if (Test-Path -LiteralPath $resDll -PathType Leaf) {
+            [void][IO.Directory]::CreateDirectory("$Stage\boot\resources")
+            Copy-Item -LiteralPath $resDll -Destination "$Stage\boot\resources\bootres.dll" -Force
+        }
+        function New-WinPeBcd([string]$BcdPath, [string]$Winload) {
+            $r = Invoke-Native $exe "/createstore `"$BcdPath`""
+            if ($r.Code -ne 0) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
+            $st = "/store `"$BcdPath`""
+            foreach ($cmd in @(
+                '/create {bootmgr} /d "Windows Boot Manager"',
+                '/set {bootmgr} device boot',
+                '/set {bootmgr} timeout 30',
+                '/set {bootmgr} displaybootmenu no',
+                '/create {ramdiskoptions}',
+                '/set {ramdiskoptions} ramdisksdidevice boot',
+                '/set {ramdiskoptions} ramdisksdipath \boot\boot.sdi'
+            )) {
+                $r = Invoke-Native $exe "$st $cmd"
+                if ($r.Code -ne 0) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
+            }
+            $r = Invoke-Native $exe "$st /create /d `"$nm`" /application osloader"
+            $id = [regex]::Match([string]$r.Out, '\{[0-9a-fA-F-]{36}\}').Value
+            if ($r.Code -ne 0 -or -not $id) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
+            foreach ($cmd in @(
+                "/set $id device ramdisk=[boot]\$WimRel,{ramdiskoptions}",
+                "/set $id osdevice ramdisk=[boot]\$WimRel,{ramdiskoptions}",
+                "/set $id path $Winload",
+                "/set $id systemroot \Windows",
+                "/set $id winpe yes",
+                "/set $id detecthal yes",
+                "/set $id bootmenupolicy Legacy",
+                "/default $id",
+                "/displayorder $id /addfirst"
+            )) {
+                $r = Invoke-Native $exe "$st $cmd"
+                if ($r.Code -ne 0) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
+            }
+            Remove-Item "$BcdPath.*" -Force -ErrorAction SilentlyContinue
+        }
+        $fws = @()
+        if ($Info.CanBios) {
+            Copy-Item -LiteralPath "$env:windir\Boot\PCAT\bootmgr" -Destination "$Stage\bootmgr" -Force
+            $etfs = "$env:windir\Boot\DVD\PCAT\etfsboot.com"
+            if (Test-Path -LiteralPath $etfs -PathType Leaf) { Copy-Item -LiteralPath $etfs -Destination "$Stage\boot\etfsboot.com" -Force }
+            New-WinPeBcd "$Stage\boot\bcd" $Info.BiosPath
+            $fws += 'BIOS'
+        }
+        if ($Info.CanUefi) {
+            $efiName = switch ($Info.Arch) { 'arm64' { 'bootaa64.efi' } 'x86' { 'bootia32.efi' } default { 'bootx64.efi' } }
+            [void][IO.Directory]::CreateDirectory("$Stage\efi\boot")
+            [void][IO.Directory]::CreateDirectory("$Stage\efi\microsoft\boot\fonts")
+            Copy-Item -LiteralPath "$env:windir\Boot\EFI\bootmgfw.efi" -Destination "$Stage\efi\boot\$efiName" -Force
+            $bmEfi = "$env:windir\Boot\EFI\bootmgr.efi"; if (-not (Test-Path -LiteralPath $bmEfi -PathType Leaf)) { $bmEfi = "$env:windir\Boot\EFI\bootmgfw.efi" }
+            Copy-Item -LiteralPath $bmEfi -Destination "$Stage\bootmgr.efi" -Force
+            foreach ($ff in @(Get-ChildItem -LiteralPath "$env:windir\Boot\Fonts" -Filter '*.ttf' -File -ErrorAction SilentlyContinue)) {
+                Copy-Item -LiteralPath $ff.FullName -Destination "$Stage\efi\microsoft\boot\fonts\$($ff.Name)" -Force
+            }
+            if (Test-Path -LiteralPath $resDll -PathType Leaf) {
+                [void][IO.Directory]::CreateDirectory("$Stage\efi\microsoft\boot\resources")
+                Copy-Item -LiteralPath $resDll -Destination "$Stage\efi\microsoft\boot\resources\bootres.dll" -Force
+            }
+            foreach ($en in 'efisys_noprompt.bin', 'efisys.bin') {
+                $ef = @(Get-ChildItem -LiteralPath "$env:windir\Boot\DVD\EFI" -Filter $en -Recurse -File -ErrorAction SilentlyContinue)[0]
+                if ($ef) { Copy-Item -LiteralPath $ef.FullName -Destination "$Stage\efi\microsoft\boot\$en" -Force; break }
+            }
+            New-WinPeBcd "$Stage\efi\microsoft\boot\bcd" $Info.UefiPath
+            $fws += 'UEFI'
+        }
+        Log (T 'logWimBoot' ($fws -join ' + ') "\$WimRel")
+    }
+
+    $wimStage = $null; $fatItems = @(); $mainItems = @()
     try {
         $D = [int]$Prm.Disk
         Set-Step (T 'stPrepare')
@@ -17928,7 +18358,7 @@ $WorkerProcess = {
         $kind   = $Prm.Kind              # windows | winpe | wimonly | empty
         # empty: UEFI:NTFS layout with nothing copied; the user fills the NTFS partition later
         $root = $null; $rootLen = 0
-        if ($kind -ne 'empty') {
+        if ($kind -ne 'empty' -and -not $Prm.IsWim) {
             $src  = Mount-Source $Prm.ImagePath $Prm.IsIso
             $root = $src.Root
             $rootLen = $root.TrimEnd('\').Length + 1
@@ -17943,6 +18373,45 @@ $WorkerProcess = {
         } elseif ($layout -eq 'wtg') {
             $fatSize = [uint64]350MB
             $need = $fatSize + [double]$Prm.ImageSize + 2GB
+        } elseif ($Prm.IsWim) {
+            # standalone WinPE WIM: synthesize \boot and \efi from host Windows before erasing the drive
+            Set-Step (T 'stWimBoot')
+            $fn = [IO.Path]::GetFileName($Prm.ImagePath)
+            $wimRel = "sources\$fn"
+            if ($fn -cnotmatch '^[A-Za-z0-9_.-]+\.wim$') { $wimRel = 'sources\boot.wim' }
+            $wimStage = Join-Path $env:TEMP ('wbs_boot_' + [guid]::NewGuid().ToString('N'))
+            New-WimBootStage $wimStage $Prm.WimInfo ([string]$Prm.XpMainName) $wimRel
+            Check-Cancel
+            $wimItems = New-Object System.Collections.Generic.List[object]
+            foreach ($sf in @(Get-ChildItem -LiteralPath "$wimStage\" -Recurse -File -Force)) {
+                $wimItems.Add([pscustomobject]@{ File = $sf; Rel = $sf.FullName.Substring($wimStage.Length + 1) })
+            }
+            $wimItems.Add([pscustomobject]@{ File = (Get-Item -LiteralPath $Prm.ImagePath -Force); Rel = $wimRel })
+            $wimArr = $wimItems.ToArray()
+            if ($Prm.Extras -and @($Prm.Extras).Count) {
+                Set-Step (T 'stXpPrepare')
+                $biosRel = $null; if (Test-Path -LiteralPath "$wimStage\boot\bcd" -PathType Leaf) { $biosRel = 'boot\bcd' }
+                $taken = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+                foreach ($it in $wimArr) { [void]$taken.Add($it.Rel) }
+                $xc.Layout = $layout; $xc.Kind = $kind; $xc.Arch = $Prm.Arch; $xc.Bypass = [bool]$Prm.BootWimBypass
+                $xc.BiosRel = $biosRel; $xc.Taken = $taken
+                $xc.HasBcd = @{ bios = [bool]$biosRel; uefi = (Test-Path -LiteralPath "$wimStage\efi\microsoft\boot\bcd" -PathType Leaf) }
+                Plan-Extras $Prm.Extras $xc
+            }
+            $xBoot = @($xPlan | Where-Object { $_.Side -eq 'boot' } | ForEach-Object { $_.File })
+            $xMain = [double](@($xPlan | Where-Object { $_.Side -eq 'main' } | ForEach-Object { $_.File }) | Measure-Object -Property Length -Sum).Sum
+            $wFiles = @($wimArr | ForEach-Object { $_.File })
+            if ($layout -eq 'dual') {
+                $fatItems = $wimArr
+                if (@($wFiles + $xBoot | Where-Object { $_.Length -ge 4GB }).Count) { throw (T 'errFat32Big') }
+                $fatBytes = [double]($wFiles + $xBoot | Measure-Object -Property Length -Sum).Sum
+                $fatSize  = [uint64]([math]::Max([double]512MB, [math]::Ceiling(($fatBytes * 1.08 + 64MB) / 1MB) * 1MB))
+                if ($fatSize -gt 32GB) { throw (T 'errFat32Big') }
+                $need = $fatSize + $xMain + 256MB
+            } else {
+                $mainItems = $wimArr
+                $need = [double]($wFiles | Measure-Object -Property Length -Sum).Sum + $xMain + 256MB
+            }
         } else {
             $all = @(Get-ChildItem -LiteralPath "$root\" -Recurse -File -Force)
             # done before the drive is erased: if it fails, nothing on the drive has changed yet
@@ -18064,11 +18533,19 @@ $WorkerProcess = {
         } elseif ($layout -ne 'wtg') {
             # --- copy the image
             $jobs = [System.Collections.Generic.List[object]]::new()
-            foreach ($set in @(@($boot, $fatFiles), @($main, $mainFiles))) {
-                foreach ($f in $set[1]) {
-                    $from = $f
-                    if ($bootWimNew -and $f.FullName -eq $bootWimOrig) { $from = $bootWimNew }
-                    $jobs.Add([pscustomobject]@{ File = $from; Dest = (Join-Path $set[0] $f.FullName.Substring($rootLen)) })
+            if ($Prm.IsWim) {
+                foreach ($set in @(@($boot, $fatItems), @($main, $mainItems))) {
+                    foreach ($it in $set[1]) {
+                        $jobs.Add([pscustomobject]@{ File = $it.File; Dest = (Join-Path $set[0] $it.Rel) })
+                    }
+                }
+            } else {
+                foreach ($set in @(@($boot, $fatFiles), @($main, $mainFiles))) {
+                    foreach ($f in $set[1]) {
+                        $from = $f
+                        if ($bootWimNew -and $f.FullName -eq $bootWimOrig) { $from = $bootWimNew }
+                        $jobs.Add([pscustomobject]@{ File = $from; Dest = (Join-Path $set[0] $f.FullName.Substring($rootLen)) })
+                    }
                 }
             }
             foreach ($p in $xPlan) {
@@ -18137,6 +18614,15 @@ $WorkerProcess = {
             Set-Step (T 'stBcdboot') 100
             $r = Invoke-Native "$env:windir\System32\bcdboot.exe" "`"$main\Windows`" /s $boot /f ALL"
             Log $r.Out
+            if ($r.Code -ne 0) {
+                # Newer Windows 11 builds (e.g. 26H1 / 28000) enforce 2023 Secure Boot CA (EFI_EX) checks in bcdboot
+                # and can fail with exit code 193 (0xC1) on older Windows 8/10 images; retry with the image's own bcdboot.exe.
+                $imgBcd = Join-Path $main 'Windows\System32\bcdboot.exe'
+                if (Test-Path -LiteralPath $imgBcd -PathType Leaf) {
+                    Log (T 'logBcdRetry' $r.Code)
+                    try { $r = Invoke-Native $imgBcd "`"$main\Windows`" /s $boot /f ALL"; Log $r.Out } catch { Log $_.Exception.Message }
+                }
+            }
             if ($r.Code -ne 0) { throw (T 'errBcdboot' $r.Code) }
             if (!(Test-Path -LiteralPath "$boot\bootmgr") -and (Test-Path -LiteralPath "$root\bootmgr")) {
                 Copy-Item -LiteralPath "$root\bootmgr" -Destination "$boot\bootmgr" -Force
@@ -18210,6 +18696,7 @@ $WorkerProcess = {
     } finally {
         if ($sync.Proc) { try { if (-not $sync.Proc.HasExited) { $sync.Proc.Kill() } } catch {}; $sync.Proc = $null }
         Close-BootWim -All
+        if ($wimStage -and (Test-Path -LiteralPath $wimStage)) { Remove-Item -LiteralPath $wimStage -Recurse -Force -ErrorAction SilentlyContinue }
         foreach ($xs in $xSrc) { Dismount-Source $xs }
         Dismount-Source $src
         if ($hwStopped) { Start-Service ShellHWDetection -ErrorAction SilentlyContinue }
@@ -18224,11 +18711,6 @@ $WorkerIso = {
     $hwStopped = $false
     $out = $null; $done = $false
     $fsi = $null; $res = $null; $st = $null; $bos = $null
-
-    function Format-Bytes([double]$B) {
-        if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }
-        return ('{0:N0} MB' -f ($B / 1MB))
-    }
 
     try {
         $D = [int]$Prm.Disk
@@ -18673,11 +19155,6 @@ $WorkerTest = {
     $Prm = $sync.Params
     $hwStopped = $false; $h = $null
 
-    function Format-Bytes([double]$B) {
-        if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }
-        return ('{0:N0} MB' -f ($B / 1MB))
-    }
-
     try {
         $D = [int]$Prm.Disk
         Set-Step (T 'stTsClean')
@@ -18699,11 +19176,14 @@ $WorkerTest = {
         Log (T 'logTsInfo' (Format-Bytes $size) $n (Format-Bytes ($n * $chunk)))
 
         # write, then read: a drive that writes past its real end over its beginning only shows it when all is written
+        $maxIoErr = 16; $readEnd = $n
         foreach ($pass in 'write', 'read') {
-            $t0 = Get-Date; $mb = 0.0
+            $lim = $n; if ($pass -eq 'read') { $lim = $readEnd }
+            if ($lim -le 0) { continue }
+            $t0 = Get-Date; $mb = 0.0; $ioStreak = 0
             $step = T 'stTsWrite'; if ($pass -eq 'read') { $step = T 'stTsRead' }
             Set-Step $step ([double]@{ write = 0; read = 50 }[$pass])
-            for ($i = 0; $i -lt $n; $i++) {
+            for ($i = 0; $i -lt $lim; $i++) {
                 Check-Cancel
                 $o = & $offs $i
                 try {
@@ -18712,16 +19192,24 @@ $WorkerTest = {
                         $r = [W10SD.RawDisk]::TestRead($h, $o, $chunk, $seed)
                         if ($r -ne -1) { $bad.Add([pscustomobject]@{ Off = $o; From = $r }) }
                     }
+                    $ioStreak = 0
                 } catch {
                     # a write or read that fails: that place does not work
                     $bad.Add([pscustomobject]@{ Off = $o; From = -2 })
-                    if ($pass -eq 'write') { Log (T 'logTsIoErr' (Format-Bytes $o) $_.Exception.InnerException.Message) }
+                    $em = $_.Exception.Message; if ($_.Exception.InnerException) { $em = $_.Exception.InnerException.Message }
+                    if ($pass -eq 'write') { Log (T 'logTsIoErr' (Format-Bytes $o) $em) }
+                    $ioStreak++
+                    if ($ioStreak -ge $maxIoErr) {
+                        Log (T 'logTsIoStop' $ioStreak (Format-Bytes $o) $em)
+                        if ($pass -eq 'write') { $readEnd = $i - $ioStreak + 1 }
+                        break
+                    }
                 }
                 $mb += $chunk / 1MB
-                if ($i % 8 -eq 0 -or $i -eq $n - 1) {
-                    $pct = ($i + 1) / $n * 50; if ($pass -eq 'read') { $pct += 50 }
+                if ($i % 8 -eq 0 -or $i -eq $lim - 1) {
+                    $pct = ($i + 1) / $lim * 50; if ($pass -eq 'read') { $pct += 50 }
                     $sec = [math]::Max(0.1, ((Get-Date) - $t0).TotalSeconds)
-                    $sync.Status = '{0}  {1} / {2}' -f $step, (Format-Bytes (($i + 1) * $chunk)), (Format-Bytes ($n * $chunk)); $sync.Percent = $pct
+                    $sync.Status = '{0}  {1} / {2}' -f $step, (Format-Bytes (($i + 1) * $chunk)), (Format-Bytes ($lim * $chunk)); $sync.Percent = $pct
                     $sync.Detail = '{0:N1} MB/s' -f ($mb / $sec)
                 }
             }
@@ -18793,7 +19281,6 @@ $WorkerPeBoot = {
         if ($r.Code -ne 0) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
         return [string]$r.Out
     }
-    function Format-Bytes([double]$B) { if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }; return ('{0:N0} MB' -f ($B / 1MB)) }
     try {
         $L = $Prm.Letter; $dir = "$L\WinBoot"
         Set-Step (T 'stPbCopy')
@@ -19038,6 +19525,7 @@ function Start-Worker([scriptblock]$Script, [hashtable]$Params, [scriptblock]$On
     [void]$ps.AddScript($WorkerCommon.ToString() + "`r`nfunction Find-BiosBcd {" + $FindBiosBcd.ToString() + "}`r`n" +
                         "function Read-XpManifest {" + $ReadXpManifest.ToString() + "}`r`n" +
                         "function Open-PeStores {" + $OpenPeStores.ToString() + "}`r`nfunction Close-PeStores {" + $ClosePeStores.ToString() + "}`r`n" +
+                        "function Test-StandaloneWim {" + $TestStandaloneWim.ToString() + "}`r`n" +
                         $WorkerLib.ToString() + "`r`n" + $Script.ToString())
     $App.Worker   = @{ PS = $ps; RS = $rs; Handle = $ps.BeginInvoke() }
     $App.OnDone   = $OnDone
@@ -19337,7 +19825,14 @@ function Update-ImageInfo {
     switch ($sc.Kind) {
         'windows' { $lblInfo.Text = T 'infoWindows' $sc.Arch $sc.Editions.Count (Format-Size $sc.TotalSize) }
         'wimonly' { $lblInfo.Text = T 'infoWim' $sc.Arch $sc.Editions.Count }
-        default   { $lblInfo.Text = T 'infoPe' (Format-Size $sc.TotalSize) (Format-Size $sc.MaxFile) }
+        default   {
+            if ($sc.IsWim) {
+                $fws = @(); if ($sc.HasBcdBios) { $fws += 'BIOS' }; if ($sc.HasBcdUefi) { $fws += 'UEFI' }
+                $lblInfo.Text = T 'infoWimPe' $sc.Arch (Format-Size $sc.MaxFile) ($fws -join ' + ')
+            } else {
+                $lblInfo.Text = T 'infoPe' (Format-Size $sc.TotalSize) (Format-Size $sc.MaxFile)
+            }
+        }
     }
 }
 
@@ -20439,6 +20934,28 @@ function Test-WimHasFile([string]$Wim, [string]$File) {
 # Strelec with its own folder layout, boot files, settings and boot chain) is read where it is.
 function Get-XpInfo([string]$Path) {
     $isDir = Test-Path -LiteralPath $Path -PathType Container
+    if (-not $isDir -and [IO.Path]::GetExtension($Path) -ieq '.wim') {
+        $w = Test-StandaloneWim $Path
+        if (-not $w.Ok) { $ea = @($w.ErrArgs); throw (T $w.ErrKey @ea) }
+        $fn = [IO.Path]::GetFileName($Path)
+        $ents = @()
+        if ($w.HasBios -and $w.Arch -in 'x86', 'amd64') {
+            $ents += [pscustomobject]@{ Fw = 'bios'; Wim = $fn; Path = $w.BiosPath; SysRoot = '\Windows'; Desc = $w.Name; Arch = $w.Arch; Menu = ''; Made = $false; Opts = @() }
+        }
+        if ($w.HasUefi) {
+            $ents += [pscustomobject]@{ Fw = 'uefi'; Wim = $fn; Path = $w.UefiPath; SysRoot = '\Windows'; Desc = $w.Name; Arch = $w.Arch; Menu = ''; Made = $false; Opts = @() }
+        }
+        if (-not $ents.Count) { throw (T 'errPbBoot') }
+        $name = ([IO.Path]::GetFileNameWithoutExtension($Path) -replace '_', ' ').Trim()
+        if (-not $name) { $name = $w.Name }
+        return [pscustomobject]@{
+            Path = $Path; Name = (Get-XpCleanName $name); Entries = $ents; Tools = @(); Off = [string[]]@(); WimMax = $w.Size
+            IsWin = $false; Build = 0; IsDir = $false; IsWim = $true
+            Total = $w.Size; MaxFile = $w.Size; InstSize = 0.0; MaxFat = $w.Size
+            Arch = $w.Arch
+            Fw = (@($ents | ForEach-Object { $_.Fw.ToUpperInvariant() } | Sort-Object -Unique) -join ' + ')
+        }
+    }
     $was = $true
     if ($isDir) {
         if ($Path -match '^[A-Za-z]:\\?$') { $Path = $Path.Substring(0, 2) + '\' } else { $Path = $Path.TrimEnd('\') }
@@ -20545,7 +21062,7 @@ function Get-XpChosen($x, [string]$Prop, [string]$Pfx) {
 function ConvertTo-XpParams($Extras, [string]$DefPath) {
     foreach ($x in @($Extras)) {
         if (-not $x) { continue }
-        [pscustomobject]@{ Path = $x.Path; Name = $x.Name; IsWin = [bool]$x.IsWin; IsDir = [bool]$x.IsDir; IsDefault = [bool]($DefPath -and $x.Path -ieq $DefPath)
+        [pscustomobject]@{ Path = $x.Path; Name = $x.Name; IsWin = [bool]$x.IsWin; IsDir = [bool]$x.IsDir; IsWim = [bool]$x.IsWim; IsDefault = [bool]($DefPath -and $x.Path -ieq $DefPath)
                            Entries = @(foreach ($e in @(Get-XpChosen $x 'Entries' 'e')) { $e | Select-Object * })
                            Tools = @(foreach ($t in @(Get-XpChosen $x 'Tools' 't')) { $t | Select-Object * })
                            AllWims = @($x.Entries | ForEach-Object { $_.Wim } | Sort-Object -Unique) }
@@ -20662,7 +21179,7 @@ function Add-XpSources($Paths, $Have, $Owner, [int]$Room, [int]$Max) {
     foreach ($p in @($Paths)) {
         if (-not $p) { continue }
         $isDir = Test-Path -LiteralPath $p -PathType Container
-        if (-not $isDir -and [IO.Path]::GetExtension($p) -ine '.iso') { & $msg (T 'errDropType'); continue }
+        if (-not $isDir -and [IO.Path]::GetExtension($p) -notin '.iso', '.wim') { & $msg (T 'errDropType'); continue }
         if ($Room -le 0) { & $msg (T 'errXpMax' $Max); break }
         if ($have -contains $p.TrimEnd('\')) { & $msg (T 'errXpDup' ([IO.Path]::GetFileName($p.TrimEnd('\')))); continue }
         $Owner.Cursor = 'WaitCursor'
@@ -20689,7 +21206,7 @@ function Show-XpDialog {
     $max = 6
     $d = New-Dialog (T 'xpTitle') (T 'xpHeader') 820 200
     $top = 86                           # first ISO row, under the main image name
-    $sy = $top + $max * 42 + 60         # top of the default entry / wait row
+    $sy = $top + $max * 42 + 68         # top of the default entry / wait row
     $card = New-Ctl 'Card' $d 20 80 780 ($sy + 90)
     $ctx = @{ d = $d; items = [System.Collections.Generic.List[object]]::new(); rows = @(); ok = $false; max = $max
               defPath = $App.XpDefault; timeout = [int]$App.XpTimeout }
@@ -20712,7 +21229,7 @@ function Show-XpDialog {
         $ctx.rows += , @{ f = $f; i = $inf; b = $rm; up = $up; dn = $dn; pk = $pk }
     }
     $empty = New-Text $card 18 ($top + 8) 742 20 ([W10SD.Theme]::Body) ([W10SD.Theme]::Dim); $empty.Text = T 'xpEmpty'
-    $hint = New-Text $card 18 ($top + $max * 42 + 4) 742 48 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim); $hint.Text = T 'xpHint'
+    $hint = New-Text $card 18 ($top + $max * 42 + 4) 742 58 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim); $hint.Text = T 'xpHint'
     # default entry and wait of the boot menu
     $capDef = New-Caption $card 18 $sy 380; $capDef.Text = T 'xpDefault'
     $capTo = New-Caption $card 408 $sy 274; $capTo.Text = T 'xpTimeout'
@@ -20806,7 +21323,7 @@ function Show-XpDialog {
         & $ctx.show
     }.GetNewClosure()
     $add.Add_Click({
-        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Title = (T 'xpAdd'); Filter = ((T 'fltIso') + ' (*.iso)|*.iso'); Multiselect = $true }
+        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Title = (T 'xpAdd'); Filter = ('{0} (*.iso;*.wim)|*.iso;*.wim|{1} (*.iso)|*.iso|{2} (*.wim)|*.wim' -f (T 'fltPe'), (T 'fltIso'), (T 'fltPeWim')); Multiselect = $true }
         if ($f.ShowDialog($ctx.d) -eq 'OK') { & $ctx.addPaths $f.FileNames }
     }.GetNewClosure())
     $addDir.Add_Click({
@@ -20960,7 +21477,7 @@ function Show-About {
 function Select-Image {
     $dlg = New-Object System.Windows.Forms.OpenFileDialog -Property @{
         Title = (T 'pickTitle'); Multiselect = $false
-        Filter = ('{0}|*.iso;install.wim;install.esd|{1} (*.iso)|*.iso|{2} (install.wim/esd)|install.wim;install.esd' -f (T 'fltAll'), (T 'fltIso'), (T 'fltWim'))
+        Filter = ('{0}|*.iso;*.wim;install.esd|{1} (*.iso)|*.iso|{2} (*.wim)|*.wim|{3} (install.wim/esd)|install.wim;install.esd' -f (T 'fltAll'), (T 'fltIso'), (T 'fltPeWim'), (T 'fltWim'))
     }
     if ($dlg.ShowDialog($Form) -ne 'OK') { return }
     Open-Image $dlg.FileName
@@ -20987,31 +21504,39 @@ function Select-ImageFolder {
     if ($p) { Open-Image $p }
 }
 
-# an ISO, install.wim / install.esd (its \sources folder's parent is the source) or a folder (an extracted ISO)
+# an ISO, a standalone WinPE .wim, install.wim / install.esd (its \sources folder's parent is the source) or a folder (an extracted ISO)
 function Open-Image([string]$file) {
     if ($App.Busy) { return }
     $isDir = Test-Path -LiteralPath $file -PathType Container
-    if (-not $isDir -and [IO.Path]::GetExtension($file) -ine '.iso' -and [IO.Path]::GetFileName($file) -notin 'install.wim', 'install.esd') {
+    $ext = [IO.Path]::GetExtension($file)
+    $fn  = [IO.Path]::GetFileName($file)
+    if (-not $isDir -and $ext -notin '.iso', '.wim' -and $fn -ine 'install.esd') {
         [void](Show-Msg (T 'errDropType') 'error'); return
     }
     if ($tgEmpty.Checked) { $tgEmpty.Checked = $false }
-    $App.Scan = $null; $App.XpMainName = $null
+    $App.Scan = $null; $App.XpMainName = $null; $App.IsWim = $false
     if ($isDir) {
         $App.IsIso = $false
         # a drive root keeps its backslash ("E:\"), a folder loses it
         if ($file -match '^[A-Za-z]:\\?$') { $App.ImagePath = $file.Substring(0, 2) + '\' } else { $App.ImagePath = $file.TrimEnd('\') }
         $fldImage.Text = $App.ImagePath
-    } elseif ([IO.Path]::GetExtension($file) -ieq '.iso') {
+    } elseif ($ext -ieq '.iso') {
         $App.IsIso = $true; $App.ImagePath = $file
-        $fldImage.Text = [IO.Path]::GetFileName($file)
-    } else {
+        $fldImage.Text = $fn
+    } elseif ($fn -in 'install.wim', 'install.esd' -and (Split-Path (Split-Path $file -Parent) -Leaf) -ieq 'sources') {
         $App.IsIso = $false; $App.ImagePath = Split-Path (Split-Path $file -Parent) -Parent
         $fldImage.Text = $App.ImagePath
+    } elseif ($fn -ieq 'install.esd') {
+        $App.IsIso = $false; $App.ImagePath = Split-Path (Split-Path $file -Parent) -Parent
+        $fldImage.Text = $App.ImagePath
+    } else {
+        $App.IsIso = $false; $App.IsWim = $true; $App.ImagePath = $file
+        $fldImage.Text = $fn
     }
     $ToolTip.SetToolTip($fldImage.Box, $file)
     $lblInfo.Text = T 'stScan'
     Set-Busy $true
-    Start-Worker $WorkerScan @{ ImagePath = $App.ImagePath; IsIso = $App.IsIso } $OnScanDone
+    Start-Worker $WorkerScan @{ ImagePath = $App.ImagePath; IsIso = $App.IsIso; IsWim = $App.IsWim } $OnScanDone
 }
 
 $OnScanDone = {
@@ -21024,6 +21549,10 @@ $OnScanDone = {
         if (-not $lbl) { $lbl = 'WINDOWS' }
         $fldLabel.Text = $lbl
         if ($sc.Arch -eq 'arm64') { $segScheme.SelectedIndex = 1 }
+        elseif ($sc.IsWim) {
+            if ($sc.HasBcdBios -and -not $sc.HasBcdUefi) { $segScheme.SelectedIndex = 0 }
+            elseif ($sc.HasBcdUefi -and -not $sc.HasBcdBios) { $segScheme.SelectedIndex = 1 }
+        }
         Write-Log (T 'logImage' $App.ImagePath $sc.Kind $sc.Label $sc.Editions.Count $sc.Arch $sc.Version)
         foreach ($ed in $sc.Editions) { Write-Log ('  [{0}] {1} ({2})' -f $ed.Index, $ed.Name, (Format-Size $ed.Size)) }
         Update-ImageInfo
@@ -21396,7 +21925,7 @@ function Show-ManageDialog {
         }.GetNewClosure())
     }
     $add.Add_Click({
-        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Title = (T 'xpAdd'); Filter = ((T 'fltIso') + ' (*.iso)|*.iso'); Multiselect = $true }
+        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Title = (T 'xpAdd'); Filter = ('{0} (*.iso;*.wim)|*.iso;*.wim|{1} (*.iso)|*.iso|{2} (*.wim)|*.wim' -f (T 'fltPe'), (T 'fltIso'), (T 'fltPeWim')); Multiselect = $true }
         if ($f.ShowDialog($ctx.d) -eq 'OK') { & $ctx.addPaths $f.FileNames }
     }.GetNewClosure())
     $addDir.Add_Click({
@@ -22159,12 +22688,23 @@ function Start-Create {
 
     if ($mode -eq 'wtg' -and $sc.Kind -eq 'winpe') { [void](Show-Msg (T 'errWtgNeedsWin') 'error'); return }
     if ($mode -eq 'setup' -and $sc.Kind -eq 'wimonly') { [void](Show-Msg (T 'errNeedsBoot') 'error'); return }
+    $scheme = 'MBR'; if ($segScheme.SelectedIndex -eq 1) { $scheme = 'GPT' }
     if ($layout -eq 'dual' -and -not (Test-DualPossible)) { [void](Show-Msg (T 'errFat32Big') 'error'); return }
+    if ($sc.IsWim -and $scheme -eq 'GPT' -and -not $sc.HasBcdUefi) { [void](Show-Msg (T 'errWimNoUefi' $sc.Arch $sc.WimInfo.HostArch) 'error'); return }
 
     $ed = $null
     if ($sc.Editions.Count) { $ed = $sc.Editions[0] }
     if ($mode -eq 'wtg') {
-        if ($sc.Editions.Count -gt 1) { $ed = Show-EditionDialog; if (-not $ed) { return } }
+        if ($sc.Editions.Count -le 1 -and $sc.Build -gt 0 -and $sc.Build -lt 9200) {
+            $nm = $sc.Version; if ($ed -and $ed.Name) { $nm = $ed.Name }
+            [void](Show-Msg (T 'errWtgOldWin' $nm) 'error'); return
+        }
+        if ($sc.Editions.Count -gt 1) {
+            $ed = Show-EditionDialog; if (-not $ed) { return }
+            if (($ed.Index -eq $sc.Editions[0].Index -and $sc.Build -gt 0 -and $sc.Build -lt 9200) -or ($ed.Name -match '(?i)\bWindows\s+(7|Vista)\b')) {
+                [void](Show-Msg (T 'errWtgOldWin' $ed.Name) 'error'); return
+            }
+        }
         if ($dev.Removable -and (Show-Msg (T 'wtgRemovable') 'warn' 'YesNo') -ne 'Yes') { return }
     }
 
@@ -22209,11 +22749,10 @@ function Start-Create {
         if ($mode -eq 'wtg' -and $ux.San) { $off = New-SanPolicyXml $sc.Arch }
     }
 
-    $scheme = 'MBR'; if ($segScheme.SelectedIndex -eq 1) { $scheme = 'GPT' }
     $prm = @{
         Disk = $dev.Number; Layout = $layout; Kind = $sc.Kind; Scheme = $scheme; FS = $fs
         Cluster = $ClusterVals[[math]::Max(0, $dropCluster.SelectedIndex)]; Label = $label; Quick = $tgQuick.Checked
-        ImagePath = $App.ImagePath; IsIso = $App.IsIso; InstallRel = $sc.InstallRel
+        ImagePath = $App.ImagePath; IsIso = $App.IsIso; IsWim = [bool]$sc.IsWim; WimInfo = $sc.WimInfo; InstallRel = $sc.InstallRel
         Index = 0; ImageSize = 0
         UnattendXml = $xml; OfflineXml = $off; CustomXml = $custom
         AutoCmd = [bool]($ux -and $mode -eq 'setup' -and $ux.Req); AutoCmdB64 = $AutoCmdB64

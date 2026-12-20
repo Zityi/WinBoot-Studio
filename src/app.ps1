@@ -1,8 +1,8 @@
-
-#   WinBoot Studio - bootable USB for Windows Setup, WinPE and Windows To Go   (multilingual)
+﻿
+#   WinBoot Studio - bootable USB for Windows Setup, WinPE and Windows To Go (multilingual)
 #   https://github.com/abdullah-erturk/
 #   https://erturk-dev.netlify.app
-#   Çalışmalarından faydalanılan kişiler / Based on the work of: @rpo, @freddie-o, @BAU & @abbodi1406, @mustafa-gotr (bensuslu11)
+#   Çalışmalarından faydalanılan kişiler / Based on the work of: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11)
 #   auto.cmd: AveYo / lzw29107 (MediaCreationTool.bat)
 #   UEFI:NTFS boot image: (c) Pete Batard, GPLv2 or later - https://github.com/pbatard/uefi-ntfs
 #                         (from https://github.com/pbatard/rufus/tree/master/res/uefi; only the FAT volume label is changed at write time)
@@ -10,8 +10,8 @@
 #         (src\app.ps1, src\ui.cs, src\lang\*.ini, src\data\). It is UTF-8 (the launcher above reads it as UTF-8).
 
 $AppName    = 'WinBoot Studio'
-$AppVersion = '4.0'
-# shown in the window: 4.0 -> v4, 4.1 -> v4.1
+$AppVersion = '5.0'
+# shown in the window: 5.0 -> v5, 5.1 -> v5.1
 $AppVerText = 'v' + ($AppVersion -replace '\.0$', '')
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -65,6 +65,7 @@ $App = @{
     Busy       = $false
     ImagePath  = $null
     IsIso      = $false
+    IsWim      = $false
     Scan       = $null
     Extras     = @()          # extra WinPE ISOs for the boot menu (Get-XpInfo results)
     XpDefault  = $null        # path of the extra ISO that boots by default ($null: the main image)
@@ -260,6 +261,114 @@ $ClosePeStores = {
 ${function:Open-PeStores} = $OpenPeStores
 ${function:Close-PeStores} = $ClosePeStores
 
+# Strict check for a standalone WinPE .wim (used both as main image and as an extra WinPE).
+# Blocks: non-WIMs, non-bootable WIMs (BootIndex 0), WIMs inside an ISO / WinPE package folder tree,
+# Windows Setup boot.wim (any language), and known external-folder-dependent WinPE suites (Strelec, Hiren's, etc.).
+$TestStandaloneWim = {
+    param([string]$Path)
+    $r = [pscustomobject]@{
+        Ok = $false; ErrKey = $null; ErrArgs = @()
+        Index = 0; Arch = ''; Name = ''; Size = 0.0
+        HasBios = $false; HasUefi = $false
+        BiosPath = '\Windows\System32\winload.exe'; UefiPath = '\Windows\System32\winload.efi'
+    }
+    try {
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { $r.ErrKey = 'errPbWim'; return $r }
+        $fs = [IO.File]::OpenRead($Path)
+        try { $hd = New-Object byte[] 124; [void]$fs.Read($hd, 0, 124); $r.Size = [double]$fs.Length } finally { $fs.Dispose() }
+        if ([Text.Encoding]::ASCII.GetString($hd, 0, 5) -ne 'MSWIM') { $r.ErrKey = 'errPbWim'; return $r }
+        $r.Index = [int][BitConverter]::ToUInt32($hd, 0x78)
+        if ($r.Index -lt 1) { $r.ErrKey = 'errPbBoot'; return $r }
+
+        # 1. Folder context: block WIMs sitting inside an extracted/mounted ISO or multi-folder WinPE package
+        $dir = Split-Path $Path -Parent
+        $parent = $null; if ($dir) { $parent = Split-Path $dir -Parent }
+        $isOs = { param($p) [bool]($p -and (Test-Path -LiteralPath (Join-Path $p 'Windows\System32\ntoskrnl.exe') -PathType Leaf)) }
+        $pkgHit = $null
+        if ($dir -and -not (& $isOs $dir)) {
+            foreach ($f in 'install.wim', 'install.esd', 'install.swm', 'bootmgr', 'bootmgr.efi', 'BCD', 'menu.lst', 'grldr', 'setup.exe', 'HBCD_PE.ini') {
+                if (Test-Path -LiteralPath (Join-Path $dir $f) -PathType Leaf) { $pkgHit = $f; break }
+            }
+            if (-not $pkgHit) {
+                foreach ($d in 'MInst', 'HBCD', 'SSTR', 'DLC1', 'PETools', 'PApps') {
+                    if (Test-Path -LiteralPath (Join-Path $dir $d) -PathType Container) { $pkgHit = "$d\"; break }
+                }
+            }
+            if (-not $pkgHit -and (Test-Path -LiteralPath (Join-Path $dir 'efi\boot') -PathType Container) -and
+                @(Get-ChildItem -LiteralPath (Join-Path $dir 'efi\boot') -Filter 'boot*.efi' -File -Force -ErrorAction SilentlyContinue).Count) {
+                $pkgHit = 'efi\boot\'
+            }
+        }
+        if (-not $pkgHit -and $parent -and -not (& $isOs $parent)) {
+            foreach ($f in 'bootmgr', 'bootmgr.efi', 'setup.exe', 'HBCD_PE.ini', 'menu.lst', 'grldr', 'sources\install.wim', 'sources\install.esd') {
+                if (Test-Path -LiteralPath (Join-Path $parent $f) -PathType Leaf) { $pkgHit = $f; break }
+            }
+            if (-not $pkgHit -and (Test-Path -LiteralPath (Join-Path $parent 'efi\boot') -PathType Container) -and
+                @(Get-ChildItem -LiteralPath (Join-Path $parent 'efi\boot') -Filter 'boot*.efi' -File -Force -ErrorAction SilentlyContinue).Count) {
+                $pkgHit = 'efi\boot\'
+            }
+        }
+        if ($pkgHit) { $r.ErrKey = 'errWimPkg'; $r.ErrArgs = @($pkgHit); return $r }
+
+        # 2. WIM XML metadata (no mount): architecture, Setup detection, known external-folder WinPE suites
+        $imgs = @(Get-WindowsImage -ImagePath $Path -ErrorAction Stop)
+        $im = Get-WindowsImage -ImagePath $Path -Index $r.Index -ErrorAction Stop
+        $r.Arch = switch ([int]$im.Architecture) { 0 { 'x86' } 9 { 'amd64' } 12 { 'arm64' } default { '' } }
+        if (-not $r.Arch) { $r.ErrKey = 'errPbBoot'; return $r }
+        $r.Name = ([string]$im.ImageName).Trim()
+        foreach ($x in $imgs) {
+            if (([string]$x.ImageName -match '(?i)\bWindows\s+Setup\b') -or ([string]$x.ImageDescription -match '(?i)\bWindows\s+Setup\b')) {
+                $r.ErrKey = 'errWimSetup'; return $r
+            }
+        }
+        if ([string]$im.ImageFlags -eq '2') { $r.ErrKey = 'errWimSetup'; return $r }
+
+        $suiteRx = '(?i)(strelec|sergei|sstr|hiren|hbcd|dlc\s*boot|dlc1|medicat|gandalf|bob\.?omb|nasiboot|nhv\s*boot|ankh\s*tech|kyhi|phoenix\s*pe)'
+        $baseName = [IO.Path]::GetFileNameWithoutExtension($Path)
+        foreach ($txt in $baseName, $r.Name, ([string]$im.ImageDescription)) {
+            if ($txt -and $txt -match $suiteRx) {
+                $r.ErrKey = 'errWimExtPkg'; $r.ErrArgs = @($Matches[1]); return $r
+            }
+        }
+
+        # 3. DISM file listing (no mount): verify winload.exe / winload.efi, catch localized Setup boot.wim and embedded suite markers
+        $si = New-Object System.Diagnostics.ProcessStartInfo -Property @{
+            FileName = "$env:windir\System32\dism.exe"; Arguments = "/English /List-Image /ImageFile:`"$Path`" /Index:$($r.Index)"
+            UseShellExecute = $false; RedirectStandardOutput = $true; RedirectStandardError = $true; CreateNoWindow = $true
+        }
+        $pr = [System.Diagnostics.Process]::Start($si)
+        $errTask = $pr.StandardError.ReadToEndAsync()
+        $out = $pr.StandardOutput.ReadToEnd(); $pr.WaitForExit(); [void]$errTask.Result
+        if ($pr.ExitCode -ne 0) { $r.ErrKey = 'errPbWim'; return $r }
+
+        $biosBoot = $false; $biosSys = $false; $uefiBoot = $false; $uefiSys = $false
+        $fileSuiteRx = '(?i)(^|\\)(SSTR|HBCD[^\\]*|DLC1|MInst|Strelec[^\\]*|Hiren[^\\]*|MediCat[^\\]*|Gandalf[^\\]*|NasiBoot[^\\]*|NHVBoot[^\\]*|AnkhTech[^\\]*|Bob\.?Omb[^\\]*|PhoenixPE[^\\]*)(\\|$)'
+        foreach ($line in ($out -split "`r?`n")) {
+            $rel = $line.Trim().Trim('\')
+            if (-not $rel) { continue }
+            if ($rel -ieq 'setup.exe' -or $rel -ieq 'sources\setup.exe') { $r.ErrKey = 'errWimSetup'; return $r }
+            if ($rel -match $fileSuiteRx) { $r.ErrKey = 'errWimExtPkg'; $r.ErrArgs = @($Matches[2]); return $r }
+            switch ($rel.ToLowerInvariant()) {
+                'windows\system32\boot\winload.exe' { $biosBoot = $true }
+                'windows\system32\winload.exe'      { $biosSys  = $true }
+                'windows\system32\boot\winload.efi' { $uefiBoot = $true }
+                'windows\system32\winload.efi'      { $uefiSys  = $true }
+            }
+        }
+        if ($biosBoot) { $r.HasBios = $true; $r.BiosPath = '\Windows\System32\boot\winload.exe' }
+        elseif ($biosSys) { $r.HasBios = $true; $r.BiosPath = '\Windows\System32\winload.exe' }
+        if ($uefiBoot) { $r.HasUefi = $true; $r.UefiPath = '\Windows\System32\boot\winload.efi' }
+        elseif ($uefiSys) { $r.HasUefi = $true; $r.UefiPath = '\Windows\System32\winload.efi' }
+        if (-not $r.HasBios -and -not $r.HasUefi) { $r.ErrKey = 'errPbBoot'; return $r }
+
+        $r.Ok = $true
+        return $r
+    } catch {
+        $r.ErrKey = 'errPbWim'; return $r
+    }
+}
+${function:Test-StandaloneWim} = $TestStandaloneWim
+
 $WorkerCommon = {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference    = 'SilentlyContinue'
@@ -275,6 +384,10 @@ $WorkerCommon = {
         $sync.Status = $Text; $sync.Detail = ''; $sync.Percent = $Pct; Log $Text
     }
     function Check-Cancel { if ($sync.Cancel) { throw 'WTG_CANCELLED' } }
+    function Format-Bytes([double]$B) {
+        if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }
+        return ('{0:N0} MB' -f ($B / 1MB))
+    }
 
     function Invoke-Native([string]$Exe, [string]$Arguments) {
         $psi = New-Object System.Diagnostics.ProcessStartInfo $Exe, $Arguments
@@ -374,6 +487,30 @@ $WorkerScan = {
     $src = $null
     try {
         Set-Step (T 'stScan')
+        if ($Prm.IsWim) {
+            $w = Test-StandaloneWim $Prm.ImagePath
+            if (-not $w.Ok) { $ea = @($w.ErrArgs); throw (T $w.ErrKey @ea) }
+            $hostArch = 'amd64'
+            if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { $hostArch = 'arm64' }
+            elseif ($env:PROCESSOR_ARCHITECTURE -eq 'x86' -and -not $env:PROCESSOR_ARCHITEW6432) { $hostArch = 'x86' }
+            $sdiOk = (Test-Path -LiteralPath "$env:windir\Boot\DVD\EFI\boot.sdi" -PathType Leaf) -or (Test-Path -LiteralPath "$env:windir\Boot\DVD\PCAT\boot.sdi" -PathType Leaf)
+            if (-not $sdiOk) { throw (T 'errPbSdi') }
+            $canBios = $w.HasBios -and ($w.Arch -in 'x86', 'amd64') -and (Test-Path -LiteralPath "$env:windir\Boot\PCAT\bootmgr" -PathType Leaf)
+            $canUefi = $w.HasUefi -and ($w.Arch -eq $hostArch) -and (Test-Path -LiteralPath "$env:windir\Boot\EFI\bootmgfw.efi" -PathType Leaf)
+            if (-not $canBios -and -not $canUefi) { throw (T 'errWimNoBoot' $w.Arch $hostArch) }
+            $sync.Scan = [pscustomobject]@{
+                Kind = 'winpe'; IsWim = $true; InstallRel = $null; Editions = @(); Arch = $w.Arch; Build = 0; Version = ''
+                Label = [IO.Path]::GetFileNameWithoutExtension($Prm.ImagePath)
+                TotalSize = ($w.Size + 24MB); MaxFile = $w.Size; BootMax = $w.Size; FileCount = 1
+                HasBcdBios = $canBios; HasBcdUefi = $canUefi
+                WimInfo = [pscustomobject]@{
+                    Index = $w.Index; Arch = $w.Arch; Name = $w.Name; HostArch = $hostArch
+                    CanBios = $canBios; CanUefi = $canUefi; BiosPath = $w.BiosPath; UefiPath = $w.UefiPath
+                }
+            }
+            $sync.Result = 'ok'
+            return
+        }
         $src  = Mount-Source $Prm.ImagePath $Prm.IsIso
         $root = $src.Root
 
@@ -644,6 +781,7 @@ $WorkerLib = {
         $r = [pscustomobject]@{ Out = $tplOut }
         $opt = $null
         if ($r.Out -match 'ramdisk=\[[^\]]*\][^,\r\n]*,(\{[0-9a-fA-F-]{36}\})') { $opt = $Matches[1] }
+        if ($opt) { [void](Invoke-Native $exe "$st /deletevalue $opt description") }
         if (-not $opt -and @($Menus).Count) {
             [void](Invoke-Native $exe "$st /create {ramdiskoptions}")
             [void](Invoke-Native $exe "$st /set {ramdiskoptions} ramdisksdidevice boot")
@@ -753,6 +891,19 @@ $WorkerLib = {
                 $inT = [bool]$t.InTools -and $toolsMenu
                 $nm = $t.Desc; if (-not $inT) { $nm = "$($x.Name) - $($t.Desc)" }
                 $C.Tools.Add([pscustomobject]@{ Menu = $nm; Path = $t.Path; InTools = $inT; X = $xi })
+            }
+            if ($x.IsWim) {
+                $fn = [IO.Path]::GetFileName($x.Path)
+                $rel = "sources\$fn"
+                if ($fn -cnotmatch '^[A-Za-z0-9_.-]+\.wim$' -or $taken.Contains($rel)) {
+                    do { $n++; $rel = "sources\wbs_pe$n.wim" } while ($taken.Contains($rel))
+                }
+                [void]$taken.Add($rel)
+                $C.Plan.Add([pscustomobject]@{ File = (Get-Item -LiteralPath $x.Path -Force); Side = $wimSide; Rel = $rel; X = $xi })
+                foreach ($e in $ents) {
+                    $C.Menus.Add([pscustomobject]@{ Fw = $e.Fw; Menu = $e.Menu; Wim = $rel; Path = $e.Path; SysRoot = $e.SysRoot; Def = [bool]$x.IsDefault; Opts = @($e.Opts); X = $xi })
+                }
+                continue
             }
             # an ISO is mounted; an extracted ISO (folder) is read where it is
             $xs = Mount-Source $x.Path (-not [bool]$x.IsDir)
@@ -1071,6 +1222,93 @@ $WorkerProcess = {
         } catch { Log (T 'logWbsIdFail' $_.Exception.Message) }
     }
 
+    # Synthesizes \boot and \efi boot files from the host Windows for a standalone WinPE .wim (BIOS and/or UEFI).
+    function New-WimBootStage([string]$Stage, $Info, [string]$MenuName, [string]$WimRel) {
+        $exe = "$env:windir\System32\bcdedit.exe"
+        $nm = ([string]$MenuName).Replace('"', '').Trim(); if (-not $nm) { $nm = 'WinPE' }
+        $sdi = $null
+        foreach ($cand in "$env:windir\Boot\DVD\EFI\boot.sdi", "$env:windir\Boot\DVD\PCAT\boot.sdi") {
+            if (Test-Path -LiteralPath $cand -PathType Leaf) { $sdi = $cand; break }
+        }
+        if (-not $sdi) { throw (T 'errPbSdi') }
+        [void][IO.Directory]::CreateDirectory("$Stage\boot\fonts")
+        Copy-Item -LiteralPath $sdi -Destination "$Stage\boot\boot.sdi" -Force
+        foreach ($ff in @(Get-ChildItem -LiteralPath "$env:windir\Boot\Fonts" -Filter '*.ttf' -File -ErrorAction SilentlyContinue)) {
+            Copy-Item -LiteralPath $ff.FullName -Destination "$Stage\boot\fonts\$($ff.Name)" -Force
+        }
+        $resDll = "$env:windir\Boot\Resources\bootres.dll"
+        if (Test-Path -LiteralPath $resDll -PathType Leaf) {
+            [void][IO.Directory]::CreateDirectory("$Stage\boot\resources")
+            Copy-Item -LiteralPath $resDll -Destination "$Stage\boot\resources\bootres.dll" -Force
+        }
+        function New-WinPeBcd([string]$BcdPath, [string]$Winload) {
+            $r = Invoke-Native $exe "/createstore `"$BcdPath`""
+            if ($r.Code -ne 0) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
+            $st = "/store `"$BcdPath`""
+            foreach ($cmd in @(
+                '/create {bootmgr} /d "Windows Boot Manager"',
+                '/set {bootmgr} device boot',
+                '/set {bootmgr} timeout 30',
+                '/set {bootmgr} displaybootmenu no',
+                '/create {ramdiskoptions}',
+                '/set {ramdiskoptions} ramdisksdidevice boot',
+                '/set {ramdiskoptions} ramdisksdipath \boot\boot.sdi'
+            )) {
+                $r = Invoke-Native $exe "$st $cmd"
+                if ($r.Code -ne 0) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
+            }
+            $r = Invoke-Native $exe "$st /create /d `"$nm`" /application osloader"
+            $id = [regex]::Match([string]$r.Out, '\{[0-9a-fA-F-]{36}\}').Value
+            if ($r.Code -ne 0 -or -not $id) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
+            foreach ($cmd in @(
+                "/set $id device ramdisk=[boot]\$WimRel,{ramdiskoptions}",
+                "/set $id osdevice ramdisk=[boot]\$WimRel,{ramdiskoptions}",
+                "/set $id path $Winload",
+                "/set $id systemroot \Windows",
+                "/set $id winpe yes",
+                "/set $id detecthal yes",
+                "/set $id bootmenupolicy Legacy",
+                "/default $id",
+                "/displayorder $id /addfirst"
+            )) {
+                $r = Invoke-Native $exe "$st $cmd"
+                if ($r.Code -ne 0) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
+            }
+            Remove-Item "$BcdPath.*" -Force -ErrorAction SilentlyContinue
+        }
+        $fws = @()
+        if ($Info.CanBios) {
+            Copy-Item -LiteralPath "$env:windir\Boot\PCAT\bootmgr" -Destination "$Stage\bootmgr" -Force
+            $etfs = "$env:windir\Boot\DVD\PCAT\etfsboot.com"
+            if (Test-Path -LiteralPath $etfs -PathType Leaf) { Copy-Item -LiteralPath $etfs -Destination "$Stage\boot\etfsboot.com" -Force }
+            New-WinPeBcd "$Stage\boot\bcd" $Info.BiosPath
+            $fws += 'BIOS'
+        }
+        if ($Info.CanUefi) {
+            $efiName = switch ($Info.Arch) { 'arm64' { 'bootaa64.efi' } 'x86' { 'bootia32.efi' } default { 'bootx64.efi' } }
+            [void][IO.Directory]::CreateDirectory("$Stage\efi\boot")
+            [void][IO.Directory]::CreateDirectory("$Stage\efi\microsoft\boot\fonts")
+            Copy-Item -LiteralPath "$env:windir\Boot\EFI\bootmgfw.efi" -Destination "$Stage\efi\boot\$efiName" -Force
+            $bmEfi = "$env:windir\Boot\EFI\bootmgr.efi"; if (-not (Test-Path -LiteralPath $bmEfi -PathType Leaf)) { $bmEfi = "$env:windir\Boot\EFI\bootmgfw.efi" }
+            Copy-Item -LiteralPath $bmEfi -Destination "$Stage\bootmgr.efi" -Force
+            foreach ($ff in @(Get-ChildItem -LiteralPath "$env:windir\Boot\Fonts" -Filter '*.ttf' -File -ErrorAction SilentlyContinue)) {
+                Copy-Item -LiteralPath $ff.FullName -Destination "$Stage\efi\microsoft\boot\fonts\$($ff.Name)" -Force
+            }
+            if (Test-Path -LiteralPath $resDll -PathType Leaf) {
+                [void][IO.Directory]::CreateDirectory("$Stage\efi\microsoft\boot\resources")
+                Copy-Item -LiteralPath $resDll -Destination "$Stage\efi\microsoft\boot\resources\bootres.dll" -Force
+            }
+            foreach ($en in 'efisys_noprompt.bin', 'efisys.bin') {
+                $ef = @(Get-ChildItem -LiteralPath "$env:windir\Boot\DVD\EFI" -Filter $en -Recurse -File -ErrorAction SilentlyContinue)[0]
+                if ($ef) { Copy-Item -LiteralPath $ef.FullName -Destination "$Stage\efi\microsoft\boot\$en" -Force; break }
+            }
+            New-WinPeBcd "$Stage\efi\microsoft\boot\bcd" $Info.UefiPath
+            $fws += 'UEFI'
+        }
+        Log (T 'logWimBoot' ($fws -join ' + ') "\$WimRel")
+    }
+
+    $wimStage = $null; $fatItems = @(); $mainItems = @()
     try {
         $D = [int]$Prm.Disk
         Set-Step (T 'stPrepare')
@@ -1078,7 +1316,7 @@ $WorkerProcess = {
         $kind   = $Prm.Kind              # windows | winpe | wimonly | empty
         # empty: UEFI:NTFS layout with nothing copied; the user fills the NTFS partition later
         $root = $null; $rootLen = 0
-        if ($kind -ne 'empty') {
+        if ($kind -ne 'empty' -and -not $Prm.IsWim) {
             $src  = Mount-Source $Prm.ImagePath $Prm.IsIso
             $root = $src.Root
             $rootLen = $root.TrimEnd('\').Length + 1
@@ -1093,6 +1331,45 @@ $WorkerProcess = {
         } elseif ($layout -eq 'wtg') {
             $fatSize = [uint64]350MB
             $need = $fatSize + [double]$Prm.ImageSize + 2GB
+        } elseif ($Prm.IsWim) {
+            # standalone WinPE WIM: synthesize \boot and \efi from host Windows before erasing the drive
+            Set-Step (T 'stWimBoot')
+            $fn = [IO.Path]::GetFileName($Prm.ImagePath)
+            $wimRel = "sources\$fn"
+            if ($fn -cnotmatch '^[A-Za-z0-9_.-]+\.wim$') { $wimRel = 'sources\boot.wim' }
+            $wimStage = Join-Path $env:TEMP ('wbs_boot_' + [guid]::NewGuid().ToString('N'))
+            New-WimBootStage $wimStage $Prm.WimInfo ([string]$Prm.XpMainName) $wimRel
+            Check-Cancel
+            $wimItems = New-Object System.Collections.Generic.List[object]
+            foreach ($sf in @(Get-ChildItem -LiteralPath "$wimStage\" -Recurse -File -Force)) {
+                $wimItems.Add([pscustomobject]@{ File = $sf; Rel = $sf.FullName.Substring($wimStage.Length + 1) })
+            }
+            $wimItems.Add([pscustomobject]@{ File = (Get-Item -LiteralPath $Prm.ImagePath -Force); Rel = $wimRel })
+            $wimArr = $wimItems.ToArray()
+            if ($Prm.Extras -and @($Prm.Extras).Count) {
+                Set-Step (T 'stXpPrepare')
+                $biosRel = $null; if (Test-Path -LiteralPath "$wimStage\boot\bcd" -PathType Leaf) { $biosRel = 'boot\bcd' }
+                $taken = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+                foreach ($it in $wimArr) { [void]$taken.Add($it.Rel) }
+                $xc.Layout = $layout; $xc.Kind = $kind; $xc.Arch = $Prm.Arch; $xc.Bypass = [bool]$Prm.BootWimBypass
+                $xc.BiosRel = $biosRel; $xc.Taken = $taken
+                $xc.HasBcd = @{ bios = [bool]$biosRel; uefi = (Test-Path -LiteralPath "$wimStage\efi\microsoft\boot\bcd" -PathType Leaf) }
+                Plan-Extras $Prm.Extras $xc
+            }
+            $xBoot = @($xPlan | Where-Object { $_.Side -eq 'boot' } | ForEach-Object { $_.File })
+            $xMain = [double](@($xPlan | Where-Object { $_.Side -eq 'main' } | ForEach-Object { $_.File }) | Measure-Object -Property Length -Sum).Sum
+            $wFiles = @($wimArr | ForEach-Object { $_.File })
+            if ($layout -eq 'dual') {
+                $fatItems = $wimArr
+                if (@($wFiles + $xBoot | Where-Object { $_.Length -ge 4GB }).Count) { throw (T 'errFat32Big') }
+                $fatBytes = [double]($wFiles + $xBoot | Measure-Object -Property Length -Sum).Sum
+                $fatSize  = [uint64]([math]::Max([double]512MB, [math]::Ceiling(($fatBytes * 1.08 + 64MB) / 1MB) * 1MB))
+                if ($fatSize -gt 32GB) { throw (T 'errFat32Big') }
+                $need = $fatSize + $xMain + 256MB
+            } else {
+                $mainItems = $wimArr
+                $need = [double]($wFiles | Measure-Object -Property Length -Sum).Sum + $xMain + 256MB
+            }
         } else {
             $all = @(Get-ChildItem -LiteralPath "$root\" -Recurse -File -Force)
             # done before the drive is erased: if it fails, nothing on the drive has changed yet
@@ -1214,11 +1491,19 @@ $WorkerProcess = {
         } elseif ($layout -ne 'wtg') {
             # --- copy the image
             $jobs = [System.Collections.Generic.List[object]]::new()
-            foreach ($set in @(@($boot, $fatFiles), @($main, $mainFiles))) {
-                foreach ($f in $set[1]) {
-                    $from = $f
-                    if ($bootWimNew -and $f.FullName -eq $bootWimOrig) { $from = $bootWimNew }
-                    $jobs.Add([pscustomobject]@{ File = $from; Dest = (Join-Path $set[0] $f.FullName.Substring($rootLen)) })
+            if ($Prm.IsWim) {
+                foreach ($set in @(@($boot, $fatItems), @($main, $mainItems))) {
+                    foreach ($it in $set[1]) {
+                        $jobs.Add([pscustomobject]@{ File = $it.File; Dest = (Join-Path $set[0] $it.Rel) })
+                    }
+                }
+            } else {
+                foreach ($set in @(@($boot, $fatFiles), @($main, $mainFiles))) {
+                    foreach ($f in $set[1]) {
+                        $from = $f
+                        if ($bootWimNew -and $f.FullName -eq $bootWimOrig) { $from = $bootWimNew }
+                        $jobs.Add([pscustomobject]@{ File = $from; Dest = (Join-Path $set[0] $f.FullName.Substring($rootLen)) })
+                    }
                 }
             }
             foreach ($p in $xPlan) {
@@ -1287,6 +1572,15 @@ $WorkerProcess = {
             Set-Step (T 'stBcdboot') 100
             $r = Invoke-Native "$env:windir\System32\bcdboot.exe" "`"$main\Windows`" /s $boot /f ALL"
             Log $r.Out
+            if ($r.Code -ne 0) {
+                # Newer Windows 11 builds (e.g. 26H1 / 28000) enforce 2023 Secure Boot CA (EFI_EX) checks in bcdboot
+                # and can fail with exit code 193 (0xC1) on older Windows 8/10 images; retry with the image's own bcdboot.exe.
+                $imgBcd = Join-Path $main 'Windows\System32\bcdboot.exe'
+                if (Test-Path -LiteralPath $imgBcd -PathType Leaf) {
+                    Log (T 'logBcdRetry' $r.Code)
+                    try { $r = Invoke-Native $imgBcd "`"$main\Windows`" /s $boot /f ALL"; Log $r.Out } catch { Log $_.Exception.Message }
+                }
+            }
             if ($r.Code -ne 0) { throw (T 'errBcdboot' $r.Code) }
             if (!(Test-Path -LiteralPath "$boot\bootmgr") -and (Test-Path -LiteralPath "$root\bootmgr")) {
                 Copy-Item -LiteralPath "$root\bootmgr" -Destination "$boot\bootmgr" -Force
@@ -1360,6 +1654,7 @@ $WorkerProcess = {
     } finally {
         if ($sync.Proc) { try { if (-not $sync.Proc.HasExited) { $sync.Proc.Kill() } } catch {}; $sync.Proc = $null }
         Close-BootWim -All
+        if ($wimStage -and (Test-Path -LiteralPath $wimStage)) { Remove-Item -LiteralPath $wimStage -Recurse -Force -ErrorAction SilentlyContinue }
         foreach ($xs in $xSrc) { Dismount-Source $xs }
         Dismount-Source $src
         if ($hwStopped) { Start-Service ShellHWDetection -ErrorAction SilentlyContinue }
@@ -1374,11 +1669,6 @@ $WorkerIso = {
     $hwStopped = $false
     $out = $null; $done = $false
     $fsi = $null; $res = $null; $st = $null; $bos = $null
-
-    function Format-Bytes([double]$B) {
-        if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }
-        return ('{0:N0} MB' -f ($B / 1MB))
-    }
 
     try {
         $D = [int]$Prm.Disk
@@ -1823,11 +2113,6 @@ $WorkerTest = {
     $Prm = $sync.Params
     $hwStopped = $false; $h = $null
 
-    function Format-Bytes([double]$B) {
-        if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }
-        return ('{0:N0} MB' -f ($B / 1MB))
-    }
-
     try {
         $D = [int]$Prm.Disk
         Set-Step (T 'stTsClean')
@@ -1849,11 +2134,14 @@ $WorkerTest = {
         Log (T 'logTsInfo' (Format-Bytes $size) $n (Format-Bytes ($n * $chunk)))
 
         # write, then read: a drive that writes past its real end over its beginning only shows it when all is written
+        $maxIoErr = 16; $readEnd = $n
         foreach ($pass in 'write', 'read') {
-            $t0 = Get-Date; $mb = 0.0
+            $lim = $n; if ($pass -eq 'read') { $lim = $readEnd }
+            if ($lim -le 0) { continue }
+            $t0 = Get-Date; $mb = 0.0; $ioStreak = 0
             $step = T 'stTsWrite'; if ($pass -eq 'read') { $step = T 'stTsRead' }
             Set-Step $step ([double]@{ write = 0; read = 50 }[$pass])
-            for ($i = 0; $i -lt $n; $i++) {
+            for ($i = 0; $i -lt $lim; $i++) {
                 Check-Cancel
                 $o = & $offs $i
                 try {
@@ -1862,16 +2150,24 @@ $WorkerTest = {
                         $r = [W10SD.RawDisk]::TestRead($h, $o, $chunk, $seed)
                         if ($r -ne -1) { $bad.Add([pscustomobject]@{ Off = $o; From = $r }) }
                     }
+                    $ioStreak = 0
                 } catch {
                     # a write or read that fails: that place does not work
                     $bad.Add([pscustomobject]@{ Off = $o; From = -2 })
-                    if ($pass -eq 'write') { Log (T 'logTsIoErr' (Format-Bytes $o) $_.Exception.InnerException.Message) }
+                    $em = $_.Exception.Message; if ($_.Exception.InnerException) { $em = $_.Exception.InnerException.Message }
+                    if ($pass -eq 'write') { Log (T 'logTsIoErr' (Format-Bytes $o) $em) }
+                    $ioStreak++
+                    if ($ioStreak -ge $maxIoErr) {
+                        Log (T 'logTsIoStop' $ioStreak (Format-Bytes $o) $em)
+                        if ($pass -eq 'write') { $readEnd = $i - $ioStreak + 1 }
+                        break
+                    }
                 }
                 $mb += $chunk / 1MB
-                if ($i % 8 -eq 0 -or $i -eq $n - 1) {
-                    $pct = ($i + 1) / $n * 50; if ($pass -eq 'read') { $pct += 50 }
+                if ($i % 8 -eq 0 -or $i -eq $lim - 1) {
+                    $pct = ($i + 1) / $lim * 50; if ($pass -eq 'read') { $pct += 50 }
                     $sec = [math]::Max(0.1, ((Get-Date) - $t0).TotalSeconds)
-                    $sync.Status = '{0}  {1} / {2}' -f $step, (Format-Bytes (($i + 1) * $chunk)), (Format-Bytes ($n * $chunk)); $sync.Percent = $pct
+                    $sync.Status = '{0}  {1} / {2}' -f $step, (Format-Bytes (($i + 1) * $chunk)), (Format-Bytes ($lim * $chunk)); $sync.Percent = $pct
                     $sync.Detail = '{0:N1} MB/s' -f ($mb / $sec)
                 }
             }
@@ -1943,7 +2239,6 @@ $WorkerPeBoot = {
         if ($r.Code -ne 0) { throw (T 'errPbBcd' ([string]$r.Out).Trim()) }
         return [string]$r.Out
     }
-    function Format-Bytes([double]$B) { if ($B -ge 1GB) { return ('{0:N2} GB' -f ($B / 1GB)) }; return ('{0:N0} MB' -f ($B / 1MB)) }
     try {
         $L = $Prm.Letter; $dir = "$L\WinBoot"
         Set-Step (T 'stPbCopy')
@@ -2188,6 +2483,7 @@ function Start-Worker([scriptblock]$Script, [hashtable]$Params, [scriptblock]$On
     [void]$ps.AddScript($WorkerCommon.ToString() + "`r`nfunction Find-BiosBcd {" + $FindBiosBcd.ToString() + "}`r`n" +
                         "function Read-XpManifest {" + $ReadXpManifest.ToString() + "}`r`n" +
                         "function Open-PeStores {" + $OpenPeStores.ToString() + "}`r`nfunction Close-PeStores {" + $ClosePeStores.ToString() + "}`r`n" +
+                        "function Test-StandaloneWim {" + $TestStandaloneWim.ToString() + "}`r`n" +
                         $WorkerLib.ToString() + "`r`n" + $Script.ToString())
     $App.Worker   = @{ PS = $ps; RS = $rs; Handle = $ps.BeginInvoke() }
     $App.OnDone   = $OnDone
@@ -2487,7 +2783,14 @@ function Update-ImageInfo {
     switch ($sc.Kind) {
         'windows' { $lblInfo.Text = T 'infoWindows' $sc.Arch $sc.Editions.Count (Format-Size $sc.TotalSize) }
         'wimonly' { $lblInfo.Text = T 'infoWim' $sc.Arch $sc.Editions.Count }
-        default   { $lblInfo.Text = T 'infoPe' (Format-Size $sc.TotalSize) (Format-Size $sc.MaxFile) }
+        default   {
+            if ($sc.IsWim) {
+                $fws = @(); if ($sc.HasBcdBios) { $fws += 'BIOS' }; if ($sc.HasBcdUefi) { $fws += 'UEFI' }
+                $lblInfo.Text = T 'infoWimPe' $sc.Arch (Format-Size $sc.MaxFile) ($fws -join ' + ')
+            } else {
+                $lblInfo.Text = T 'infoPe' (Format-Size $sc.TotalSize) (Format-Size $sc.MaxFile)
+            }
+        }
     }
 }
 
@@ -3589,6 +3892,28 @@ function Test-WimHasFile([string]$Wim, [string]$File) {
 # Strelec with its own folder layout, boot files, settings and boot chain) is read where it is.
 function Get-XpInfo([string]$Path) {
     $isDir = Test-Path -LiteralPath $Path -PathType Container
+    if (-not $isDir -and [IO.Path]::GetExtension($Path) -ieq '.wim') {
+        $w = Test-StandaloneWim $Path
+        if (-not $w.Ok) { $ea = @($w.ErrArgs); throw (T $w.ErrKey @ea) }
+        $fn = [IO.Path]::GetFileName($Path)
+        $ents = @()
+        if ($w.HasBios -and $w.Arch -in 'x86', 'amd64') {
+            $ents += [pscustomobject]@{ Fw = 'bios'; Wim = $fn; Path = $w.BiosPath; SysRoot = '\Windows'; Desc = $w.Name; Arch = $w.Arch; Menu = ''; Made = $false; Opts = @() }
+        }
+        if ($w.HasUefi) {
+            $ents += [pscustomobject]@{ Fw = 'uefi'; Wim = $fn; Path = $w.UefiPath; SysRoot = '\Windows'; Desc = $w.Name; Arch = $w.Arch; Menu = ''; Made = $false; Opts = @() }
+        }
+        if (-not $ents.Count) { throw (T 'errPbBoot') }
+        $name = ([IO.Path]::GetFileNameWithoutExtension($Path) -replace '_', ' ').Trim()
+        if (-not $name) { $name = $w.Name }
+        return [pscustomobject]@{
+            Path = $Path; Name = (Get-XpCleanName $name); Entries = $ents; Tools = @(); Off = [string[]]@(); WimMax = $w.Size
+            IsWin = $false; Build = 0; IsDir = $false; IsWim = $true
+            Total = $w.Size; MaxFile = $w.Size; InstSize = 0.0; MaxFat = $w.Size
+            Arch = $w.Arch
+            Fw = (@($ents | ForEach-Object { $_.Fw.ToUpperInvariant() } | Sort-Object -Unique) -join ' + ')
+        }
+    }
     $was = $true
     if ($isDir) {
         if ($Path -match '^[A-Za-z]:\\?$') { $Path = $Path.Substring(0, 2) + '\' } else { $Path = $Path.TrimEnd('\') }
@@ -3695,7 +4020,7 @@ function Get-XpChosen($x, [string]$Prop, [string]$Pfx) {
 function ConvertTo-XpParams($Extras, [string]$DefPath) {
     foreach ($x in @($Extras)) {
         if (-not $x) { continue }
-        [pscustomobject]@{ Path = $x.Path; Name = $x.Name; IsWin = [bool]$x.IsWin; IsDir = [bool]$x.IsDir; IsDefault = [bool]($DefPath -and $x.Path -ieq $DefPath)
+        [pscustomobject]@{ Path = $x.Path; Name = $x.Name; IsWin = [bool]$x.IsWin; IsDir = [bool]$x.IsDir; IsWim = [bool]$x.IsWim; IsDefault = [bool]($DefPath -and $x.Path -ieq $DefPath)
                            Entries = @(foreach ($e in @(Get-XpChosen $x 'Entries' 'e')) { $e | Select-Object * })
                            Tools = @(foreach ($t in @(Get-XpChosen $x 'Tools' 't')) { $t | Select-Object * })
                            AllWims = @($x.Entries | ForEach-Object { $_.Wim } | Sort-Object -Unique) }
@@ -3812,7 +4137,7 @@ function Add-XpSources($Paths, $Have, $Owner, [int]$Room, [int]$Max) {
     foreach ($p in @($Paths)) {
         if (-not $p) { continue }
         $isDir = Test-Path -LiteralPath $p -PathType Container
-        if (-not $isDir -and [IO.Path]::GetExtension($p) -ine '.iso') { & $msg (T 'errDropType'); continue }
+        if (-not $isDir -and [IO.Path]::GetExtension($p) -notin '.iso', '.wim') { & $msg (T 'errDropType'); continue }
         if ($Room -le 0) { & $msg (T 'errXpMax' $Max); break }
         if ($have -contains $p.TrimEnd('\')) { & $msg (T 'errXpDup' ([IO.Path]::GetFileName($p.TrimEnd('\')))); continue }
         $Owner.Cursor = 'WaitCursor'
@@ -3839,7 +4164,7 @@ function Show-XpDialog {
     $max = 6
     $d = New-Dialog (T 'xpTitle') (T 'xpHeader') 820 200
     $top = 86                           # first ISO row, under the main image name
-    $sy = $top + $max * 42 + 60         # top of the default entry / wait row
+    $sy = $top + $max * 42 + 68         # top of the default entry / wait row
     $card = New-Ctl 'Card' $d 20 80 780 ($sy + 90)
     $ctx = @{ d = $d; items = [System.Collections.Generic.List[object]]::new(); rows = @(); ok = $false; max = $max
               defPath = $App.XpDefault; timeout = [int]$App.XpTimeout }
@@ -3862,7 +4187,7 @@ function Show-XpDialog {
         $ctx.rows += , @{ f = $f; i = $inf; b = $rm; up = $up; dn = $dn; pk = $pk }
     }
     $empty = New-Text $card 18 ($top + 8) 742 20 ([W10SD.Theme]::Body) ([W10SD.Theme]::Dim); $empty.Text = T 'xpEmpty'
-    $hint = New-Text $card 18 ($top + $max * 42 + 4) 742 48 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim); $hint.Text = T 'xpHint'
+    $hint = New-Text $card 18 ($top + $max * 42 + 4) 742 58 ([W10SD.Theme]::Small) ([W10SD.Theme]::Dim); $hint.Text = T 'xpHint'
     # default entry and wait of the boot menu
     $capDef = New-Caption $card 18 $sy 380; $capDef.Text = T 'xpDefault'
     $capTo = New-Caption $card 408 $sy 274; $capTo.Text = T 'xpTimeout'
@@ -3956,7 +4281,7 @@ function Show-XpDialog {
         & $ctx.show
     }.GetNewClosure()
     $add.Add_Click({
-        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Title = (T 'xpAdd'); Filter = ((T 'fltIso') + ' (*.iso)|*.iso'); Multiselect = $true }
+        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Title = (T 'xpAdd'); Filter = ('{0} (*.iso;*.wim)|*.iso;*.wim|{1} (*.iso)|*.iso|{2} (*.wim)|*.wim' -f (T 'fltPe'), (T 'fltIso'), (T 'fltPeWim')); Multiselect = $true }
         if ($f.ShowDialog($ctx.d) -eq 'OK') { & $ctx.addPaths $f.FileNames }
     }.GetNewClosure())
     $addDir.Add_Click({
@@ -4110,7 +4435,7 @@ function Show-About {
 function Select-Image {
     $dlg = New-Object System.Windows.Forms.OpenFileDialog -Property @{
         Title = (T 'pickTitle'); Multiselect = $false
-        Filter = ('{0}|*.iso;install.wim;install.esd|{1} (*.iso)|*.iso|{2} (install.wim/esd)|install.wim;install.esd' -f (T 'fltAll'), (T 'fltIso'), (T 'fltWim'))
+        Filter = ('{0}|*.iso;*.wim;install.esd|{1} (*.iso)|*.iso|{2} (*.wim)|*.wim|{3} (install.wim/esd)|install.wim;install.esd' -f (T 'fltAll'), (T 'fltIso'), (T 'fltPeWim'), (T 'fltWim'))
     }
     if ($dlg.ShowDialog($Form) -ne 'OK') { return }
     Open-Image $dlg.FileName
@@ -4137,31 +4462,39 @@ function Select-ImageFolder {
     if ($p) { Open-Image $p }
 }
 
-# an ISO, install.wim / install.esd (its \sources folder's parent is the source) or a folder (an extracted ISO)
+# an ISO, a standalone WinPE .wim, install.wim / install.esd (its \sources folder's parent is the source) or a folder (an extracted ISO)
 function Open-Image([string]$file) {
     if ($App.Busy) { return }
     $isDir = Test-Path -LiteralPath $file -PathType Container
-    if (-not $isDir -and [IO.Path]::GetExtension($file) -ine '.iso' -and [IO.Path]::GetFileName($file) -notin 'install.wim', 'install.esd') {
+    $ext = [IO.Path]::GetExtension($file)
+    $fn  = [IO.Path]::GetFileName($file)
+    if (-not $isDir -and $ext -notin '.iso', '.wim' -and $fn -ine 'install.esd') {
         [void](Show-Msg (T 'errDropType') 'error'); return
     }
     if ($tgEmpty.Checked) { $tgEmpty.Checked = $false }
-    $App.Scan = $null; $App.XpMainName = $null
+    $App.Scan = $null; $App.XpMainName = $null; $App.IsWim = $false
     if ($isDir) {
         $App.IsIso = $false
         # a drive root keeps its backslash ("E:\"), a folder loses it
         if ($file -match '^[A-Za-z]:\\?$') { $App.ImagePath = $file.Substring(0, 2) + '\' } else { $App.ImagePath = $file.TrimEnd('\') }
         $fldImage.Text = $App.ImagePath
-    } elseif ([IO.Path]::GetExtension($file) -ieq '.iso') {
+    } elseif ($ext -ieq '.iso') {
         $App.IsIso = $true; $App.ImagePath = $file
-        $fldImage.Text = [IO.Path]::GetFileName($file)
-    } else {
+        $fldImage.Text = $fn
+    } elseif ($fn -in 'install.wim', 'install.esd' -and (Split-Path (Split-Path $file -Parent) -Leaf) -ieq 'sources') {
         $App.IsIso = $false; $App.ImagePath = Split-Path (Split-Path $file -Parent) -Parent
         $fldImage.Text = $App.ImagePath
+    } elseif ($fn -ieq 'install.esd') {
+        $App.IsIso = $false; $App.ImagePath = Split-Path (Split-Path $file -Parent) -Parent
+        $fldImage.Text = $App.ImagePath
+    } else {
+        $App.IsIso = $false; $App.IsWim = $true; $App.ImagePath = $file
+        $fldImage.Text = $fn
     }
     $ToolTip.SetToolTip($fldImage.Box, $file)
     $lblInfo.Text = T 'stScan'
     Set-Busy $true
-    Start-Worker $WorkerScan @{ ImagePath = $App.ImagePath; IsIso = $App.IsIso } $OnScanDone
+    Start-Worker $WorkerScan @{ ImagePath = $App.ImagePath; IsIso = $App.IsIso; IsWim = $App.IsWim } $OnScanDone
 }
 
 $OnScanDone = {
@@ -4174,6 +4507,10 @@ $OnScanDone = {
         if (-not $lbl) { $lbl = 'WINDOWS' }
         $fldLabel.Text = $lbl
         if ($sc.Arch -eq 'arm64') { $segScheme.SelectedIndex = 1 }
+        elseif ($sc.IsWim) {
+            if ($sc.HasBcdBios -and -not $sc.HasBcdUefi) { $segScheme.SelectedIndex = 0 }
+            elseif ($sc.HasBcdUefi -and -not $sc.HasBcdBios) { $segScheme.SelectedIndex = 1 }
+        }
         Write-Log (T 'logImage' $App.ImagePath $sc.Kind $sc.Label $sc.Editions.Count $sc.Arch $sc.Version)
         foreach ($ed in $sc.Editions) { Write-Log ('  [{0}] {1} ({2})' -f $ed.Index, $ed.Name, (Format-Size $ed.Size)) }
         Update-ImageInfo
@@ -4546,7 +4883,7 @@ function Show-ManageDialog {
         }.GetNewClosure())
     }
     $add.Add_Click({
-        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Title = (T 'xpAdd'); Filter = ((T 'fltIso') + ' (*.iso)|*.iso'); Multiselect = $true }
+        $f = New-Object System.Windows.Forms.OpenFileDialog -Property @{ Title = (T 'xpAdd'); Filter = ('{0} (*.iso;*.wim)|*.iso;*.wim|{1} (*.iso)|*.iso|{2} (*.wim)|*.wim' -f (T 'fltPe'), (T 'fltIso'), (T 'fltPeWim')); Multiselect = $true }
         if ($f.ShowDialog($ctx.d) -eq 'OK') { & $ctx.addPaths $f.FileNames }
     }.GetNewClosure())
     $addDir.Add_Click({
@@ -5309,12 +5646,23 @@ function Start-Create {
 
     if ($mode -eq 'wtg' -and $sc.Kind -eq 'winpe') { [void](Show-Msg (T 'errWtgNeedsWin') 'error'); return }
     if ($mode -eq 'setup' -and $sc.Kind -eq 'wimonly') { [void](Show-Msg (T 'errNeedsBoot') 'error'); return }
+    $scheme = 'MBR'; if ($segScheme.SelectedIndex -eq 1) { $scheme = 'GPT' }
     if ($layout -eq 'dual' -and -not (Test-DualPossible)) { [void](Show-Msg (T 'errFat32Big') 'error'); return }
+    if ($sc.IsWim -and $scheme -eq 'GPT' -and -not $sc.HasBcdUefi) { [void](Show-Msg (T 'errWimNoUefi' $sc.Arch $sc.WimInfo.HostArch) 'error'); return }
 
     $ed = $null
     if ($sc.Editions.Count) { $ed = $sc.Editions[0] }
     if ($mode -eq 'wtg') {
-        if ($sc.Editions.Count -gt 1) { $ed = Show-EditionDialog; if (-not $ed) { return } }
+        if ($sc.Editions.Count -le 1 -and $sc.Build -gt 0 -and $sc.Build -lt 9200) {
+            $nm = $sc.Version; if ($ed -and $ed.Name) { $nm = $ed.Name }
+            [void](Show-Msg (T 'errWtgOldWin' $nm) 'error'); return
+        }
+        if ($sc.Editions.Count -gt 1) {
+            $ed = Show-EditionDialog; if (-not $ed) { return }
+            if (($ed.Index -eq $sc.Editions[0].Index -and $sc.Build -gt 0 -and $sc.Build -lt 9200) -or ($ed.Name -match '(?i)\bWindows\s+(7|Vista)\b')) {
+                [void](Show-Msg (T 'errWtgOldWin' $ed.Name) 'error'); return
+            }
+        }
         if ($dev.Removable -and (Show-Msg (T 'wtgRemovable') 'warn' 'YesNo') -ne 'Yes') { return }
     }
 
@@ -5359,11 +5707,10 @@ function Start-Create {
         if ($mode -eq 'wtg' -and $ux.San) { $off = New-SanPolicyXml $sc.Arch }
     }
 
-    $scheme = 'MBR'; if ($segScheme.SelectedIndex -eq 1) { $scheme = 'GPT' }
     $prm = @{
         Disk = $dev.Number; Layout = $layout; Kind = $sc.Kind; Scheme = $scheme; FS = $fs
         Cluster = $ClusterVals[[math]::Max(0, $dropCluster.SelectedIndex)]; Label = $label; Quick = $tgQuick.Checked
-        ImagePath = $App.ImagePath; IsIso = $App.IsIso; InstallRel = $sc.InstallRel
+        ImagePath = $App.ImagePath; IsIso = $App.IsIso; IsWim = [bool]$sc.IsWim; WimInfo = $sc.WimInfo; InstallRel = $sc.InstallRel
         Index = 0; ImageSize = 0
         UnattendXml = $xml; OfflineXml = $off; CustomXml = $custom
         AutoCmd = [bool]($ux -and $mode -eq 'setup' -and $ux.Req); AutoCmdB64 = $AutoCmdB64
