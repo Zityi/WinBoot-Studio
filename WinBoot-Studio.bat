@@ -1,6 +1,6 @@
 <# : hybrid batch + powershell script
 @set "WTG_SCRIPT=%~f0"&set "WTG_ARGS=%*"
-@powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$t=[IO.File]::ReadAllText($env:WTG_SCRIPT,[Text.Encoding]::UTF8);$i=$t.IndexOf('#'+'>');$ok=$false;if($i -ge 0){$b=$t.Substring($i+2).Replace([string][char]13+[char]10,[string][char]10).Replace([string][char]13,[string][char]10);$h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($b))).Replace('-','').ToLowerInvariant();$ok=($h -eq '2bdfdf2f9885a32da556b8acf74df72dbe6cb6e5314592f5b42575f66623f050')};if(-not $ok){$ms=@{'en'='WinBoot-Studio.bat has been modified or corrupted.\n\nFor safety, the program did not start. Please download the original release again.';'de'='WinBoot-Studio.bat wurde ver\u00e4ndert oder besch\u00e4digt.\n\nAus Sicherheitsgr\u00fcnden wurde das Programm nicht gestartet. Bitte laden Sie die Originalversion erneut herunter.';'es'='WinBoot-Studio.bat ha sido modificado o est\u00e1 da\u00f1ado.\n\nPor seguridad, el programa no se inici\u00f3. Descargue de nuevo la versi\u00f3n original.';'fr'='WinBoot-Studio.bat a \u00e9t\u00e9 modifi\u00e9 ou endommag\u00e9.\n\nPar s\u00e9curit\u00e9, le programme n''a pas d\u00e9marr\u00e9. Veuillez ret\u00e9l\u00e9charger la version originale.';'hu'='A WinBoot-Studio.bat m\u00f3dos\u00edtva lett vagy megs\u00e9r\u00fclt.\n\nBiztons\u00e1gi okokb\u00f3l a program nem indult el. K\u00e9rj\u00fck, t\u00f6ltse le \u00fajra az eredeti verzi\u00f3t.';'it'='WinBoot-Studio.bat \u00e8 stato modificato o danneggiato.\n\nPer sicurezza il programma non \u00e8 stato avviato. Scarica nuovamente la versione originale.';'ko'='WinBoot-Studio.bat \ud30c\uc77c\uc774 \uc218\uc815\ub418\uc5c8\uac70\ub098 \uc190\uc0c1\ub418\uc5c8\uc2b5\ub2c8\ub2e4.\n\n\uc548\uc804\uc744 \uc704\ud574 \ud504\ub85c\uadf8\ub7a8\uc774 \uc2dc\uc791\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4. \uc6d0\ubcf8 \ub9b4\ub9ac\uc2a4\ub97c \ub2e4\uc2dc \ub2e4\uc6b4\ub85c\ub4dc\ud558\uc138\uc694.';'nl'='WinBoot-Studio.bat is gewijzigd of beschadigd.\n\nUit veiligheidsoverwegingen is het programma niet gestart. Download de originele versie opnieuw.';'ru'='\u0424\u0430\u0439\u043b WinBoot-Studio.bat \u0431\u044b\u043b \u0438\u0437\u043c\u0435\u043d\u0451\u043d \u0438\u043b\u0438 \u043f\u043e\u0432\u0440\u0435\u0436\u0434\u0451\u043d.\n\n\u0412 \u0446\u0435\u043b\u044f\u0445 \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0430 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u0430. \u041f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430, \u0441\u043a\u0430\u0447\u0430\u0439\u0442\u0435 \u043e\u0440\u0438\u0433\u0438\u043d\u0430\u043b\u044c\u043d\u0443\u044e \u0432\u0435\u0440\u0441\u0438\u044e \u0437\u0430\u043d\u043e\u0432\u043e.';'tr'='WinBoot-Studio.bat dosyas\u0131 de\u011fi\u015ftirilmi\u015f veya bozulmu\u015f.\n\nG\u00fcvenlik nedeniyle program ba\u015flat\u0131lmad\u0131. L\u00fctfen orijinal s\u00fcr\u00fcm\u00fc yeniden indirin.';'uk'='\u0424\u0430\u0439\u043b WinBoot-Studio.bat \u0431\u0443\u043b\u043e \u0437\u043c\u0456\u043d\u0435\u043d\u043e \u0430\u0431\u043e \u043f\u043e\u0448\u043a\u043e\u0434\u0436\u0435\u043d\u043e.\n\n\u0417 \u043c\u0456\u0440\u043a\u0443\u0432\u0430\u043d\u044c \u0431\u0435\u0437\u043f\u0435\u043a\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u0443 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u043e. \u0411\u0443\u0434\u044c \u043b\u0430\u0441\u043a\u0430, \u0437\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0442\u0435 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u044c\u043d\u0443 \u0432\u0435\u0440\u0441\u0456\u044e \u0437\u043d\u043e\u0432\u0443.';'zh-tw'='WinBoot-Studio.bat \u5df2\u88ab\u4fee\u6539\u6216\u640d\u6bc0\u3002\n\n\u57fa\u65bc\u5b89\u5168\u8003\u91cf\uff0c\u7a0b\u5f0f\u672a\u555f\u52d5\u3002\u8acb\u91cd\u65b0\u4e0b\u8f09\u539f\u59cb\u7248\u672c\u3002'};$sl=[string](Get-ItemProperty 'HKCU:\Software\abdullah-erturk\WinBootStudio' -Name Language -EA 0).Language;$u=Get-UICulture;$m=$null;foreach($c in $sl.ToLowerInvariant(),$u.Name.ToLowerInvariant(),$u.TwoLetterISOLanguageName.ToLowerInvariant()){if($c -and $ms.ContainsKey($c)){$m=$ms[$c];break}};if(-not $m){$m=$ms['en']};Add-Type -AssemblyName System.Windows.Forms,System.Drawing;[Windows.Forms.Application]::EnableVisualStyles();$url='https://github.com/abdullah-erturk/WinBoot-Studio';$f=New-Object Windows.Forms.Form -Property @{Text='WinBoot Studio';StartPosition='CenterScreen';FormBorderStyle='FixedDialog';MaximizeBox=$false;MinimizeBox=$false;ShowIcon=$false;TopMost=$true;Font=(New-Object Drawing.Font('Segoe UI',9.5))};$pb=New-Object Windows.Forms.PictureBox -Property @{Image=[Drawing.SystemIcons]::Error.ToBitmap();Location='20,22';Size='36,36';SizeMode='Zoom'};$lb=New-Object Windows.Forms.Label -Property @{Text=[regex]::Unescape($m);Location='70,20';AutoSize=$true;MaximumSize='390,0'};$f.Controls.AddRange(@($pb,$lb));$y=[Math]::Max(68,$lb.Bottom+12);$lk=New-Object Windows.Forms.LinkLabel -Property @{Text=$url;Location=('70,'+$y);AutoSize=$true};$lk.Add_LinkClicked({Start-Process $url});$by=$y+34;$bt=New-Object Windows.Forms.Button -Property @{Text='OK';DialogResult='OK';Location=('372,'+$by);Size='88,28'};$f.ClientSize=('480,'+($by+44));$f.AcceptButton=$bt;$f.CancelButton=$bt;$f.Controls.AddRange(@($lk,$bt));[void]$f.ShowDialog();exit 1};iex $t"&exit /b
+@powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$t=[IO.File]::ReadAllText($env:WTG_SCRIPT,[Text.Encoding]::UTF8);$i=$t.IndexOf('#'+'>');$ok=$false;if($i -ge 0){$b=$t.Substring($i+2).Replace([string][char]13+[char]10,[string][char]10).Replace([string][char]13,[string][char]10);$h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($b))).Replace('-','').ToLowerInvariant();$ok=($h -eq 'b342773cd6a7666eedeb612cfeb02b1a6fda23f29fe70b73334631f2d4eb71bc')};if(-not $ok){$ms=@{'en'='WinBoot-Studio.bat has been modified or corrupted.\n\nFor safety, the program did not start. Please download the original release again.';'de'='WinBoot-Studio.bat wurde ver\u00e4ndert oder besch\u00e4digt.\n\nAus Sicherheitsgr\u00fcnden wurde das Programm nicht gestartet. Bitte laden Sie die Originalversion erneut herunter.';'es'='WinBoot-Studio.bat ha sido modificado o est\u00e1 da\u00f1ado.\n\nPor seguridad, el programa no se inici\u00f3. Descargue de nuevo la versi\u00f3n original.';'fr'='WinBoot-Studio.bat a \u00e9t\u00e9 modifi\u00e9 ou endommag\u00e9.\n\nPar s\u00e9curit\u00e9, le programme n''a pas d\u00e9marr\u00e9. Veuillez ret\u00e9l\u00e9charger la version originale.';'hu'='A WinBoot-Studio.bat m\u00f3dosult vagy megs\u00e9r\u00fclt.\n\nBiztons\u00e1gi okokb\u00f3l a program nem indult el. K\u00e9rj\u00fck, t\u00f6ltse le \u00fajra az eredeti kiad\u00e1st.';'it'='WinBoot-Studio.bat \u00e8 stato modificato o danneggiato.\n\nPer sicurezza il programma non \u00e8 stato avviato. Scarica nuovamente la versione originale.';'ko'='WinBoot-Studio.bat \ud30c\uc77c\uc774 \uc218\uc815\ub418\uc5c8\uac70\ub098 \uc190\uc0c1\ub418\uc5c8\uc2b5\ub2c8\ub2e4.\n\n\uc548\uc804\uc744 \uc704\ud574 \ud504\ub85c\uadf8\ub7a8\uc774 \uc2dc\uc791\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4. \uc6d0\ubcf8 \ub9b4\ub9ac\uc2a4\ub97c \ub2e4\uc2dc \ub2e4\uc6b4\ub85c\ub4dc\ud558\uc138\uc694.';'nl'='WinBoot-Studio.bat is gewijzigd of beschadigd.\n\nUit veiligheidsoverwegingen is het programma niet gestart. Download de originele versie opnieuw.';'ru'='\u0424\u0430\u0439\u043b WinBoot-Studio.bat \u0431\u044b\u043b \u0438\u0437\u043c\u0435\u043d\u0451\u043d \u0438\u043b\u0438 \u043f\u043e\u0432\u0440\u0435\u0436\u0434\u0451\u043d.\n\n\u0412 \u0446\u0435\u043b\u044f\u0445 \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0430 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u0430. \u041f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430, \u0441\u043a\u0430\u0447\u0430\u0439\u0442\u0435 \u043e\u0440\u0438\u0433\u0438\u043d\u0430\u043b\u044c\u043d\u0443\u044e \u0432\u0435\u0440\u0441\u0438\u044e \u0437\u0430\u043d\u043e\u0432\u043e.';'tr'='WinBoot-Studio.bat dosyas\u0131 de\u011fi\u015ftirilmi\u015f veya bozulmu\u015f.\n\nG\u00fcvenlik nedeniyle program ba\u015flat\u0131lmad\u0131. L\u00fctfen orijinal s\u00fcr\u00fcm\u00fc yeniden indirin.';'uk'='\u0424\u0430\u0439\u043b WinBoot-Studio.bat \u0431\u0443\u043b\u043e \u0437\u043c\u0456\u043d\u0435\u043d\u043e \u0430\u0431\u043e \u043f\u043e\u0448\u043a\u043e\u0434\u0436\u0435\u043d\u043e.\n\n\u0417 \u043c\u0456\u0440\u043a\u0443\u0432\u0430\u043d\u044c \u0431\u0435\u0437\u043f\u0435\u043a\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u0443 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u043e. \u0411\u0443\u0434\u044c \u043b\u0430\u0441\u043a\u0430, \u0437\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0442\u0435 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u044c\u043d\u0443 \u0432\u0435\u0440\u0441\u0456\u044e \u0437\u043d\u043e\u0432\u0443.';'zh-tw'='WinBoot-Studio.bat \u5df2\u88ab\u4fee\u6539\u6216\u640d\u6bc0\u3002\n\n\u57fa\u65bc\u5b89\u5168\u8003\u91cf\uff0c\u7a0b\u5f0f\u672a\u555f\u52d5\u3002\u8acb\u91cd\u65b0\u4e0b\u8f09\u539f\u59cb\u7248\u672c\u3002'};$sl=[string](Get-ItemProperty 'HKCU:\Software\abdullah-erturk\WinBootStudio' -Name Language -EA 0).Language;$u=Get-UICulture;$m=$null;foreach($c in $sl.ToLowerInvariant(),$u.Name.ToLowerInvariant(),$u.TwoLetterISOLanguageName.ToLowerInvariant()){if($c -and $ms.ContainsKey($c)){$m=$ms[$c];break}};if(-not $m){$m=$ms['en']};Add-Type -AssemblyName System.Windows.Forms,System.Drawing;[Windows.Forms.Application]::EnableVisualStyles();$url='https://github.com/abdullah-erturk/WinBoot-Studio';$f=New-Object Windows.Forms.Form -Property @{Text='WinBoot Studio';StartPosition='CenterScreen';FormBorderStyle='FixedDialog';MaximizeBox=$false;MinimizeBox=$false;ShowIcon=$false;TopMost=$true;Font=(New-Object Drawing.Font('Segoe UI',9.5))};$pb=New-Object Windows.Forms.PictureBox -Property @{Image=[Drawing.SystemIcons]::Error.ToBitmap();Location='20,22';Size='36,36';SizeMode='Zoom'};$lb=New-Object Windows.Forms.Label -Property @{Text=[regex]::Unescape($m);Location='70,20';AutoSize=$true;MaximumSize='390,0'};$f.Controls.AddRange(@($pb,$lb));$y=[Math]::Max(68,$lb.Bottom+12);$lk=New-Object Windows.Forms.LinkLabel -Property @{Text=$url;Location=('70,'+$y);AutoSize=$true};$lk.Add_LinkClicked({Start-Process $url});$by=$y+34;$bt=New-Object Windows.Forms.Button -Property @{Text='OK';DialogResult='OK';Location=('372,'+$by);Size='88,28'};$f.ClientSize=('480,'+($by+44));$f.AcceptButton=$bt;$f.CancelButton=$bt;$f.Controls.AddRange(@($lk,$bt));[void]$f.ShowDialog();exit 1};iex $t"&exit /b
 
 #   WinBoot Studio - bootable USB for Windows Setup, WinPE and Windows To Go (multilingual)
 #   https://github.com/abdullah-erturk/
@@ -18,7 +18,7 @@
 #         (src\app.ps1, src\ui.cs, src\lang\*.ini, src\data\). It is UTF-8 (the launcher above reads it as UTF-8).
 
 $AppName    = 'WinBoot Studio'
-$AppVersion = '5.0'
+$AppVersion = '5.1'
 # shown in the window: 5.0 -> v5, 5.1 -> v5.1
 $AppVerText = 'v' + ($AppVersion -replace '\.0$', '')
 
@@ -2286,7 +2286,7 @@ $Lang['hu'] = @{
     btnBrowse = 'Tallózás...'
     lblDevice = 'Céleszköz'
     devNoneItem = 'Nem található eszköz'
-    tgListHDD = 'USB-s merevlemezek megjelenítése'
+    tgListHDD = 'USB merevlemezek megjelenítése'
     tgListVHD = 'Virtuális lemezek megjelenítése (VHD/VHDX)'
     noteSafe = 'A rendszer- és rendszerindító lemezek nincsenek felsorolva.'
     removable = 'Cserélhető'
@@ -2294,7 +2294,7 @@ $Lang['hu'] = @{
     lblMode = 'Mód'
     modeBoot = 'Indítható lemez'
     modeWTG = 'Windows To Go'
-    lblLayout = 'Partíciók  (mindhárom Secure Boot-kompatibilis)'
+    lblLayout = 'Partícióelrendezés  (mind a 3 támogatja a biztonságos rendszerindítást)'
     layAuto = 'Automatikus'
     layDual = 'FAT32 + NTFS'
     layUefi = 'UEFI:NTFS'
@@ -2373,12 +2373,12 @@ $Lang['hu'] = @{
     errSameDisk = 'A kiválasztott lemezkép a céleszközön található. Válasszon másik eszközt, vagy helyezze át a lemezképet.'
     errNoDevice = 'Válasszon ki egy céleszközt.'
     errNoImage = 'Először válasszon ki egy lemezképet.'
-    errWtgNeedsWin = 'A Windows To Góhoz olyan Windows-lemezképre van szükség, amely tartalmazza az install.wim vagy install.esd fájlt.'
-    errWtgOldWin = 'A Windows To Góhoz Windows 8, 10 vagy 11 szükséges ({0}).'
+    errWtgNeedsWin = 'A Windows To Go-hoz olyan Windows-lemezképre van szükség, amely tartalmazza az install.wim vagy install.esd fájlt.'
+    errWtgOldWin = 'A Windows To Go használatához Windows 8, 10 vagy 11 szükséges ({0}).'
     errNeedsBoot = 'Ez a lemezkép csak install.wim/esd fájlt tartalmaz. Csak a Windows To Go használható vele.'
-    errIntegrity = 'A WinBoot-Studio.bat módosítva lett vagy megsérült.
+    errIntegrity = 'A WinBoot-Studio.bat módosult vagy megsérült.
 
-Biztonsági okokból a program nem indult el. Kérjük, töltse le újra az eredeti verziót.'
+Biztonsági okokból a program nem indult el. Kérjük, töltse le újra az eredeti kiadást.'
     errUefiImg = 'A beágyazott UEFI:NTFS-lemezkép sérült (SHA-256 eltérés).'
     errUefiPart = 'Az UEFI:NTFS-partíció nem hozható létre vagy nem ellenőrizhető.'
     errUser = 'Érvénytelen felhasználónév. Legfeljebb 20 karaktert használjon, és egyik sem szerepelhet benne: " / \ [ ] :; | =  , + * ? < > @'
@@ -2414,13 +2414,13 @@ Mindenképp folytatja?'
     btnContinue = 'Törlés és indítás'
     btnCloseDlg = 'Bezárás'
     edTitle = 'Windows kiadás'
-    edLabel = 'Válassza ki a Windows To Go meghajtóra kerülő kiadást:'
+    edLabel = 'Válassza ki a Windows To Go meghajtóra telepítendő Windows kiadást:'
     logTitle = 'Napló'
     btnClear = 'Törlés'
     btnSave = 'Mentés'
     aboutTitle = 'Névjegy'
     aboutBy = 'Ezt az alkalmazást Abdullah ERTÜRK programozta.'
-    credits = 'Az alábbiak munkája alapján készült: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
+    credits = 'A következők munkája alapján: @rpo, @freddie-o, @BAU, @abbodi1406, @mustafa-gotr (bensuslu11). auto.cmd: AveYo. UEFI:NTFS: Pete Batard (GPLv2+).'
     uacFail = 'Az UAC-jogosultságszint-emelés a rendszergazdai jogosultságokhoz sikertelen!
 
 Kattintson jobb gombbal a parancsfájlra, és válassza a "Futtatás rendszergazdaként" lehetőséget.'
@@ -2437,8 +2437,8 @@ Kattintson jobb gombbal a parancsfájlra, és válassza a "Futtatás rendszergaz
     ttExtras = 'Adjon hozzá további WinPE vagy Windows Telepítő ISO-lemezképeket a meghajtóhoz. Mindegyik saját bejegyzést kap a BIOS- és UEFI-rendszerindítási menüben.'
     xpTitle = 'További ISO-k (WinPE / Windows)'
     xpHeader = 'Minden ISO külön bejegyzésként kerül a rendszerindítási menübe'
-    xpEmpty = 'Még nincs további ISO/WIM. Kattintson az „ISO/WIM hozzáadása...” gombra a hozzáadáshoz.'
-    xpHint = 'A WIM-fájlok az ISO-beli útvonalukon kerülnek a meghajtóra; ha az útvonal foglalt, a nevük sources\wbs_peN.wim lesz. Csak a Windows Rendszerindítás-kezelővel induló ISO-k adhatók hozzá. Régebbi WinPE-k Secure Boot mellett nem mindig indulnak. Több Windows telepítő ISO is hozzáadható.'
+    xpEmpty = 'Még nincs extra ISO/WIM. Kattintson az "ISO/WIM hozzáadása..." gombra a hozzáadáshoz.'
+    xpHint = 'A WIM-fájlok az ISO-n belüli elérési útvonalukkal együtt lesznek másolva; ha egy másik fájl már használja ezt az elérési utat, akkor a sources\wbs_peN.wim nevet kapják. Csak olyan ISO-fájlok adhatók hozzá, amelyek a Windows Boot Managerrel indulnak. A régebbi WinPE-verziók esetleg nem indulnak el, amíg a Secure Boot be van kapcsolva. Egynél több Windows Telepítő ISO is hozzáadható.'
     xpAdd = 'ISO/WIM hozzáadása...'
     logXpNoneFw = 'Rendszerindítási menü ({0}): nincs kiválasztva további bejegyzés, {0} módban a fő lemezkép menü nélkül indul'
     xpPickOneFw = 'Nincs kiválasztva {0} bejegyzés. {0} módban nem jelenik meg menü, és a fő lemezkép közvetlenül indul.'
@@ -2452,9 +2452,9 @@ Kattintson jobb gombbal a parancsfájlra, és válassza a "Futtatás rendszergaz
     xpPickSub = 'Válassza ki, mi kerüljön a rendszerindítási menübe. A kikapcsolt bejegyzések WIM-fájljai nem lesznek másolva.'
     xpPickTitle = '{0}: rendszerindítási menübejegyzések'
     xpPick = 'Bejegyzések: {0}/{1}'
-    btnIso = 'USB › ISO'
+    btnIso = 'USB → ISO'
     isoTitle = 'ISO létrehozása USB-meghajtóról'
-    isoSub = 'WinBoot Studio-val készített meghajtókhoz. Az ISO BIOS-on és UEFI-n is indul.'
+    isoSub = 'A WinBoot Studio segítségével előkészített meghajtókkal működik. Az ISO BIOS-ról és UEFI-ről is indít.'
     isoDevice = 'USB-meghajtó'
     isoOut = 'ISO mentése másként'
     btnIsoCreate = 'ISO létrehozása'
@@ -2476,7 +2476,7 @@ Kattintson jobb gombbal a parancsfájlra, és válassza a "Futtatás rendszergaz
     stIsoDone = 'Kész. Az ISO-fájl használatra kész.'
     logIsoStart = 'ISO: {0}  ->  {1}'
     logIsoOpen = 'A(z) {0} partíció megnyitva olvasásra {1} néven'
-    logIsoFiles = '{0} fájl, {1:N2} GB (a fő partíció {2} fájlja a rendszerindító partíción is szerepelt; a rendszerindító partícióéi kerülnek felhasználásra)'
+    logIsoFiles = '{0} fájl, {1:N2} GB (a fő partíció {2} fájlja a rendszerindító partíción is szerepelt; a rendszerindító partícióéit használják)'
     logIsoBoot = '{0} rendszerindító lemezkép: {1}'
     logIsoNoPrompt = '{0}: az ISO a "Nyomja meg bármelyik billentyűt a CD-ről vagy DVD-ről történő rendszerindításhoz" üzenet nélkül indul el ({1})'
     logIsoNoFw = 'Nincs {0} rendszerindító lemezkép: az ISO nem fog elindulni {0} módban.'
@@ -2490,30 +2490,30 @@ Ez az ISO nem indít WIM-fájlt a Windows Rendszerindításkezelőjén keresztü
     errXpName = 'Minden ISO-hoz meg kell adni egy menünevet.'
     errXpGone = 'A további ISO nem található:
 {0}'
-    errXpBcd = 'A(z) „{0}” rendszerindítási menübejegyzés nem adható hozzá.'
+    errXpBcd = 'A(z) "{0}" rendszerindítási menübejegyzés nem adható hozzá.'
     stXpPrepare = 'További ISO-k előkészítése...'
     stXpMenu = 'További ISO-k hozzáadása a rendszerindítási menühöz...'
-    logXp = 'Rendszerindítási menü ({2}): „{0}” -> {1}'
-    logXpSkip = 'A(z) „{0}” nem került be a(z) {1} rendszerindítási menübe: {2}'
+    logXp = 'Rendszerindítási menü ({2}): "{0}" -> {1}'
+    logXpSkip = 'A(z) "{0}" nem került be a(z) {1} rendszerindítási menübe: {2}'
     logXpNoMenu = 'a fő lemezkép nem rendelkezik ilyen rendszerindítási menüvel'
     logXpArch = '{0} architektúra, {1} szükséges'
     logXpKept = '{0}: a meghajtón már meglévő {1} fájl megmaradt'
     logXpAdd = 'További ISO: {0} | Architektúra: {1} | Rendszerindítás: {2} | Bejegyzések: {3}'
-    logXpPlan = 'További ISO: „{0}” | {1} | {2} | {3} | {4}'
+    logXpPlan = 'További ISO: "{0}" | {1} | {2} | {3} | {4}'
     logXpMade = 'További ISO: az ISO nem rendelkezik használható {0} rendszerindítási menüvel, a bejegyzés a(z) {1} menüből készült ({2})'
     xpDefault = 'Alapértelmezett bejegyzés (a várakozási idő leteltekor indul)'
-    xpTimeout = 'Menü várakozási ideje (másodperc)'
+    xpTimeout = 'Rendszerindítási menü várakozási ideje (másodperc)'
     xpTimeoutZero = '0 másodperc: a menü nem jelenik meg, és az alapértelmezett bejegyzés azonnal elindul.'
     xpDefMain = 'Fő lemezkép'
     errXpTimeout = 'A rendszerindítási menü várakozási idejének 0 és 999 másodperc közötti számnak kell lennie.'
-    logXpBoot = 'Rendszerindítási menü ({0}): alapértelmezett: „{1}”, várakozás: {2} mp'
+    logXpBoot = 'Rendszerindítási menü ({0}): alapértelmezett: "{1}", várakozás: {2} mp'
     xpMainName = 'A fő lemezkép menüneve'
-    logXpMainName = 'Rendszerindítási menü ({0}): a fő lemezkép „{1}” néven jelenik meg'
+    logXpMainName = 'Rendszerindítási menü ({0}): a fő lemezkép "{1}" néven jelenik meg'
     logXpMainKept = 'Rendszerindítási menü ({0}): a fő lemezképnek {1} saját bejegyzése van, a nevük megmaradt'
     logXpToolsFound = 'További ISO: {0} BIOS-eszköz található'
     logXpToolsName = '{0}: {1} eszköz'
     logXpToolsMain = '{0}: a BIOS-eszközök a főmenübe kerülnek (a fő lemezkép rendszerindításkezelője, {1}, esetleg nem jelenít meg eszközök menüt)'
-    logXpTool = 'Rendszerindítási menü (BIOS): „{0}” eszköz -> \{1}'
+    logXpTool = 'Rendszerindítási menü (BIOS): "{0}" eszköz -> \{1}'
     tgEmpty = 'Üres UEFI:NTFS meghajtó (lemezkép nélkül)'
     infoEmpty = 'Nem kerül másolásra lemezkép. Másolja a saját rendszerindító fájljait és eszközeit az NTFS-partícióra utólag.'
     hintEmpty = 'Rejtett UEFI:NTFS partíció + üres fő partíció. MBR esetén a \bootmgr BIOS-on is elindul.'
@@ -2523,235 +2523,235 @@ Ez az ISO nem indít WIM-fájlt a Windows Rendszerindításkezelőjén keresztü
     logBiosGpt = 'GPT: a meghajtó csak UEFI-n indul (a BIOS-hoz válassza az MBR-t)'
     stDoneEmpty = 'Kész. Másolja a rendszerindító fájljait és eszközeit ide: {0}'
     ttFolder = 'Mappa használata ISO helyett (kibontott ISO, pl. Sergei Strelec)'
-    pickFolder = 'Válassza ki egy kibontott ISO mappáját (amelyben bootmgr, efi vagy sources van)'
-    errDropType = 'Ez a fájl nem használható. Használjon ISO-képfájlt vagy mappát (install.wim / install.esd csak fő képfájlként).'
+    pickFolder = 'Válassza ki a kibontott ISO mappáját (amely a bootmgr, efi vagy sources mappát/fájlt tartalmazza)'
+    errDropType = 'Ez a fájl nem használható. Használjon ISO képfájlt vagy mappát (install.wim / install.esd csak fő képfájlként).'
     errDropOne = 'Egyszerre csak egy fájlt vagy mappát húzzon ide.'
     btnTools = 'Eszközök'
-    mnuManage = 'ISO/WIM hozzáadása / eltávolítása egy kész USB-meghajtón'
+    mnuManage = 'ISO/WIM hozzáadása vagy eltávolítása előkészített USB-meghajtóról'
     mnuRestore = 'USB-meghajtó visszaállítása normál meghajtóvá'
     mnuUnattend = 'AutoUnattend.xml fájl létrehozása'
     xpAddDir = 'Mappa hozzáadása...'
-    xpPickDir = 'Válassza ki egy kibontott WinPE vagy Windows telepítő ISO mappáját'
-    uxDrivers = 'Illesztőprogramok hozzáadása (Intel RST / VMD, NVMe, hálózat ...), a telepítő maga tölti be őket:'
-    btnDrvHost = 'E PC illesztőprogramjai'
-    drvHost = 'E PC illesztőprogramjai'
-    pickDrv = 'Válassza ki az illesztőprogramok mappáját (.inf fájlok; az almappákat is átnézi)'
+    xpPickDir = 'Válassza ki a kibontott WinPE vagy Windows telepítő ISO mappáját'
+    uxDrivers = 'Illesztőprogramok hozzáadása (Intel RST / VMD, NVMe, hálózat...), a telepítő automatikusan betölti azokat:'
+    btnDrvHost = 'A számítógép illesztőprogramjai'
+    drvHost = 'A számítógép illesztőprogramjai'
+    pickDrv = 'Válassza ki az illesztőprogram mappáját (.inf fájlok; az almappákat is keresi)'
     errDrvNone = 'Nem található illesztőprogram (.inf fájl).'
     stDrivers = 'Illesztőprogramok hozzáadása...'
-    logDrvCopy = 'Illesztőprogramok: {0} .inf fájl átmásolva ide: {1}'
-    logDrvHost = 'E számítógép illesztőprogramjai: {0} csomag exportálva ({1})'
-    logDrvWtg = 'Illesztőprogramok: {0} illesztőprogram hozzáadva a Windows To Go-hoz'
-    logDrvFail = 'Az illesztőprogramokat nem sikerült hozzáadni: {0}'
+    logDrvCopy = 'Illesztőprogramok: {0} .inf fájl másolva ide: {1}'
+    logDrvHost = 'A számítógép illesztőprogramjai: {0} csomag exportálva ({1})'
+    logDrvWtg = 'Illesztőprogramok: {0} illesztőprogram hozzáadva a Windows To Go rendszerhez'
+    logDrvFail = 'Az illesztőprogramok hozzáadása sikertelen: {0}'
     btnUbCreate = 'Létrehozás...'
-    ubTitle = 'AutoUnattend.xml létrehozása'
-    ubSub = 'Amit itt kitölt, arra a telepítés során automatikusan válaszol'
-    ubName = 'Számítógépnév'
+    ubTitle = 'AutoUnattend.xml készítő'
+    ubSub = 'Az itt megadott adatokra a telepítő automatikusan válaszol'
+    ubName = 'Számítógép neve'
     ubKey = 'Termékkulcs'
     ubTz = 'Időzóna'
-    ubUi = 'A Windows megjelenítési nyelve'
+    ubUi = 'Windows megjelenítési nyelve'
     ubKbd = 'Billentyűzet'
     ubFmt = 'Területi formátum'
-    ubAsk = 'Kérdezze meg telepítéskor'
+    ubAsk = 'Kérdezzen rá a telepítés során'
     ubUsers = 'Helyi felhasználói fiókok (felhasználónév / jelszó, az üres sorok kimaradnak)'
     ubAdmin = 'Rendszergazda'
     ubDisk = 'A 0. lemez particionálása'
-    ubDiskAsk = 'Kérdezze meg telepítéskor'
-    ubDiskGpt = '0. lemez törlése, GPT (UEFI)'
-    ubDiskMbr = '0. lemez törlése, MBR (BIOS)'
+    ubDiskAsk = 'Kérdezzen rá a telepítés során'
+    ubDiskGpt = 'A 0. lemez törlése, GPT (UEFI)'
+    ubDiskMbr = 'A 0. lemez törlése, MBR (BIOS)'
     ubDiskWarn = 'GPT vagy MBR esetén a telepítő kérdés nélkül törli az első lemezt (0. lemez), és arra telepíti a Windowst.'
-    ubReq = 'TPM-, Secure Boot- és RAM-ellenőrzés eltávolítása'
-    ubMsa = 'Ne kelljen Microsoft-fiók'
+    ubReq = 'TPM, Biztonságos rendszerindítás és RAM ellenőrzések eltávolítása'
+    ubMsa = 'Nincs szükség Microsoft-fiókra'
     ubPrivacy = 'Adatvédelmi kérdések kihagyása'
     ubBitLocker = 'Automatikus BitLocker kikapcsolása'
-    ubCmds = 'Az első bejelentkezéskor futó parancsok (soronként egy)'
+    ubCmds = 'Első bejelentkezéskor futtatandó parancsok (soronként egy)'
     ubSave = 'Mentés...'
     ubSaved = 'AutoUnattend.xml mentve:
 {0}'
-    errUbName = 'A számítógépnév legfeljebb 15 karakter lehet (betűk, számjegyek és kötőjel), és nem állhat csak számjegyekből.
+    errUbName = 'A számítógép neve legfeljebb 15 karakter hosszú lehet (betűk, számjegyek és kötőjel), és nem állhat kizárólag számjegyekből.
 
-Csak * : a Windows véletlen nevet ad.
-ARD-* : ARD- és 5 véletlen számjegy (ARD-*** : 3 számjegy), minden gépen más.'
-    errUbKey = 'A termékkulcs formája XXXXX-XXXXX-XXXXX-XXXXX-XXXXX kell legyen.'
-    errUbPwd = 'Jelszót adott meg felhasználónév nélkül.'
-    errUbDup = 'A(z) „{0}” felhasználónév többször szerepel.'
+* egyedül: a Windows véletlenszerű nevet választ.
+ARD-* : ARD- után 5 véletlenszerű számjegy (ARD-*** : 3 számjegy), minden gépen eltérő.'
+    errUbKey = 'A termékkulcsnak XXXXX-XXXXX-XXXXX-XXXXX-XXXXX formátumúnak kell lennie.'
+    errUbPwd = 'Jelszó lett megadva felhasználónév nélkül.'
+    errUbDup = 'A(z) "{0}" felhasználónév többször szerepel.'
     ubDark = 'Sötét téma'
-    ubExt = 'Fájlkiterjesztések megjelenítése'
-    ubApps = 'Beépített appok eltávolítása'
-    ubAds = 'Reklámok és javaslatok ki'
-    ubPick = 'Választás...'
+    ubExt = 'Fájlnévkiterjesztések megjelenítése'
+    ubApps = 'Beépített alkalmazások eltávolítása'
+    ubAds = 'Hirdetések és javaslatok kikapcsolása'
+    ubPick = 'Tallózás...'
     apTitle = 'Start menü és alkalmazások'
-    apSub = 'Válassza ki a Starthoz rögzítendő és az eltávolítandó alkalmazásokat'
-    apPins = 'Starthoz rögzítve'
+    apSub = 'Válassza ki a Start menüre kitűzött és az eltávolítandó alkalmazásokat'
+    apPins = 'Start menüre kitűzve'
     apRemove = 'Eltávolítandó alkalmazások'
-    apNote = 'A WhatsApp, LinkedIn, Adobe Express és hasonló reklámparancsikonok soha nem lesznek rögzítve. Az alkalmazások minden új fiókból törlődnek.'
+    apNote = 'A népszerűsített parancsikonok, például a WhatsApp, a LinkedIn és az Adobe Express soha nem lesznek kitűzve. Az alkalmazások minden új fiók esetében el lesznek távolítva.'
     pnExplorer = 'Fájlkezelő'
-    pnSettings = 'Gépház'
+    pnSettings = 'Beállítások'
     pnPhotos = 'Fényképek'
     pnCalc = 'Számológép'
     pnNotepad = 'Jegyzettömb'
-    pnSnip = 'Kivágóeszköz'
+    pnSnip = 'Képmetsző'
     rmNews = 'Hírek'
     rmWeather = 'Időjárás'
-    rmBing = 'Bing Keresés, Pénzügy, Sport'
+    rmBing = 'Bing keresés, Pénzügy, Sport'
     rmTips = 'Tippek'
-    rmHelp = 'Segítség kérése'
-    rmMaps = 'Térképek'
+    rmHelp = 'Súgó kérése'
+    rmMaps = 'Térkép'
     rmFeedback = 'Visszajelzési központ'
     rmMedia = 'Médialejátszó, Filmek és TV'
-    rmOld = 'Régi Windows 10 appok'
-    mnuHash = 'ISO ellenőrzőösszeg (MD5 / SHA-1 / SHA-256)'
-    mnuTest = 'USB-meghajtó kapacitás- és írásteszt'
-    mnuPeBoot = 'WinPE hozzáadása egy rendszerindító menühöz'
+    rmOld = 'Régi Windows 10-alkalmazások'
+    mnuHash = 'ISO-ellenőrzőösszeg (MD5 / SHA-1 / SHA-256)'
+    mnuTest = 'USB-meghajtó kapacitás- és írástesztje'
+    mnuPeBoot = 'WinPE hozzáadása rendszerindítási menühöz'
     hsTitle = 'Ellenőrzőösszeg'
-    hsSub = 'Egy fájl MD5, SHA-1 és SHA-256 értéke, összevetve egy közzétett értékkel'
+    hsSub = 'Egy fájl MD5-, SHA-1- és SHA-256-értéke egy közzétett értékkel összehasonlítva'
     hsFile = 'Fájl (ISO, WIM, ...)'
     hsCompare = 'Közzétett érték (illessze be ide)'
-    hsCalc = 'Számítás'
+    hsCalc = 'Kiszámítás'
     hsMatch = 'Egyezik ({0}).'
-    hsNoMatch = 'A három érték egyikével sem egyezik.'
+    hsNoMatch = 'Egyik értéknek sem felel meg.'
     hsDone = 'Kész {0} másodperc alatt.'
     fltHash = 'Lemezképek'
     tsTitle = 'Kapacitás- és írásteszt'
-    tsSub = 'Megtalálja a hamis méretű meghajtókat és a hibás területeket'
+    tsSub = 'Felderíti a hamis kapacitású meghajtókat és azokat a területeket, amelyekre nem lehet írni'
     tsMode = 'Teszt'
-    tsQuick = 'Gyors (mintavétel)'
-    tsFull = 'Teljes (az egész meghajtó)'
-    tsNoteQuick = 'A meghajtó egészén elosztott legalább 512 darab 1 MB-os terület kerül kiírásra és visszaolvasásra. Megtalálja a legtöbb, a valósnál nagyobb méretet mutató meghajtót, és néhány percig tart; a teljes teszt mindet megtalálja.'
-    tsNoteFull = 'Minden szektor kiírásra és visszaolvasásra kerül. A hibás területeket is megtalálja, de sokáig tart: nagyjából kétszer annyi ideig, mint a meghajtó egyszeri feltöltése.'
+    tsQuick = 'Gyors (minták)'
+    tsFull = 'Teljes (teljes meghajtó)'
+    tsNoteQuick = 'Legalább 512 darab, a teljes meghajtón elosztott 1 MB-os helyre történik írás és visszaolvasás. Ez megtalálja a legtöbb olyan meghajtót, amely a valódinál nagyobb tárhelyet mutat, és néhány percet vesz igénybe; a teljes teszt mindegyiket megtalálja.'
+    tsNoteFull = 'Minden szektorra történik írás és visszaolvasás. Ez a hibás helyeket is megtalálja, de sokáig tart: körülbelül kétszer annyi ideig, amennyi a meghajtó egyszeri megtöltéséhez szükséges.'
     btnTsStart = 'Teszt indítása'
     logTsStart = 'Kapacitás- és írásteszt: {0} ({1})'
-    stTsClean = 'A meghajtó törlése...'
+    stTsClean = 'Meghajtó törlése...'
     stTsWrite = 'Írás'
     stTsRead = 'Visszaolvasás'
-    logTsInfo = 'A meghajtó mérete {0}; {1} blokk, összesen {2}'
+    logTsInfo = 'Meghajtó mérete: {0}; {1} blokk, összesen {2}'
     logTsIoErr = 'Írási hiba itt: {0}: {1}'
-    logTsIoStop = 'Korai leállítás {0} egymást követő I/O-hiba után itt ({1}): {2}'
-    logTsBad = '{0} blokk nem úgy olvasható vissza, ahogy kiírásra került. Működő terület: {1}'
-    stTsBad = 'A meghajtó {0} méretet mutat, de csak kb. {1} működik. Ekkora partíció készült; ne tároljon rajta többet.'
-    stTsDead = 'A meghajtó {0} méretet mutat, de nem tartotta meg a kiírt adatokat. Ne használja.'
-    stTsOk = 'A teszt sikeres: a teljes {0} kiírásra és visszaolvasásra került. A meghajtó újra formázva.'
-    stTsOkQuick = 'A gyorsteszt sikeres: a meghajtó a teljes méretén ({0}) megtartja az adatokat. A meghajtó újra formázva.'
-    logTsCancel = 'A teszt leállt. A meghajtón most nincs partíció; használja az "USB-meghajtó visszaállítása normál meghajtóvá" lehetőséget.'
-    pbTitle = 'WinPE a rendszerindító menüben'
-    pbSub = 'A WinPE a számítógép vagy egy Windows To Go lemez rendszerindító menüjébe kerül'
-    pbTarget = 'Rendszerindító menü'
-    pbThisPc = 'Ez a számítógép  ·  Windows rendszerindító-kezelő ({0})'
-    errPbStore = 'Ezen a lemezen nem található rendszerindító menü (BCD).'
-    errPbNoEntD = 'Ebben a forrásban nincs olyan WIM-bejegyzés, amelyet ez a lemez ({0}, {1}) el tud indítani.'
-    errPbArchD = 'Ez a WIM {0}; a lemez rendszerindító menüje ({2}) csak {1} rendszert indít.'
-    pbList = 'A WinBoot Studióval hozzáadott WinPE-bejegyzések'
-    pbNone = 'Még nincs bejegyzés.'
+    logTsIoStop = 'Korai leállás {0} egymást követő I/O-hiba után itt: {1}: {2}'
+    logTsBad = '{0} blokk nem jött vissza a leírt módon. Működő terület: {1}'
+    stTsBad = 'A meghajtó {0} méretet mutat, de csak körülbelül {1} működik. Ekkora méretű partíció lett létrehozva; ne tároljon rajta többet.'
+    stTsDead = 'A meghajtó {0} méretet mutat, de nem őrizte meg a ráírt adatokat. Ne használja.'
+    stTsOk = 'A teszt sikeres: mind a(z) {0} lett írva és visszaolvasva. A meghajtó újra lett formázva.'
+    stTsOkQuick = 'A gyors teszt sikeres: a meghajtó a teljes méretén ({0}) megőrzi az adatokat. A meghajtó újra lett formázva.'
+    logTsCancel = 'A teszt leállítva. A meghajtónak most nincs partíciója; használja az "USB-meghajtó visszaállítása normál meghajtóra" lehetőséget.'
+    pbTitle = 'WinPE a rendszerindítási menüben'
+    pbSub = 'A WinPE hozzáadásra kerül ennek a számítógépnek vagy egy Windows To Go lemeznek a rendszerindítási menüjéhez; nincs lemez formázva'
+    pbTarget = 'Rendszerindítási menü'
+    pbThisPc = 'Ez a számítógép  ·  Windows rendszerindító kezelő ({0})'
+    errPbStore = 'Nem található rendszerindítási menü (BCD) ezen a lemezen.'
+    errPbNoEntD = 'Ez a forrás nem tartalmaz olyan WIM-bejegyzést, amelyről ez a lemez ({0}, {1}) el tudna indulni.'
+    errPbArchD = 'Ez a WIM: {0}; ennek a lemeznek a rendszerindító menüje ({2}) csak a következővel indul: {1}.'
+    pbList = 'WinBoot Studio segítségével hozzáadott WinPE-bejegyzések'
+    pbNone = 'Még nincsenek bejegyzések.'
     pbWim = 'WinPE-forrás: WIM, ISO vagy kibontott ISO-mappa'
-    pbSrcHint = 'Tallózás: WinPE WIM- vagy ISO-fájl. Mappa ikon: kibontott ISO-mappa olyan WinPE-khez, amelyek a WIM-ek melletti saját mappáikat használják (pl. Sergei Strelec \SSTR mappája).'
-    pbName = 'Név a rendszerindító menüben'
+    pbSrcHint = 'Tallózás: egy WinPE WIM- vagy ISO-fájl. Mappa ikon: egy kibontott ISO-mappa olyan WinPE-rendszerekhez, amelyek a WIM-fájlok mellett saját mappáikat használják (például a Sergei Strelec \SSTR mappája).'
+    pbName = 'Név a rendszerindítási menüben'
     pbPart = 'Másolás ide'
-    pbTimeout = 'Várakozás (mp)'
+    pbTimeout = 'Menü várakozási ideje (mp)'
     pbAdd = 'Hozzáadás'
     pbFree = '{0} szabad'
     pbNoPart = 'Nincs megfelelő partíció'
-    pbNote = 'A WIM-fájlok a \WinBoot mappába kerülnek; a más mappákat is tartalmazó ISO (pl. \SSTR) a partíció gyökerébe, ugyanarra az útvonalra. Ne törölje és ne helyezze át ezeket a fájlokat; eltávolításukhoz használja ezt az ablakot. A BCD-ről minden módosítás előtt mentés készül a ProgramData\WinBoot Studio mappába.'
-    pbLocked = 'BitLockerrel titkosítva, nem szerepel a listán: {0}. A rendszerindító-kezelő nem tud fájlt olvasni ezekről a partíciókról.'
-    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  rendszerindító lemezkép {3}'
+    pbNote = 'A WIM-fájlok a \WinBoot mappába kerülnek; A más mappákat (például \SSTR) tartalmazó ISO a partíció gyökerébe kerül a megfelelő elérési utakon. Ne törölje és ne helyezze át ezeket a fájlokat; használja ezt az ablakot az eltávolításukhoz. A BCD minden módosítás előtt biztonsági mentésként a ProgramData\WinBoot Studio mappába kerül.'
+    pbLocked = 'BitLockerrel titkosítva, nincs listázva: {0}. A rendszerindító kezelő nem tud fájlokat olvasni ezekről a partíciókról.'
+    pbWimInfo = '{0}  ·  {1}  ·  {2}  ·  {3}. rendszerindító kép'
     errPbWim = 'Ez nem WIM-fájl.'
-    errPbBoot = 'Ebben a WIM-ben nincs rendszerindító lemezkép (mint az install.wim-ben). A rendszerindító menüből csak WinPE WIM-ek indíthatók, például a boot.wim vagy a Sergei Strelec WIM-jei.'
-    errPbArch = 'Ez a WIM {0}; ez a számítógép ({2}) csak {1} rendszert indít.'
-    errPbSpace = 'Nincs elég szabad hely a(z) {0} meghajtón a WIM számára ({1}).'
+    errPbBoot = 'Ez a WIM-fájl nem tartalmaz rendszerindító képet (például install.wim). A rendszerindítási menüből csak WinPE WIM-fájlok indíthatók el, például a boot.wim vagy a Sergei Strelec WIM-fájljai.'
+    errPbArch = 'Ez a WIM: {0}; ez a PC ({2}) csak ezt indítja el: {1}.'
+    errPbSpace = 'Nincs elég szabad hely itt: {0} a WIM-fájlhoz ({1}).'
     errPbSdi = 'A boot.sdi nem található a Windows mappában.'
-    errPbBcd = 'A bcdedit hibát jelzett: {0}'
-    askPbRemove = 'Eltávolítja a(z) "{0}" bejegyzést a rendszerindító menüből? A hozzá másolt fájlok is törlődnek.'
-    logPbBackup = 'A rendszerindító menü mentve: {0}'
-    logPbRemoved = 'Eltávolítva a rendszerindító menüből: {0}'
-    msgPbRemoved = '"{0}" eltávolítva a rendszerindító menüből. A bejegyzései és a csak hozzá másolt fájlok törölve.'
-    logPbAdded = 'Hozzáadva a rendszerindító menühöz: {0} {1} ({2})'
-    logPbLegacy = 'A lemez {0} rendszerindító menüje szöveges (Legacy) lett: a Windows indulása előtt jelenik meg'
-    logPbTools = '{0} DOS-eszköz hozzáadva a BIOS rendszerindító menü Eszközök részéhez (csak BIOS): {1}'
-    logPbPlain = '{0} rendszerindító menü: {1} WinPE-bejegyzés a lemez saját partíciójára mutat, nem a számítógép VHD-fájljára'
-    logNoMemtest = '{0} rendszerindító menü: a Windows memóriadiagnosztika kimaradt, a Windows-lemezképben nincs hozzá memóriateszt'
-    logBcdRetry = 'A BCDBoot sikertelen (kilépési kód: {0}); újrapróbálkozás a lemezkép saját bcdboot.exe fájljával...'
-    logPbStart = 'WinPE a rendszerindító menüben: {0} ({1} -> {2})'
-    stPbCopy = 'A fájlok másolása...'
-    stPbBcd = 'A rendszerindító menü írása...'
-    stPbDone = '"{0}" hozzáadva a rendszerindító menühöz. A következő indításkor jelenik meg.'
+    errPbBcd = 'A bcdedit sikertelen: {0}'
+    askPbRemove = 'Eltávolítja a(z) "{0}" bejegyzést a rendszerindítási menüből? A hozzá másolt fájlok is törlésre kerülnek.'
+    logPbBackup = 'Rendszerindítási menü biztonsági mentése elkészült: {0}'
+    logPbRemoved = 'Eltávolítva a rendszerindítási menüből: {0}'
+    msgPbRemoved = 'A(z) "{0}" el lett távolítva a rendszerindítási menüből. A bejegyzései és a kizárólag hozzá másolt fájlok törlésre kerültek.'
+    logPbAdded = 'Hozzáadva a rendszerindítási menühöz: {0} {1} ({2})'
+    logPbLegacy = 'A lemez {0} rendszerindítási menüje szöveges (Legacy) módra lett állítva: a Windows indulása előtt jelenik meg'
+    logPbTools = '{0} DOS-eszköz hozzáadva a BIOS rendszerindítási menüjének Eszközök részéhez (csak BIOS): {1}'
+    logPbPlain = '{0} rendszerindítási menü: {1} WinPE-bejegyzés magára a lemezen lévő partícióra mutat, nem pedig a VHD-fájlra ezen a számítógépen'
+    logNoMemtest = '{0} rendszerindítási menü: a Windows Memóriadiagnosztika kimaradt, a Windows-lemezkép nem tartalmaz hozzá memóriatesztet'
+    logBcdRetry = 'A BCDBoot sikertelen (kilépési kód: {0}); Újrapróbálkozás a lemezkép saját bcdboot.exe fájljával...'
+    logPbStart = 'WinPE a rendszerindítási menüben: {0} ({1} -> {2})'
+    stPbCopy = 'Fájlok másolása...'
+    stPbBcd = 'Rendszerindítási menü írása...'
+    stPbDone = 'A(z) "{0}" hozzá lett adva a rendszerindítási menühöz. A következő indításkor jelenik meg.'
     pbRowInfo = '{0} bejegyzés  ·  {1}'
     pbIsoInfo = '{0}  ·  {1} bejegyzés kiválasztva  ·  {2}'
-    errPbWin = 'A Windows telepítő ISO-k nem támogatottak: a merevlemezről indítva a telepítő nem találja az install.wim fájlt. Válasszon WinPE ISO-t, annak kibontott mappáját vagy egy WinPE WIM-et.'
-    errPbNoEnt = 'Ebben a forrásban nincs olyan WIM-bejegyzés, amelyet ez a számítógép ({0}, {1}) el tud indítani.'
-    errPbConflict = 'Ezek a fájlok már ott vannak a partíció gyökerében, és nem a WinBoot Studio tette oda őket, ezért nem lesznek felülírva:
+    errPbWin = 'A Windows telepítő ISO-fájljai nem támogatottak: merevlemezről indítva a telepítő nem találja az install.wim fájlt. Válasszon WinPE ISO-fájlt, annak kibontott mappáját vagy WinPE WIM-fájlt.'
+    errPbNoEnt = 'Ez a forrás nem tartalmaz olyan WIM-bejegyzést, amelyről ez a számítógép ({0}, {1}) el tudna indulni.'
+    errPbConflict = 'Ezek a fájlok már a partíció gyökerében találhatók, és nem a WinBoot Studio helyezte oda őket, ezért nem kerülnek felülírásra:
 
 {0}
 
 Válasszon másik partíciót.'
-    logPbFiles = '{0} fájl másolandó ({1}); egy másik forrásból már meglévő {2} fájl közösen használva'
+    logPbFiles = '{0} másolandó fájl ({1}); A már ott lévő {2} fájl felhasználása egy másik forrásból történik'
     fltPe = 'WinPE WIM / ISO'
     fltPeWim = 'WinPE WIM'
     infoWimPe = 'WinPE WIM  |  {0}  |  {1}  |  {2}
-Boot/EFI automatikus (csak önálló WinPE)'
-    stWimBoot = 'Rendszerindító és EFI fájlok létrehozása...'
-    logWimBoot = 'Rendszerindító fájlok létrehozva a Windowsból ({0}): {1}'
-    errWimPkg = 'Ez a WIM-fájl egy olyan mappában van, amely más rendszerindító vagy eszközfájlokat tartalmaz ({0}). Csak a WIM használatával ezek kimaradnának; válassza inkább az ISO-fájlt vagy a mappát.'
-    errWimSetup = 'Ez egy Windows-telepítő boot.wim, amely önmagában nem tudja telepíteni a Windowst. Válassza inkább a Windows ISO-fájlt vagy a kibontott telepítőmappát.'
-    errWimExtPkg = 'Ez a WinPE ({0}) az ISO külső eszközmappáira támaszkodik, és nem használható önálló WIM-ként. Válassza inkább az ISO-fájlt vagy a kibontott mappát.'
-    errWimNoBoot = 'Ehhez a WIM-hez ({0}) szükséges Windows rendszerindító fájlok ezen a {1} gépen nem érhetők el.'
-    errWimNoUefi = 'Ehhez a {0} WIM-hez nem hozhatók létre UEFI rendszerindító fájlok ezen a {1} gépen. Válassza inkább az MBR (BIOS) beállítást.'
+A Boot/EFI automatikusan létrejött (csak önálló WinPE esetén)'
+    stWimBoot = 'Boot- és EFI-fájlok létrehozása...'
+    logWimBoot = 'A rendszerindító fájlok a Windowsból jöttek létre ({0}): {1}'
+    errWimPkg = 'Ez a WIM-fájl egy olyan mappában található, amely más rendszerindító vagy eszközfájlokat tartalmaz ({0}). A WIM önálló használata ezeket a fájlokat kihagyná; válassza helyette az ISO-fájlt vagy a mappát.'
+    errWimSetup = 'Ez egy Windows Telepítő boot.wim fájl, és önmagában nem tudja telepíteni a Windowst. Válassza helyette a Windows ISO-fájlt vagy a kicsomagolt telepítési mappát.'
+    errWimExtPkg = 'Ez a WinPE ({0}) külső eszköztár-mappáktól függ az ISO-fájljából, ezért nem használható önálló WIM-ként. Válassza helyette az ISO-fájlt vagy a kicsomagolt mappát.'
+    errWimNoBoot = 'Ehhez a WIM-hez ({0}) tartozó Windows rendszerindító fájlok nem érhetők el ezen a(z) {1} PC-n.'
+    errWimNoUefi = 'Ehhez a(z) {0} WIM-hez nem hozhatók létre UEFI rendszerindító fájlok ezen a(z) {1} PC-n. Válassza helyette az MBR (BIOS) lehetőséget.'
     ubIcons = 'Megjelenítendő asztali ikonok'
-    ubIcoPc = 'Ez a gép'
+    ubIcoPc = 'Ez a számítógép'
     ubIcoUser = 'Felhasználói fájlok'
     ubIcoNet = 'Hálózat'
     ubIcoCp = 'Vezérlőpult'
-    ubWifiName = 'Wi-Fi hálózat neve (nem kötelező)'
-    ubWifiPwd = 'Wi-Fi jelszó (üres: nyílt hálózat)'
-    errUbWifi = 'Wi-Fi: a hálózat neve legfeljebb 32 karakter, a jelszó 8–63 karakter lehet (nyílt hálózatnál üres).'
+    ubWifiName = 'Wi-Fi-hálózat neve (nem kötelező)'
+    ubWifiPwd = 'Wi-Fi-jelszó (üres: nyílt hálózat)'
+    errUbWifi = 'Wi-Fi: a hálózat neve legfeljebb 32 karakter hosszú lehet, a jelszó 8–63 karakteres (nyílt hálózathoz üresen hagyható).'
     ubLoad = 'Beállítások betöltése...'
     ubStore = 'Beállítások mentése...'
-    errUbLoad = 'Ez a fájl nem olvasható be a készítő beállításaiként.'
-    mgTitle = 'ISO/WIM hozzáadása / eltávolítása'
-    mgSub = 'Formázás nélkül módosítja egy WinBoot Studio-val készített meghajtó ISO/WIM fájljait'
-    mgList = 'ISO-k a rendszerindító menüben (X eltávolít, a nyilak a sorrendet módosítják)'
-    mgMain = 'Fő képfájl: {0}'
-    mgNone = 'Ezen a meghajtón nincs további ISO.'
+    errUbLoad = 'Ez a fájl nem olvasható be készítői beállításokként.'
+    mgTitle = 'ISO/WIM hozzáadása vagy eltávolítása'
+    mgSub = 'Módosítja a WinBoot Studio segítségével előkészített meghajtón lévő ISO/WIM fájlokat a meghajtó formázása nélkül'
+    mgList = 'ISO-fájlok a rendszerindítási menüben (az X eltávolít egyet, a nyilak megváltoztatják a sorrendet)'
+    mgMain = 'Fő lemezkép: {0}'
+    mgNone = 'Nincs extra ISO-fájl ezen a meghajtón.'
     mgOld = '{0}  ·  régebbi verzióval hozzáadva, nem távolítható el'
-    mgRemoving = 'el lesz távolítva'
-    mgKeep = 'Maradjon így'
+    mgRemoving = 'eltávolításra kerül'
+    mgKeep = 'Megtartás változatlan formában'
     mgLogDef = 'alapértelmezett:'
     mgLogWait = 'várakozás:'
-    mgBypass = 'A Windows 11 követelményeinek eltávolítása az új Windows telepítő ISO-kból'
+    mgBypass = 'A Windows 11 követelményeinek eltávolítása az új Windows telepítő ISO-fájlokból'
     btnMgApply = 'Alkalmaz'
-    errMgNothing = 'Nincs mit módosítani.'
-    errMgWtg = 'Windows To Go meghajtóhoz nem lehet ISO-t hozzáadni vagy onnan eltávolítani.'
-    errMgChanged = 'A meghajtó partíciói megváltoztak, miután a WinBoot Studio előkészítette; ISO/WIM fájlok nem adhatók hozzá és nem távolíthatók el.'
-    errMgNoBcd = 'Ezen a meghajtón nem található rendszerindító menü (BCD).'
+    errMgNothing = 'Nincs módosítható elem.'
+    errMgWtg = 'ISO-fájlok nem adhatók hozzá Windows To Go meghajtóhoz, és nem is távolíthatók el onnan.'
+    errMgChanged = 'A meghajtó partíciói megváltoztak, miután a WinBoot Studio előkészítette; ISO/WIM fájlok nem adhatók hozzá vagy távolíthatók el.'
+    errMgNoBcd = 'Nem található rendszerindítási menü (BCD) ezen a meghajtón.'
     errMgSpace = 'Nincs elég szabad hely itt: {0}: {1:N2} GB szükséges, {2:N2} GB szabad.'
     errMgBootSpace = 'Nincs elég szabad hely a FAT32 rendszerindító partíción ({0}): {1:N2} GB szükséges, {2:N2} GB szabad.
 
-Ha később nagy ISO/WIM fájlokat szeretne hozzáadni, készítse elő az USB-meghajtót FAT32 + NTFS helyett UEFI:NTFS elrendezéssel.'
-    warnMgRemove = 'Ezek az ISO-k és fájljaik törlődnek a meghajtóról:
+Ha később nagy ISO/WIM-fájlokat szeretne hozzáadni, készítse elő az USB-meghajtót a FAT32 + NTFS helyett UEFI:NTFS partíciókiosztással.'
+    warnMgRemove = 'Ezek az ISO-fájlok és a hozzájuk tartozó fájlok el lesznek távolítva a meghajtóról:
 
 {0}
 
 Folytatja?'
-    stMgRemove = 'ISO-k eltávolítása...'
+    stMgRemove = 'ISO-fájlok eltávolítása...'
     logMgStart = 'ISO-k hozzáadása / eltávolítása: {0} | {1}'
-    logMgRemoved = 'Eltávolítva: {0} ({1} fájl, {2} rendszerindító menüpont)'
-    logMgKept = '{0}: {1} fájlt egy másik ISO is használ, ezek megmaradtak'
+    logMgRemoved = 'Eltávolítva: {0} ({1} fájl, {2} rendszerindítási menübejegyzés)'
+    logMgKept = '{0}: {1} fájlt más ISO is használ, ezért megmaradtak'
     logMgAdded = 'Hozzáadva: {0}'
-    logMgOrder = 'Rendszerindító menü ({0}): a további ISO-k sorrendje megváltozott'
-    logMgRename = 'Átnevezve: {0} > {1}'
-    logMgDefault = 'Rendszerindító menü ({0}): az alapértelmezett bejegyzés most {1}'
-    logMgTimeout = 'Rendszerindító menü ({0}): várakozás {1} mp'
-    stMgDone = 'Kész. A meghajtó ISO-i frissültek.'
+    logMgOrder = 'Rendszerindítási menü ({0}): az extra ISO-fájlok sorrendje megváltozott'
+    logMgRename = 'Átnevezve: {0} -> {1}'
+    logMgDefault = 'Rendszerindítási menü ({0}): az alapértelmezett bejegyzés mostantól: {1}'
+    logMgTimeout = 'Rendszerindítási menü ({0}): a várakozási idő {1} másodpercre állítva'
+    stMgDone = 'Kész. A meghajtón lévő ISO-fájlok frissítve lettek.'
     rsTitle = 'Meghajtó visszaállítása'
-    rsSub = 'Törli a meghajtót, és egy partíciós normál meghajtót készít belőle'
+    rsSub = 'Törli a meghajtót, és egyetlen partícióval rendelkező normál meghajtóvá alakítja'
     rsFs = 'Fájlrendszer'
-    rsWbs = 'Ez a meghajtó WinBoot Studio-val készült.'
-    rsOther = 'Ez a meghajtó nem WinBoot Studio-val készült.'
+    rsWbs = 'Ezt a meghajtót a WinBoot Studio készítette elő.'
+    rsOther = 'Ezt a meghajtót nem a WinBoot Studio készítette elő.'
     btnRsStart = 'Visszaállítás'
-    errRsFat32 = 'A FAT32 csak 2 TB-os meghajtóig használható. Válassza az exFAT vagy az NTFS lehetőséget.'
-    askRsFat32 = 'FAT32-n egyetlen fájl sem lehet 4 GB-nál nagyobb. Nagyobb fájlokhoz (ISO, videó, install.wim, ...) válassza az exFAT vagy az NTFS lehetőséget.
+    errRsFat32 = 'A FAT32 legfeljebb 2 TB-os meghajtókon használható. Válasszon exFAT vagy NTFS fájlrendszert.'
+    askRsFat32 = 'FAT32 fájlrendszeren egyetlen fájl nem lehet nagyobb 4 GB-nál. Nagyobb fájlokhoz (ISO-k, videók, install.wim, ...) válasszon exFAT vagy NTFS fájlrendszert.
 
-Folytatja FAT32-vel?'
-    logRsFat32 = 'A FAT32-t a WinBoot Studio hozta létre (a Windows 32 GB felett nem formáz FAT32-re): {0}'
-    stRestore = 'A meghajtó visszaállítása...'
-    stRsDone = 'Kész. A meghajtó {0} betűjellel használható'
+Folytatja a FAT32 használatával?'
+    logRsFat32 = 'A WinBoot Studio által írt FAT32 (a Windows nem formázza a 32 GB-nál nagyobb meghajtókat FAT32-re): {0}'
+    stRestore = 'Meghajtó visszaállítása...'
+    stRsDone = 'Kész. A meghajtó készen áll: {0}'
     logRsStart = 'Visszaállítás: {0} | Fájlrendszer: {1} | Címke: {2}'
     helpText = 'HASZNÁLATI ÚTMUTATÓ
 
@@ -2808,27 +2808,23 @@ Folytatja FAT32-vel?'
     ISO-mappát (pl. Sergei Strelec) használ. A további ISO-k is lehetnek mappák.
     Egy ISO vagy mappa az ablakra is húzható.
 
-11. Illesztőprogramok (telepítési beállítások): egy illesztőprogram-mappa vagy e
-    számítógép illesztőprogramjai a \$WinPEDriver$ mappába kerülnek, és a Windows
-    telepítő maga tölti be őket (nincs „Illesztőprogram betöltése” lépés).
-    Windows To Go esetén a DISM adja hozzá őket.
+11. Illesztőprogramok (telepítési beállítások): egy illesztőprogram-mappa vagy ennek a számítógépnek az illesztőprogramjai
+    a \$WinPEDriver$ mappába másolódnak, és a Windows telepítője magától betölti őket (nincs "Illesztőprogram betöltése" lépés).
+    Windows To Go esetén a DISM segítségével kerülnek hozzáadásra a telepített Windows rendszerhez.
 
 12. Eszközök menü:
-   - ISO-k hozzáadása / eltávolítása: formázás nélkül módosítja egy WinBoot Studio-val
-     készített meghajtó további ISO-it: hozzáadás, eltávolítás (X), sorrend (nyilak),
-     átnevezés, valamint az alapértelmezett bejegyzés és a menü várakozási ideje.
-     A régebbi verzióval hozzáadott ISO-k nem távolíthatók el.
+   - ISO-k hozzáadása vagy eltávolítása: a WinBoot Studio segítségével előkészített meghajtó extra ISO-fájljait módosítja a
+     meghajtó formázása nélkül: hozzáadás, eltávolítás (X), sorrendmódosítás (nyilak) vagy átnevezés, valamint az alapértelmezett
+     bejegyzés és a menü időtúllépésének beállítása. A régebbi verzióval hozzáadott ISO-fájlok nem
+     távolíthatók el.
    - USB-meghajtó visszaállítása: törli a meghajtót, és egy partíciót hoz létre.
-   - AutoUnattend.xml fájl létrehozása: számítógépnév (ARD-* = ARD- + véletlen
-     számjegyek), felhasználói fiókok, nyelv és régió, a 0. lemez particionálása, sötét
-     téma, fájlkiterjesztések, beépített appok eltávolítása és Start-rögzítések (listából választhatók), reklámok és javaslatok kikapcsolása, Wi-Fi hálózat és az első
-     bejelentkezés parancsai. A beállítások menthetők és újra betölthetők (a jelszavak
-     nem kerülnek mentésre).
-   - ISO ellenőrzőösszeg: egy fájl MD5, SHA-1 és SHA-256 értéke; összevetéshez beilleszthető
-     a közzétett érték.
-   - Kapacitás- és írásteszt: törli az USB-meghajtót, kiírja és visszaolvassa, hogy megtalálja
-     a hamis méretet és a hibás területeket (gyors: mintavétel, teljes: minden szektor), majd
-     újraformázza.
+   - AutoUnattend.xml fájl létrehozása: számítógépnév (ARD-* = ARD- + véletlen számjegyek), felhasználói fiókok, nyelv és régió,
+     a 0. lemez particionálása, sötét téma, fájlkiterjesztések, beépített appok eltávolítása és Start-rögzítések (listából választhatók),
+     reklámok és javaslatok kikapcsolása, Wi-Fi hálózat és az első bejelentkezés parancsai. A beállítások menthetők és újra betölthetők
+     (a jelszavak nem kerülnek mentésre).
+   - ISO ellenőrzőösszeg: egy fájl MD5, SHA-1 és SHA-256 értéke; összevetéshez beilleszthető a közzétett érték.
+   - Kapacitás- és írásteszt: törli az USB-meghajtót, kiírja és visszaolvassa, hogy megtalálja a hamis méretet
+     és a hibás területeket (gyors: mintavétel, teljes: minden szektor), majd újraformázza.
    - WinPE a rendszerindító menüben: formázás nélkül hozzáad egy WinPE WIM-et, ISO-t vagy
      kibontott ISO-mappát a számítógép vagy egy másik, Windowst tartalmazó lemez (Windows To Go
      meghajtó, VHD) Windows rendszerindító-kezelőjéhez; a bejegyzések eltávolíthatók.'
@@ -17670,11 +17666,23 @@ $WorkerLib = {
         if ($total -le 0) { $total = 1 }
         $done = 0.0; $last = -1000; $blocked = 0
         $buf = New-Object byte[] (4MB)
+        $dirs = @{}
+        $tmpRoot = ([IO.Path]::GetFullPath($env:TEMP)).TrimEnd('\') + '\'
         $sw = [Diagnostics.Stopwatch]::StartNew()
         foreach ($j in $Jobs) {
             Check-Cancel
             $dir = [IO.Path]::GetDirectoryName($j.Dest)
             if (!(Test-Path -LiteralPath $dir)) { [void][IO.Directory]::CreateDirectory($dir) }
+            $sd = $j.File.DirectoryName
+            if ($sd -and -not $sd.StartsWith($tmpRoot, [StringComparison]::OrdinalIgnoreCase)) {
+                $dd = $dir
+                while ($dd -and $sd -and $dd.Length -gt 3 -and $sd.Length -gt 3 -and -not $dirs.ContainsKey($dd)) {
+                    if ([IO.Path]::GetFileName($dd) -ine [IO.Path]::GetFileName($sd)) { break }
+                    $dirs[$dd] = $sd
+                    $dd = [IO.Path]::GetDirectoryName($dd)
+                    $sd = [IO.Path]::GetDirectoryName($sd)
+                }
+            }
             Log (T 'logCopy' $j.Dest)
             # a file the antivirus does not let us read (ERROR_VIRUS_INFECTED / ERROR_VIRUS_DELETED, e.g. a tool inside
             # a WinPE ISO seen as unwanted software) is left out and logged; the job goes on. Some antivirus programs
@@ -17715,7 +17723,18 @@ $WorkerLib = {
                         }
                     }
                 } finally { $out.Dispose() }
+                try {
+                    [IO.File]::SetCreationTimeUtc($j.Dest, $j.File.CreationTimeUtc)
+                    [IO.File]::SetLastWriteTimeUtc($j.Dest, $j.File.LastWriteTimeUtc)
+                } catch {}
             } finally { $in.Dispose() }
+        }
+        foreach ($dd in @($dirs.Keys | Sort-Object { $_.Length } -Descending)) {
+            try {
+                $di = [IO.DirectoryInfo]$dirs[$dd]
+                [IO.Directory]::SetCreationTimeUtc($dd, $di.CreationTimeUtc)
+                [IO.Directory]::SetLastWriteTimeUtc($dd, $di.LastWriteTimeUtc)
+            } catch {}
         }
         $sync.Percent = 100
         $sync.Detail = ''
@@ -17796,6 +17815,11 @@ $WorkerLib = {
             if ($Bypass) { Log (T 'logBootWim' $idx) }
             if ($Tag) { Log (T 'logBootWimSetup' $idx $want) }
             # the copy stays until the job ends (it is copied to the drive later); a next call gets a folder of its own
+            try {
+                $origFi = [IO.FileInfo]$Wim
+                [IO.File]::SetCreationTimeUtc($copy, $origFi.CreationTimeUtc)
+                [IO.File]::SetLastWriteTimeUtc($copy, $origFi.LastWriteTimeUtc)
+            } catch {}
             $BootWim.Keep.Add($BootWim.Dir); $BootWim.Dir = $null
             return (Get-Item -LiteralPath $copy)
         } catch {

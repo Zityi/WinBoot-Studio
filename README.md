@@ -2,7 +2,7 @@
 
 # WinBoot Studio
 
-![Version](https://img.shields.io/badge/version-5.0-6366F1?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-5.1-6366F1?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=for-the-badge&logo=windows11&logoColor=white)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE?style=for-the-badge&logo=powershell&logoColor=white)
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.x-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
@@ -22,7 +22,7 @@
 
 ## Download Link / İndirme Bağlantısı:
 
-[![Release](https://img.shields.io/badge/Release-v5.0-6366F1.svg?style=flat)](https://github.com/abdullah-erturk/WinBoot-Studio/archive/refs/heads/main.zip)
+[![Release](https://img.shields.io/badge/Release-v5.1-6366F1.svg?style=flat)](https://github.com/abdullah-erturk/WinBoot-Studio/archive/refs/heads/main.zip)
 
 > v1, v2, v3 ve v4 dosyaları [`old`](old) klasöründedir. / The v1, v2, v3 and v4 files are in the [`old`](old) folder.
 

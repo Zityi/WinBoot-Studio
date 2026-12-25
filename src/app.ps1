@@ -10,7 +10,7 @@
 #         (src\app.ps1, src\ui.cs, src\lang\*.ini, src\data\). It is UTF-8 (the launcher above reads it as UTF-8).
 
 $AppName    = 'WinBoot Studio'
-$AppVersion = '5.0'
+$AppVersion = '5.1'
 # shown in the window: 5.0 -> v5, 5.1 -> v5.1
 $AppVerText = 'v' + ($AppVersion -replace '\.0$', '')
 
@@ -580,11 +580,23 @@ $WorkerLib = {
         if ($total -le 0) { $total = 1 }
         $done = 0.0; $last = -1000; $blocked = 0
         $buf = New-Object byte[] (4MB)
+        $dirs = @{}
+        $tmpRoot = ([IO.Path]::GetFullPath($env:TEMP)).TrimEnd('\') + '\'
         $sw = [Diagnostics.Stopwatch]::StartNew()
         foreach ($j in $Jobs) {
             Check-Cancel
             $dir = [IO.Path]::GetDirectoryName($j.Dest)
             if (!(Test-Path -LiteralPath $dir)) { [void][IO.Directory]::CreateDirectory($dir) }
+            $sd = $j.File.DirectoryName
+            if ($sd -and -not $sd.StartsWith($tmpRoot, [StringComparison]::OrdinalIgnoreCase)) {
+                $dd = $dir
+                while ($dd -and $sd -and $dd.Length -gt 3 -and $sd.Length -gt 3 -and -not $dirs.ContainsKey($dd)) {
+                    if ([IO.Path]::GetFileName($dd) -ine [IO.Path]::GetFileName($sd)) { break }
+                    $dirs[$dd] = $sd
+                    $dd = [IO.Path]::GetDirectoryName($dd)
+                    $sd = [IO.Path]::GetDirectoryName($sd)
+                }
+            }
             Log (T 'logCopy' $j.Dest)
             # a file the antivirus does not let us read (ERROR_VIRUS_INFECTED / ERROR_VIRUS_DELETED, e.g. a tool inside
             # a WinPE ISO seen as unwanted software) is left out and logged; the job goes on. Some antivirus programs
@@ -625,7 +637,18 @@ $WorkerLib = {
                         }
                     }
                 } finally { $out.Dispose() }
+                try {
+                    [IO.File]::SetCreationTimeUtc($j.Dest, $j.File.CreationTimeUtc)
+                    [IO.File]::SetLastWriteTimeUtc($j.Dest, $j.File.LastWriteTimeUtc)
+                } catch {}
             } finally { $in.Dispose() }
+        }
+        foreach ($dd in @($dirs.Keys | Sort-Object { $_.Length } -Descending)) {
+            try {
+                $di = [IO.DirectoryInfo]$dirs[$dd]
+                [IO.Directory]::SetCreationTimeUtc($dd, $di.CreationTimeUtc)
+                [IO.Directory]::SetLastWriteTimeUtc($dd, $di.LastWriteTimeUtc)
+            } catch {}
         }
         $sync.Percent = 100
         $sync.Detail = ''
@@ -706,6 +729,11 @@ $WorkerLib = {
             if ($Bypass) { Log (T 'logBootWim' $idx) }
             if ($Tag) { Log (T 'logBootWimSetup' $idx $want) }
             # the copy stays until the job ends (it is copied to the drive later); a next call gets a folder of its own
+            try {
+                $origFi = [IO.FileInfo]$Wim
+                [IO.File]::SetCreationTimeUtc($copy, $origFi.CreationTimeUtc)
+                [IO.File]::SetLastWriteTimeUtc($copy, $origFi.LastWriteTimeUtc)
+            } catch {}
             $BootWim.Keep.Add($BootWim.Dir); $BootWim.Dir = $null
             return (Get-Item -LiteralPath $copy)
         } catch {
