@@ -5,6 +5,17 @@
 
 ## Sürüm geçmişi
 
+### v5.1
+
+#### İyileştirmeler
+
+- **Orijinal ISO/WIM tarih ve saatlerini koruma:** USB belleğe kopyalanan tüm dosya ve klasörlerin (Windows 11 gereksinim atlatma uygulanan `boot.wim` dahil) `CreationTime` ve `LastWriteTime` tarih/saat bilgileri artık kaynak ISO/WIM ile otomatik olarak eşitlenir.
+- **Macarca çeviri güncellemesi:** Macarca dil dosyası (`hu.ini`) kapsamlı biçimde güncellendi ve iyileştirildi ([Zityi](https://github.com/Zityi)).
+
+#### Düzeltmeler
+
+- **Hazır USB'ye ISO/WIM ekle / çıkar uyarıları:** Bölümleri sonradan değiştirilmiş bir USB sürücü seçildiğinde bu pencerede yanlışlıkla *"ISO oluşturulamaz"* uyarısının çıkması düzeltildi (`errMgChanged`); ayrıca `FAT32 + NTFS` yapısındaki USB'nin küçük FAT32 önyükleme bölümü dolduğunda kullanıcıyı sonradan büyük ISO/WIM eklemek için **UEFI:NTFS** bölüm yapısına yönlendiren daha açıklayıcı uyarı eklendi (`errMgBootSpace`).
+
 ### v5.0
 
 #### Yeni özellikler
@@ -116,6 +127,17 @@
 <summary><b>🇬🇧 English</b></summary>
 
 ## Version history
+
+### v5.1
+
+#### Improvements
+
+- **Preserve original ISO/WIM timestamps:** All files and folders copied to the USB drive (including a Windows 11 bypass-patched `boot.wim`) now automatically preserve their original `CreationTime` and `LastWriteTime` attributes from the source ISO/WIM.
+- **Hungarian translation update:** Updated and refined the Hungarian translation (`hu.ini`) ([Zityi](https://github.com/Zityi)).
+
+#### Fixes
+
+- **Add / remove ISO/WIM error messages:** Fixed selecting a drive whose partitions were modified after preparation erroneously saying *"so an ISO cannot be made"* inside this window (`errMgChanged`), and added a clearer space error when the small FAT32 boot partition of a `FAT32 + NTFS` drive fills up, recommending the **UEFI:NTFS** layout for adding large ISO/WIM files later (`errMgBootSpace`).
 
 ### v5.0
 
